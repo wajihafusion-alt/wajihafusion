@@ -111,6 +111,19 @@ async function handleSupabaseSendSms(request,env){
 
 export default {async fetch(request,env){
  const url=new URL(request.url);
+ if(url.pathname==="/api/turnstile/verify"&&request.method==="POST"){
+  try{
+   if(!env.TURNSTILE_SECRET_KEY)return json({success:false,error:"Turnstile is not configured."},503);
+   const input=await request.json().catch(()=>({})),token=String(input.token||"").trim();
+   if(!token||token.length>2048)return json({success:false,error:"Verification token is missing."},400);
+   const form=new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:token});
+   const ip=request.headers.get("CF-Connecting-IP");if(ip)form.set("remoteip",ip);
+   const check=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:form.toString()});
+   const result=await check.json().catch(()=>({success:false}));
+   if(!check.ok||!result.success||result.hostname!=="wajihafusion.wajiha-fusion.workers.dev")return json({success:false,error:"Verification failed. আবার চেষ্টা করুন।"},403);
+   return json({success:true});
+  }catch(e){return json({success:false,error:"Verification service unavailable."},502)}
+ }
  if(url.pathname==="/api/auth/send-sms")return handleSupabaseSendSms(request,env);
 
  if(url.pathname==="/api/webhooks/dropshipping/dropbazar"&&request.method==="POST"){
