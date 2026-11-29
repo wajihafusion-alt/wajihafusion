@@ -1,0 +1,82 @@
+/* Wajiha Fusion — Luxury Smooth, Light Motion
+   Additive-only effects: no layout, color, checkout, cart or account logic changes. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  .hero .hero-content {
+    animation: wf-hero-enter 850ms cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes wf-hero-enter {
+    from { opacity: 0; transform: translate3d(0,14px,0); }
+    to { opacity: 1; transform: translate3d(0,0,0); }
+  }
+
+  .wf-reveal {
+    opacity: 0;
+    transform: translate3d(0,16px,0);
+    transition:
+      opacity 650ms cubic-bezier(.2,.7,.2,1),
+      transform 650ms cubic-bezier(.2,.7,.2,1);
+    transition-delay: var(--wf-motion-delay, 0ms);
+    will-change: opacity, transform;
+  }
+  .wf-reveal.wf-visible {
+    opacity: 1;
+    transform: translate3d(0,0,0);
+    will-change: auto;
+  }
+  .product-card.wf-reveal:hover {
+    transform: translate3d(0,-3px,0);
+  }
+
+  .product-card,
+  .editorial-card,
+  .special-offer-card,
+  .benefit-strip > div,
+  .category-pill,
+  .nav-link,
+  .gold-btn,
+  .icon-btn,
+  .wishlist-header,
+  .bag-btn,
+  .menu-icon-btn {
+    transition-duration: 260ms;
+    transition-timing-function: cubic-bezier(.2,.7,.2,1);
+  }
+  .product-image img {
+    transition: transform 650ms cubic-bezier(.2,.7,.2,1);
+  }
+  .product-card:hover .product-image img {
+    transform: scale(1.035);
+  }
+  .editorial-card:hover,
+  .special-offer-card:hover {
+    transform: translateY(-3px);
+  }
+  .gold-btn:hover,
+  .icon-btn:hover,
+  .wishlist-header:hover,
+  .bag-btn:hover {
+    transform: translateY(-1px);
+  }
+  .drawer:not(.hidden) .drawer-panel {
+    animation: wf-drawer-enter 280ms cubic-bezier(.2,.7,.2,1) both;
+  }
+  .modal:not(.hidden) .modal-panel {
+    animation: wf-modal-enter 260ms cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes wf-drawer-enter {
+    from { opacity: .75; transform: translateX(18px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes wf-modal-enter {
+    from { opacity: .75; transform: translateY(8px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .wf-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .hero .hero-content { animation: none !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
