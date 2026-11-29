@@ -9,10 +9,10 @@
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===b.dataset.tab));['dashboard','products','categories','banner','orders','supplier','reviews','referrals'].forEach(k=>$('#'+k+'Tab')?.classList.toggle('hidden',k!==b.dataset.tab));if(b.dataset.tab==='dashboard')loadDashboard();if(b.dataset.tab==='reviews')loadAdminReviews();if(b.dataset.tab==='referrals')loadReferralOverview();if(b.dataset.tab==='orders'){unseenOrders=0;updateOrderBadges();loadOrders()}}));
  async function loadDashboard(){
  const host=$('#wfRecentOrders');if(!host)return;host.innerHTML='<p>Loading recent orders…</p>';
- const {data,error}=await db.from('customer_orders').select('*').order('created_at',{ascending:false}).limit(200);
+ const {data,error,count}=await db.from('customer_orders').select('*',{count:'exact'}).order('created_at',{ascending:false}).limit(200);
  if(error){host.innerHTML='<p class="muted">Orders load failed: '+esc(error.message)+'</p>';return}
  const rows=data||[],phones=new Set(rows.map(o=>String(o.customer_phone||'').trim()).filter(Boolean));
- $('#wfStatOrders').textContent=rows.length.toLocaleString('en-BD');
+ $('#wfStatOrders').textContent=Number(count??rows.length).toLocaleString('en-BD');
  $('#wfStatSales').textContent=money(rows.reduce((s,o)=>s+Number(o.total||0),0));
  $('#wfStatCustomers').textContent=phones.size.toLocaleString('en-BD');
  const rev=await db.from('product_reviews').select('rating').limit(300),ratings=(rev.data||[]).map(x=>Number(x.rating)).filter(x=>x>0);
