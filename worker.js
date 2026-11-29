@@ -119,8 +119,12 @@ export default {async fetch(request,env){
    const form=new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:token});
    const ip=request.headers.get("CF-Connecting-IP");if(ip)form.set("remoteip",ip);
    const check=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:form.toString()});
-   if(!check.ok)return json({success:false,error:"Cloudflare verification service returned HTTP "+check.status+"."},502);
    const result=await check.json().catch(()=>({success:false,"error-codes":["invalid-json-response"]}));
+   if(!check.ok){
+    const codes=Array.isArray(result["error-codes"])?result["error-codes"].join(", "):"no-error-code-returned";
+    console.warn("Turnstile Siteverify HTTP error:",check.status,codes);
+    return json({success:false,error:"Cloudflare Siteverify HTTP "+check.status+" ("+codes+")."},502);
+   }
    if(!result.success){
     const codes=Array.isArray(result["error-codes"])?result["error-codes"].join(", "):"unknown-error";
     console.warn("Turnstile verification rejected:",codes);
