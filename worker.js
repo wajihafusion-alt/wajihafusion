@@ -159,8 +159,9 @@ async function wfSeoRoute(request,env,url){
  page=page.replace("</body>","<script>window."+globalKey+"="+JSON.stringify(globalId)+";</script></body>");
  return new Response(page,{headers:new Headers(asset.headers)});
 }
-\nexport default {async fetch(request,env){
- const url=new URL(request.url);\n if(request.method==="GET"&&(url.pathname==="/sitemap.xml"||url.pathname.startsWith("/product/")||url.pathname.startsWith("/category/"))){const seo=await wfSeoRoute(request,env,url);if(seo)return seo;}
+export default {async fetch(request,env){
+ const url=new URL(request.url);
+ if(request.method==="GET"&&(url.pathname==="/sitemap.xml"||url.pathname.startsWith("/product/")||url.pathname.startsWith("/category/"))){const seo=await wfSeoRoute(request,env,url);if(seo)return seo;}
  if(url.pathname==="/api/turnstile/verify"&&request.method==="POST"){
   try{
    if(!env.TURNSTILE_SECRET_KEY)return json({success:false,error:"Turnstile is not configured."},503);
