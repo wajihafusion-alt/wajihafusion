@@ -14,7 +14,7 @@
       return '<tr><td class="idx">'+(i+1)+'</td><td><div class="product">'+(img?'<img src="'+esc(img)+'" crossorigin="anonymous" alt="">':'')+'<div><b>'+esc(x.name||'Product')+'</b><small>'+esc([x.color?'Color: '+x.color:'',x.size?'Size: '+x.size:''].filter(Boolean).join(' | '))+'</small></div></div></td><td class="num">'+qty+'</td><td class="num">'+money(price)+'</td><td class="num strong">'+money(price*qty)+'</td></tr>';
     }).join('');
     const subtotal=Number(o.subtotal ?? items.reduce((s,x)=>s+Number(x.price||0)*Number(x.quantity||x.qty||1),0));
-    const delivery=Number(o.delivery_charge||0),discount=Number(o.discount||0)+Number(o.wallet_used||0)+Number(o.lucky_wheel_discount||0);
+    const delivery=Number(o.delivery_charge??o.delivery_fee??o.shipping_fee??0),discount=Number(o.discount??o.discount_amount??0)+Number(o.wallet_used||0)+Number(o.lucky_wheel_discount||0);
     const total=Number(o.total||Math.max(0,subtotal+delivery-discount));
     const payment=String(o.payment_method||'cod').toLowerCase().includes('cod')?'Cash on Delivery (COD)':String(o.payment_method||'Cash on Delivery (COD)');
     const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(id)+' | Wajiha Fusion</title>'+
