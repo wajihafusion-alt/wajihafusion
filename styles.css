@@ -728,3 +728,24 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 @keyframes wfLogoOriginalIn{from{opacity:0}to{opacity:1}}
 @keyframes wfLogoOverlayOut{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.site-header .wf-logo-draw,.site-header .wf-draw-brand>span:first-child,.site-header .wf-draw-brand>small{animation:none!important}.site-header .wf-logo-draw{display:none}}
+
+/* Animorio-inspired animated add-to-cart control, integrated with the live cart */
+.wf-cart-action{position:relative;display:grid;place-items:center;min-height:58px;margin-top:25px;overflow:visible}
+.wf-cart-add,.wf-cart-stepper{height:54px;border:1px solid #e7d9bc;border-radius:999px;background:#f5f2ec;color:#211b17;box-shadow:0 10px 25px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;gap:11px;transition:width .48s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1),opacity .22s;padding:0 25px;font:700 15px 'DM Sans',sans-serif}
+.wf-cart-add{width:100%;max-width:230px}.wf-cart-add svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s}
+.wf-cart-stepper{width:174px;padding:0 9px;justify-content:space-between;gap:10px}
+.wf-cart-stepper button{width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;background:#171717;color:#fff;touch-action:manipulation}
+.wf-cart-stepper button:first-child{background:#e8dfd2;color:#211b17}
+.wf-cart-stepper svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wf-cart-stepper .wf-bin{stroke:#cf3d32;stroke-width:1.8}
+.wf-cart-stepper strong{font-size:20px;min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
+.wf-cart-action.is-added .wf-cart-add{position:absolute;opacity:0;transform:translateY(-24px) scale(.8);pointer-events:none}
+.wf-cart-action:not(.is-added) .wf-cart-stepper{position:absolute;opacity:0;transform:scale(.7);pointer-events:none}
+.wf-cart-action.is-added .wf-cart-stepper{animation:wfCartPop .48s cubic-bezier(.2,.9,.25,1.3) both}
+.wf-cart-action:not(.is-added) .wf-cart-add svg{animation:wfBagHop .55s ease both}
+.wf-cart-pop{position:absolute;top:-5px;left:50%;color:#f0d28d;font-weight:900;opacity:0;pointer-events:none;transform:translate(-50%,8px)}
+.wf-cart-pop.show{animation:wfCartRise .65s ease-out both}
+@keyframes wfCartPop{0%{transform:scale(.72)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes wfBagHop{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-8px) rotate(-12deg)}}
+@keyframes wfCartRise{0%{opacity:0;transform:translate(-50%,8px)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-32px)}}
+@media(prefers-reduced-motion:reduce){.wf-cart-add,.wf-cart-stepper{transition:none}.wf-cart-action.is-added .wf-cart-stepper,.wf-cart-action:not(.is-added) .wf-cart-add svg,.wf-cart-pop.show{animation:none}}
