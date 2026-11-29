@@ -815,3 +815,11 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 @media(max-width:700px){.glass-account-panel{display:block;min-height:0;max-height:94vh!important;width:min(460px,100%)!important;border-radius:22px!important}.glass-account-scene{position:absolute;inset:0;min-height:100%;opacity:.92}.glass-account-scene:before{right:-240px}.glass-scene-main{margin-left:70px}.glass-scene-welcome{margin-top:65px}.glass-scene-cards span{height:72px}.glass-scene-chart{height:95px}.glass-account-content{position:relative;width:calc(100% - 24px);max-height:calc(94vh - 24px);margin:12px;padding:27px 20px;border:1px solid rgba(255,255,255,.55);border-radius:19px;background:rgba(250,249,255,.82);box-shadow:0 18px 55px rgba(26,20,64,.2)}.glass-account-panel .account-profile-view{max-height:94vh;padding:28px 20px;background:rgba(255,255,255,.97)}}
 @media(max-width:380px){.glass-account-content{padding:22px 15px}.glass-account-content h2{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.glass-account-content,.glass-signin-btn,.glass-signin-btn:before{animation:none;transition:none}}
+
+/* Mobile glass login: keep the scene visible behind the frosted form */
+@media(max-width:700px){
+  .glass-account-panel{position:relative!important;isolation:isolate!important;background:linear-gradient(145deg,#a9a4d8 0%,#7771b3 48%,#343052 100%)!important}
+  .glass-account-panel .glass-account-scene{display:block!important;position:absolute!important;inset:0!important;min-height:100%!important;opacity:1!important;z-index:0!important}
+  .glass-account-panel .glass-account-content{position:relative!important;z-index:2!important;background:rgba(250,249,255,.78)!important;backdrop-filter:blur(25px) saturate(150%)!important;border:1px solid rgba(255,255,255,.62)!important;box-shadow:0 18px 55px rgba(26,20,64,.2)!important}
+  .glass-account-panel .modal-close{z-index:5!important}
+}
