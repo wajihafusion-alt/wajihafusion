@@ -8,7 +8,8 @@
       "/api/*",
       "/product/*",
       "/category/*",
-      "/sitemap.xml"
+      "/sitemap.xml",
+      "/my-orders.js"
     ]
   },
   "main": "worker.js"
