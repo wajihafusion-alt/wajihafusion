@@ -7,11 +7,11 @@
   function open(order) {
     const o=order||{}, id=String(o.order_number||o.id||'WF-ORDER');
     const items=Array.isArray(o.items)?o.items:[];
-    const date=o.created_at?new Date(o.created_at).toLocaleString('en-BD',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+    const date=o.created_at?new Date(o.created_at).toLocaleString('en-US',{month:'short',day:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
     const address=[o.address,o.thana,o.district,o.delivery_area].filter(Boolean).join(', ');
     const rows=items.map((x,i)=>{
       const qty=Number(x.quantity||x.qty||1),price=Number(x.price||0),img=x.image_url||x.image||x.product_image||x.photo||'';
-      return '<tr><td class="idx">'+(i+1)+'</td><td><div class="product">'+(img?'<img src="'+esc(img)+'" crossorigin="anonymous" alt="">':'')+'<div><b>'+esc(x.name||'Product')+'</b><small>'+esc([x.product_code,x.color,x.size].filter(Boolean).join(' · '))+'</small></div></div></td><td class="num">'+qty+'</td><td class="num">'+money(price)+'</td><td class="num strong">'+money(price*qty)+'</td></tr>';
+      return '<tr><td class="idx">'+(i+1)+'</td><td><div class="product">'+(img?'<img src="'+esc(img)+'" crossorigin="anonymous" alt="">':'')+'<div><b>'+esc(x.name||'Product')+'</b><small>'+esc([x.color?'Color: '+x.color:'',x.size?'Size: '+x.size:''].filter(Boolean).join(' | '))+'</small></div></div></td><td class="num">'+qty+'</td><td class="num">'+money(price)+'</td><td class="num strong">'+money(price*qty)+'</td></tr>';
     }).join('');
     const subtotal=Number(o.subtotal ?? items.reduce((s,x)=>s+Number(x.price||0)*Number(x.quantity||x.qty||1),0));
     const delivery=Number(o.delivery_charge||0),discount=Number(o.discount||0)+Number(o.wallet_used||0)+Number(o.lucky_wheel_discount||0);
