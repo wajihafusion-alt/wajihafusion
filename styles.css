@@ -714,3 +714,17 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .mystery-art i,.mystery-art em{color:#e8c77f}
 @media(max-width:700px){.special-offers{padding:48px 16px 54px}.special-offers-heading{margin-bottom:22px}.special-offer-grid{grid-template-columns:1fr;gap:14px}.special-offer-card{min-height:270px;padding:23px 22px;border-radius:16px}.offer-art{right:13px;width:116px;height:116px;opacity:.9}.offer-art b{font-size:62px}.offer-card-copy{max-width:75%;font-size:12px}.offer-card-title{margin-top:14px}.offer-card-cta{margin-top:15px}}
 @media(max-width:390px){.special-offer-card{min-height:286px}.offer-art{top:24px;right:8px;transform:none;width:94px;height:94px}.offer-art b{font-size:52px}.offer-card-copy{max-width:100%;padding-right:35px}}
+
+/* Wajiha Fusion one-stroke logo intro: runs once on every page load */
+.site-header .wf-draw-brand{position:relative;isolation:isolate}
+.site-header .wf-draw-brand>span:first-child,.site-header .wf-draw-brand>small{animation:wfLogoOriginalIn .65s ease 2.35s both}
+.site-header .wf-logo-draw{position:absolute;inset:50% auto auto 50%;width:clamp(150px,19vw,210px);height:52px;transform:translate(-50%,-50%);pointer-events:none;z-index:2;animation:wfLogoOverlayOut .55s ease 2.35s forwards}
+.site-header .wf-logo-draw svg{width:100%;height:100%;overflow:visible}
+.site-header .wf-draw-main,.site-header .wf-draw-sub{fill:transparent;stroke:var(--gold2,#d4af37);stroke-width:.85;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke;stroke-dasharray:520;stroke-dashoffset:520;filter:drop-shadow(0 0 3px rgba(212,175,55,.45));animation:wfOneStroke 1.55s cubic-bezier(.45,0,.2,1) .12s forwards,wfLogoFill .35s ease 1.7s forwards}
+.site-header .wf-draw-main{font:700 25px Georgia,serif;letter-spacing:2px}
+.site-header .wf-draw-sub{font:600 10px Arial,sans-serif;letter-spacing:1.4px;stroke-dasharray:260;stroke-dashoffset:260;animation-delay:.65s,1.85s}
+@keyframes wfOneStroke{to{stroke-dashoffset:0}}
+@keyframes wfLogoFill{to{fill:var(--gold2,#d4af37);stroke-width:.25}}
+@keyframes wfLogoOriginalIn{from{opacity:0}to{opacity:1}}
+@keyframes wfLogoOverlayOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.site-header .wf-logo-draw,.site-header .wf-draw-brand>span:first-child,.site-header .wf-draw-brand>small{animation:none!important}.site-header .wf-logo-draw{display:none}}
