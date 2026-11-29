@@ -119,10 +119,19 @@ export default {async fetch(request,env){
    const form=new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:token});
    const ip=request.headers.get("CF-Connecting-IP");if(ip)form.set("remoteip",ip);
    const check=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:form.toString()});
-   const result=await check.json().catch(()=>({success:false}));
-   if(!check.ok||!result.success||result.hostname!=="wajihafusion.wajiha-fusion.workers.dev")return json({success:false,error:"Verification failed. আবার চেষ্টা করুন।"},403);
+   if(!check.ok)return json({success:false,error:"Cloudflare verification service returned HTTP "+check.status+"."},502);
+   const result=await check.json().catch(()=>({success:false,"error-codes":["invalid-json-response"]}));
+   if(!result.success){
+    const codes=Array.isArray(result["error-codes"])?result["error-codes"].join(", "):"unknown-error";
+    console.warn("Turnstile verification rejected:",codes);
+    return json({success:false,error:"Cloudflare verification rejected the token ("+codes+"). আবার নতুন করে verify করুন।"},403);
+   }
+   if(result.hostname!==url.hostname){
+    console.warn("Turnstile hostname mismatch:",{tokenHostname:result.hostname,requestHostname:url.hostname});
+    return json({success:false,error:"Verification hostname mismatch. Sitekey-এর allowed hostname ও website hostname মিলিয়ে দেখুন।"},403);
+   }
    return json({success:true});
-  }catch(e){return json({success:false,error:"Verification service unavailable."},502)}
+  }catch(e){console.error("Turnstile verification error:",e?.message||e);return json({success:false,error:"Verification service unavailable."},502)}
  }
  if(url.pathname==="/api/auth/send-sms")return handleSupabaseSendSms(request,env);
 
