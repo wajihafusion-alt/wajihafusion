@@ -15,8 +15,6 @@
  const {data:settings}=await db.from('storefront_settings').select('theme_config').eq('id',1).maybeSingle();const t=settings?.theme_config||{},root=document.documentElement.style;root.setProperty('--black',t.bg||'#f7f6fc');root.setProperty('--panel',t.panel||'#fff');root.setProperty('--gold',t.accent||'#7772b9');root.setProperty('--gold2',t.primary||'#7772b9');root.setProperty('--cream',t.text||'#292840');root.setProperty('--line',(t.bg||'#f7f6fc')==='#070707'?'#39332a':'#e5e3f0');
  const result=await db.from('customer_orders').select('*').eq('user_id',user.id).order('created_at',{ascending:false});if(result.error)throw result.error;orders=result.data||[];render()
  }catch(e){host.innerHTML='<div class="orders-empty"><strong>অর্ডার লোড করা যায়নি</strong><p>'+esc(e.message||'আবার চেষ্টা করুন।')+'</p><a href="index.html">স্টোরে ফিরে যান</a></div>'}}
- host.querySelectorAll('[data-customer-invoice]').forEach(b=>b.addEventListener('click',()=>{const o=orders.find(x=>String(x.id)===String(b.dataset.customerInvoice));if(o)window.WFInvoice?.open(o)}));
- }
  $('#myOrdersTabs').addEventListener('click',e=>{const b=e.target.closest('[data-order-filter]');if(!b)return;filter=b.dataset.orderFilter;$('#myOrdersTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render()});
  init();
 })();
