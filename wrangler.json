@@ -5,7 +5,10 @@
     "directory": ".",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/*"
+      "/api/*",
+      "/product/*",
+      "/category/*",
+      "/sitemap.xml"
     ]
   },
   "main": "worker.js"
