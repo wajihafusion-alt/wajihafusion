@@ -109,8 +109,58 @@ async function handleSupabaseSendSms(request,env){
  }
 }
 
-export default {async fetch(request,env){
- const url=new URL(request.url);
+
+const wfEscape = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const wfSlug = value => String(value ?? "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90) || "item";
+async function wfStoreRows(table, params=""){
+ const response=await fetch(SUPABASE_URL+"/rest/v1/"+table+"?"+params,{headers:{"apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY}});
+ if(!response.ok)throw new Error("Store catalog unavailable");
+ return response.json();
+}
+function wfSeoHead(page,title,description,image,schema){
+ const canonical="https://wajihafusion.wajiha-fusion.workers.dev"+page;
+ const tags=['<title>'+wfEscape(title)+'</title>','<meta name="description" content="'+wfEscape(description)+'">','<link rel="canonical" href="'+canonical+'">','<meta name="robots" content="index,follow,max-image-preview:large">','<meta property="og:type" content="'+(page.startsWith("/product/")?"product":"website")+'">','<meta property="og:site_name" content="Wajiha Fusion">','<meta property="og:title" content="'+wfEscape(title)+'">','<meta property="og:description" content="'+wfEscape(description)+'">','<meta property="og:url" content="'+canonical+'">',image?'<meta property="og:image" content="'+wfEscape(image)+'">':"",'<meta name="twitter:card" content="summary_large_image">','<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,"\\u003c")+'</script>'].filter(Boolean).join("\n  ");
+ return tags;
+}
+async function wfSeoRoute(request,env,url){
+ const path=url.pathname;
+ if(path==="/sitemap.xml"){
+  const [products,categories]=await Promise.all([wfStoreRows("products","select=id,name,updated_at&is_active=eq.true&limit=1000"),wfStoreRows("categories","select=id,name,updated_at&is_active=eq.true&limit=500")]);
+  const base="https://wajihafusion.wajiha-fusion.workers.dev";
+  const entries=[base+"/",...categories.map(c=>base+"/category/"+encodeURIComponent(c.id)+"/"+wfSlug(c.name)),...products.map(p=>base+"/product/"+encodeURIComponent(p.id)+"/"+wfSlug(p.name))];
+  const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+entries.map(loc=>"<url><loc>"+wfEscape(loc)+"</loc></url>").join("")+"</urlset>";
+  return new Response(xml,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=1800"}});
+ }
+ const match=path.match(/^\/(product|category)\/([^/]+)\/([^/]+)\/?$/);
+ if(!match)return null;
+ const kind=match[1],id=decodeURIComponent(match[2]);
+ let item;
+ try{const rows=await wfStoreRows(kind==="product"?"products":"categories","select=*&id=eq."+encodeURIComponent(id)+"&is_active=eq.true&limit=1");item=rows[0];}
+ catch(e){return new Response("Store temporarily unavailable",{status:503,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}})}
+ if(!item)return new Response("Not found",{status:404,headers:{"content-type":"text/plain; charset=utf-8"}});
+ let title,description,image="",schema,globalKey,globalId;
+ if(kind==="product"){
+  title=(item.name||"Fashion Product")+" | Wajiha Fusion Bangladesh";
+  description=String(item.description||("Shop "+(item.name||"this fashion item")+" at Wajiha Fusion. Online fashion shopping in Bangladesh with Cash on Delivery.")).replace(/\s+/g," ").slice(0,300);
+  image=(Array.isArray(item.product_images)?item.product_images[0]:"")||item.image_url||"";
+  const price=Number(item.special_price||item.regular_price||0);
+  schema={"@context":"https://schema.org","@type":"Product","name":item.name||"Wajiha Fusion Product","description":description,"image":Array.isArray(item.product_images)?item.product_images:(image?[image]:[]),"sku":item.product_code||String(item.id),"brand":{"@type":"Brand","name":"Wajiha Fusion"},"offers":{"@type":"Offer","url":url.origin+path,"priceCurrency":"BDT","price":price,"availability":Number(item.stock_quantity??1)>0?"https://schema.org/InStock":"https://schema.org/OutOfStock","itemCondition":"https://schema.org/NewCondition"}};
+  globalKey="WF_SEO_PRODUCT_ID";globalId=String(item.id);
+ }else{
+  title=(item.name||"Fashion")+" Collection | Wajiha Fusion Bangladesh";
+  description="Explore "+(item.name||"fashion")+" collection at Wajiha Fusion. Shop clothing online in Bangladesh with Cash on Delivery.";
+  schema={"@context":"https://schema.org","@type":"CollectionPage","name":title,"description":description,"url":url.origin+path,"isPartOf":{"@type":"WebSite","name":"Wajiha Fusion","url":url.origin+"/"}};
+  globalKey="WF_SEO_CATEGORY_ID";globalId=String(item.id);
+ }
+ const asset=await env.ASSETS.fetch(new Request(url.origin+"/"));if(!asset.ok)return asset;
+ let page=await asset.text();
+ page=page.replace(/<title>[\s\S]*?<\/title>/i,"").replace(/<meta name="description"[^>]*>/gi,"").replace(/<link rel="canonical"[^>]*>/gi,"");
+ page=page.replace("</head>","  "+wfSeoHead(path,title,description,image,schema)+"\n</head>");
+ page=page.replace("</body>","<script>window."+globalKey+"="+JSON.stringify(globalId)+";</script></body>");
+ return new Response(page,{headers:new Headers(asset.headers)});
+}
+\nexport default {async fetch(request,env){
+ const url=new URL(request.url);\n if(request.method==="GET"&&(url.pathname==="/sitemap.xml"||url.pathname.startsWith("/product/")||url.pathname.startsWith("/category/"))){const seo=await wfSeoRoute(request,env,url);if(seo)return seo;}
  if(url.pathname==="/api/turnstile/verify"&&request.method==="POST"){
   try{
    if(!env.TURNSTILE_SECRET_KEY)return json({success:false,error:"Turnstile is not configured."},503);

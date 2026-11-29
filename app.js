@@ -71,8 +71,10 @@ $('#profileTrackOrders').addEventListener('click',()=>{window.location.href='my-
         $('#announcement').textContent='';
         $('#announcement').classList.add('hidden');
       }
+      if(window.WF_SEO_CATEGORY_ID){activeCategory=window.WF_SEO_CATEGORY_ID;activeSub=null;}
       renderCategories();
       renderProducts();
+      if(window.WF_SEO_PRODUCT_ID){const target=products.find(p=>String(p.id)===String(window.WF_SEO_PRODUCT_ID));if(target)openProduct(target.id);}
     }catch(err){
       console.error('Store loading failed:',err);
       grid.innerHTML='<div class="loading store-load-error"><strong>দুঃখিত, পণ্য লোড হয়নি।</strong><p>'+esc(err.message||'Internet connection or store service problem.')+'</p><button type="button" class="gold-btn" id="retryStoreLoad">TRY AGAIN</button></div>';
