@@ -27,5 +27,13 @@
   }
 }
 
-/* The round support launcher stays in one fixed position and is visible only on Home. */
+/* Keep support hidden on other tabs; when Cart is open, place it in the empty upper-middle area. */
 body.wf-non-home-view #wfHelpRoot{display:none!important}
+body.wf-cart-view #wfHelpRoot{display:block!important}
+@media(max-width:760px){
+  body.wf-cart-view .wf-help-launcher{
+    top:40%;
+    bottom:auto;
+    transform:translateY(-50%);
+  }
+}
