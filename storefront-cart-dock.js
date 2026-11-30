@@ -13,7 +13,7 @@
   if(!cartTab || !drawer || !panel) return;
 
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let active='home', drag=null, suppressCartClick=false, closeTimer=0, openFrame=0;
+  let active='home', drag=null, suppressCartClick=false, openFrame=0;
   const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,v));
   const setActive=name=>{
     active=name;
@@ -45,19 +45,11 @@
     setActive('cart');
   };
   const hideDrawer=()=>{
-    clearTimeout(closeTimer);
     if(openFrame)cancelAnimationFrame(openFrame);
     openFrame=0;
-    drawer.classList.remove('is-wf-open','is-wf-dragging');
-    drawer.classList.add('is-wf-closing');
-    setProgress(0);
-    closeTimer=setTimeout(()=>{
-      if(drawer.classList.contains('is-wf-closing')){
-        drawer.classList.add('hidden');
-        drawer.classList.remove('is-wf-closing');
-        setProgress(1);
-      }
-    },480);
+    drawer.classList.remove('is-wf-open','is-wf-dragging','is-wf-closing');
+    drawer.classList.add('hidden');
+    setProgress(1);
     setActive('home');
   };
   const toggleCart=()=>isOpen()?hideDrawer():showDrawer();
@@ -86,11 +78,11 @@
 
   /* Intercept the drawer's old immediate-close handler so it can animate out. */
   document.addEventListener('click',e=>{
-    const close=e.target.closest('[data-close-cart]');
+    const target=e.target instanceof Element?e.target:e.target?.parentElement;
+    const close=target?.closest('[data-close-cart]');
     if(!close || !drawer.contains(close))return;
     e.preventDefault();e.stopImmediatePropagation();
-    if(!isOpen())return;
-    hideDrawer();setActive('home');
+    hideDrawer();
   },true);
   /* app.js owns the header Cart button's click handler; do not register a second opener here. */
   document.getElementById('searchToggle')?.addEventListener('click',()=>setActive('search'));
