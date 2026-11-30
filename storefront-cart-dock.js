@@ -138,7 +138,7 @@
         window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
       }
       if(action==='search'){const input=document.getElementById('searchInput');const shop=document.getElementById('shop');if(shop)shop.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});if(input){window.setTimeout(()=>{input.focus({preventScroll:true});input.scrollIntoView({behavior:'auto',block:'center'});},reduced?0:450);}}
-      if(action==='saved')window.dispatchEvent(new Event('wf:toggle-saved'));
+      if(action==='saved')document.dispatchEvent(new Event('wf:toggle-saved'));
       if(action==='account')document.getElementById('accountToggle')?.click();
     });
   });
