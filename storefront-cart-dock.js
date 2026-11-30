@@ -89,9 +89,19 @@
   document.getElementById('accountToggle')?.addEventListener('click',()=>setActive('account'));
   const checkout=document.getElementById('checkoutBtn');
   checkout?.addEventListener('click',()=>{
+    const itemCount=cartItems?.querySelectorAll('.cart-line').length||0;
+    if(!itemCount)return;
     drawer.classList.remove('is-wf-open','is-wf-dragging','is-wf-closing');
+    drawer.classList.add('hidden');
     setProgress(1);
     setActive('cart');
+    /* Fallback open: keep checkout usable even if the main app click handler
+       was interrupted by another storefront script. */
+    const checkoutModal=document.getElementById('checkoutModal');
+    if(checkoutModal){
+      checkoutModal.classList.remove('hidden');
+      checkoutModal.setAttribute('aria-hidden','false');
+    }
   });
 
   new MutationObserver(()=>{
