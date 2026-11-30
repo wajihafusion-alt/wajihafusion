@@ -133,12 +133,11 @@
       const action=tab.dataset.dockAction;
       setActive(action);
       if(action==='home'){
-        const savedToggle=document.getElementById('wishlistToggle');
-        if(savedToggle?.classList.contains('active'))savedToggle.click();
+        window.dispatchEvent(new Event('wf:show-all-products'));
         window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
       }
-      if(action==='search')document.getElementById('searchToggle')?.click();
-      if(action==='saved')document.getElementById('wishlistToggle')?.click();
+      if(action==='search'){document.getElementById('searchInput')?.focus();document.getElementById('shop')?.scrollIntoView({behavior:reduced?'auto':'smooth'});}
+      if(action==='saved')window.dispatchEvent(new Event('wf:toggle-saved'));
       if(action==='account')document.getElementById('accountToggle')?.click();
     });
   });
