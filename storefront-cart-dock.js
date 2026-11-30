@@ -36,7 +36,6 @@
   const setProgress=p=>drawer.style.setProperty('--wf-pull-progress',String(clamp(p)));
   const isOpen=()=>drawer.classList.contains('is-wf-open');
   const showDrawer=()=>{
-    clearTimeout(closeTimer);
     if(openFrame)cancelAnimationFrame(openFrame);
     openFrame=0;
     drawer.classList.remove('hidden','is-wf-closing','is-wf-dragging');
