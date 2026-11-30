@@ -56,6 +56,14 @@
     },480);
   };
   const toggleCart=()=>isOpen()?hideDrawer():showDrawer();
+  /* Bind the visible × button directly so closing does not depend on delegated events. */
+  const closeButton=drawer.querySelector('.drawer-head [data-close-cart]');
+  closeButton?.addEventListener('click',e=>{
+    e.preventDefault();
+    e.stopPropagation();
+    hideDrawer();
+    setActive('home');
+  },true);
 
   function beginDrag(e,source){
     if(e.button!==undefined && e.button!==0) return;
