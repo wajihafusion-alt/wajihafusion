@@ -91,3 +91,6 @@
 
 /* Ensure a closing cart drawer never blocks taps on the storefront underneath. */
 @media(max-width:760px){#cartDrawer.drawer.is-wf-closing{pointer-events:none!important}}
+
+/* A closed or closing drawer must never intercept storefront navigation taps. */
+@media(max-width:760px){#cartDrawer.drawer:not(.is-wf-open):not(.is-wf-dragging){pointer-events:none!important}#cartDrawer.drawer.is-wf-open,#cartDrawer.drawer.is-wf-dragging{pointer-events:auto!important}}
