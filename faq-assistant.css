@@ -26,3 +26,14 @@
     max-height:calc(100dvh - 190px - env(safe-area-inset-bottom));
   }
 }
+
+/* When the cart drawer is open, move the round support launcher into the empty middle area.
+   This keeps the subtotal and COD checkout controls unobstructed. */
+@media(max-width:760px){
+  body:has(#cartDrawer.is-wf-open) .wf-help-launcher,
+  body:has(#cartDrawer.is-wf-dragging) .wf-help-launcher{
+    top:50%;
+    bottom:auto;
+    transform:translateY(-50%);
+  }
+}
