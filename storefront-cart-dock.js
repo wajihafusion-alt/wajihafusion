@@ -17,6 +17,7 @@
   const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,v));
   const setActive=name=>{
     active=name;
+    document.body.classList.toggle('wf-non-home-view',name!=='home');
     tabs.forEach(tab=>{
       const selected=tab.dataset.dockAction===name;
       tab.classList.toggle('is-active',selected);
