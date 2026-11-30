@@ -13,7 +13,7 @@
   if(!cartTab || !drawer || !panel) return;
 
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let active='home', drag=null, suppressCartClick=false, closeTimer=0;
+  let active='home', drag=null, suppressCartClick=false, closeTimer=0, openFrame=0;
   const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,v));
   const setActive=name=>{
     active=name;
@@ -37,13 +37,17 @@
   const isOpen=()=>drawer.classList.contains('is-wf-open');
   const showDrawer=()=>{
     clearTimeout(closeTimer);
+    if(openFrame)cancelAnimationFrame(openFrame);
+    openFrame=0;
     drawer.classList.remove('hidden','is-wf-closing','is-wf-dragging');
     setProgress(1);
-    requestAnimationFrame(()=>drawer.classList.add('is-wf-open'));
+    openFrame=requestAnimationFrame(()=>{openFrame=0;if(!drawer.classList.contains('is-wf-closing'))drawer.classList.add('is-wf-open')});
     setActive('cart');
   };
   const hideDrawer=()=>{
     clearTimeout(closeTimer);
+    if(openFrame)cancelAnimationFrame(openFrame);
+    openFrame=0;
     drawer.classList.remove('is-wf-open','is-wf-dragging');
     drawer.classList.add('is-wf-closing');
     setProgress(0);
@@ -147,9 +151,7 @@
     if(!isOpen())return;
     hideDrawer();setActive('home');
   },true);
-  document.getElementById('cartToggle')?.addEventListener('click',()=>{
-    requestAnimationFrame(()=>{drawer.classList.remove('hidden','is-wf-closing');drawer.classList.add('is-wf-open');setProgress(1);setActive('cart')});
-  });
+  /* app.js owns the header Cart button's click handler; do not register a second opener here. */
   document.getElementById('searchToggle')?.addEventListener('click',()=>setActive('search'));
   document.getElementById('wishlistToggle')?.addEventListener('click',()=>setActive('saved'));
   document.getElementById('accountToggle')?.addEventListener('click',()=>setActive('account'));
