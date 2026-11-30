@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://bvijessvvuaeehjqfkce.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_8eOJ4p2Llr1yOtRa5bPrMQ_FVf0drf-";
-const DROPBAZAR_BASE = "https://www.dropbazarbd.com/api/v1";
+const DROPBAZAR_BASE = "https://dropbazarbd.com/api/v1";
 const json = (data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 async function isAdmin(request){
  const auth=request.headers.get("Authorization")||"";if(!auth.startsWith("Bearer "))return false;
