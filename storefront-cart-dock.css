@@ -67,7 +67,8 @@
   #cartDrawer.drawer.is-wf-dragging .drawer-panel{transition:none!important;transform:translateY(calc((1 - var(--wf-pull-progress, 1))*105%))!important;animation:none!important}
   #cartDrawer.drawer.is-wf-dragging .drawer-backdrop{transition:none!important;opacity:var(--wf-pull-progress,0)}
   #cartDrawer.drawer.is-wf-open .drawer-backdrop{opacity:1;transition:opacity .38s ease}
-  #cartDrawer.drawer.is-wf-closing .drawer-panel{transform:translateY(105%);transition:transform .46s cubic-bezier(.45,0,.8,.3)}
+  #cartDrawer.drawer.is-wf-closing .drawer-panel{transform:translate3d(0,110%,0)!important;opacity:.98;transition:transform .48s cubic-bezier(.45,0,.8,.3),opacity .48s ease!important;pointer-events:none}
+  #cartDrawer.drawer.is-wf-closing .drawer-backdrop{opacity:0!important;transition:opacity .48s ease!important;pointer-events:none}
   #cartDrawer .drawer-panel:before{cursor:grab}
   #cartDrawer .drawer-head{touch-action:pan-y}
   #cartDrawer.drawer.is-wf-open .cart-line{animation:wfCartLineIn .48s cubic-bezier(.2,.8,.2,1) both}
