@@ -18,6 +18,7 @@
   const setActive=name=>{
     active=name;
     document.body.classList.toggle('wf-non-home-view',name!=='home');
+    document.body.classList.toggle('wf-cart-view',name==='cart');
     tabs.forEach(tab=>{
       const selected=tab.dataset.dockAction===name;
       tab.classList.toggle('is-active',selected);
