@@ -27,13 +27,5 @@
   }
 }
 
-/* Keep support hidden on other tabs; when Cart is open, place it in the empty upper-middle area. */
+/* Floating support circle is visible only on Home; hide it while Cart or another view is active. */
 body.wf-non-home-view #wfHelpRoot{display:none!important}
-body.wf-cart-view #wfHelpRoot{display:block!important}
-@media(max-width:760px){
-  body.wf-cart-view .wf-help-launcher{
-    top:40%;
-    bottom:auto;
-    transform:translateY(-50%);
-  }
-}
