@@ -144,6 +144,9 @@
   document.getElementById('cartToggle')?.addEventListener('click',()=>{
     requestAnimationFrame(()=>{drawer.classList.remove('hidden','is-wf-closing');drawer.classList.add('is-wf-open');setProgress(1);setActive('cart')});
   });
+  document.getElementById('searchToggle')?.addEventListener('click',()=>setActive('search'));
+  document.getElementById('wishlistToggle')?.addEventListener('click',()=>setActive('saved'));
+  document.getElementById('accountToggle')?.addEventListener('click',()=>setActive('account'));
   const checkout=document.getElementById('checkoutBtn');
   checkout?.addEventListener('click',()=>{
     drawer.classList.remove('is-wf-open','is-wf-dragging','is-wf-closing');
