@@ -770,3 +770,6 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 @keyframes wfOrderCardIn{0%{opacity:0;transform:translateY(18px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes wfOrderCheckIn{0%{opacity:0;transform:scale(.45) rotate(-18deg)}75%{opacity:1;transform:scale(1.12) rotate(4deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @media(prefers-reduced-motion:reduce){.wf-place-order-btn,.wf-place-order-label{transition:none!important}.wf-place-order-progress i{animation:none!important}#orderSuccessModal:not(.hidden) .order-success-panel,#orderSuccessModal:not(.hidden) .success-check{animation:none!important}}
+
+/* Keep checkout/account/product modals above the mobile navigation dock. */
+.modal{z-index:70!important}
