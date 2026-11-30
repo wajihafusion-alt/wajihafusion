@@ -58,6 +58,7 @@
         setProgress(1);
       }
     },480);
+    setActive('home');
   };
   const toggleCart=()=>isOpen()?hideDrawer():showDrawer();
   function beginDrag(e,source){
