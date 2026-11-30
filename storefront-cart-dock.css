@@ -11,7 +11,7 @@
   .wf-dock-tab:active{transform:scale(.96)}
   .wf-dock-count{position:absolute;top:5px;right:calc(50% - 22px);min-width:16px;height:16px;padding:0 4px;border-radius:20px;background:#a65b54;color:white;font:700 9px/16px 'DM Sans',sans-serif}
   .wf-dock-grip{position:absolute;top:-7px;left:50%;width:27px;height:3px;border-radius:5px;background:#b7a5bd;transform:translateX(-50%);opacity:0;transition:opacity .2s}
-  .wf-dock-tab[data-dock-action="cart"] .wf-dock-grip{opacity:1}
+  .wf-dock-tab[data-dock-action="cart"]{touch-action:none}.wf-dock-tab[data-dock-action="cart"] .wf-dock-grip{opacity:1}
   .drawer{z-index:60}
   .drawer-backdrop{background:rgba(28,17,34,.34);backdrop-filter:blur(3px)}
   .drawer-panel{left:0;right:0;top:auto;bottom:0;width:100%;height:min(84dvh,760px);padding:14px 18px calc(18px + env(safe-area-inset-bottom));border-radius:25px 25px 0 0;background:#fffdf9;color:#3b2b3d;border:1px solid #eadff0;border-bottom:0;box-shadow:0 -16px 48px rgba(37,20,48,.18);transform:translateY(105%);transition:transform .48s cubic-bezier(.2,.85,.25,1);will-change:transform}
