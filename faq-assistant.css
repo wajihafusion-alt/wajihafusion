@@ -27,13 +27,5 @@
   }
 }
 
-/* When the cart drawer is open, move the round support launcher into the empty middle area.
-   This keeps the subtotal and COD checkout controls unobstructed. */
-@media(max-width:760px){
-  body:has(#cartDrawer.is-wf-open) .wf-help-launcher,
-  body:has(#cartDrawer.is-wf-dragging) .wf-help-launcher{
-    top:50%;
-    bottom:auto;
-    transform:translateY(-50%);
-  }
-}
+/* The round support launcher stays in one fixed position and is visible only on Home. */
+body.wf-non-home-view #wfHelpRoot{display:none!important}
