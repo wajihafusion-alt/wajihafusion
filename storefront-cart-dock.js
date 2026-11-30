@@ -134,7 +134,7 @@
       const action=tab.dataset.dockAction;
       setActive(action);
       if(action==='home'){
-        window.dispatchEvent(new Event('wf:show-all-products'));
+        document.dispatchEvent(new Event('wf:show-all-products'));
         window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
       }
       if(action==='search'){const input=document.getElementById('searchInput');const shop=document.getElementById('shop');if(shop)shop.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});if(input){window.setTimeout(()=>{input.focus({preventScroll:true});input.scrollIntoView({behavior:'auto',block:'center'});},reduced?0:450);}}
