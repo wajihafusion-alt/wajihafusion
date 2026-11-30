@@ -88,3 +88,6 @@
   #cartDrawer.drawer.is-wf-open .cart-line,#cartDrawer.drawer.is-wf-open .cart-bottom{animation:none!important}
   #cartDrawer .cart-bottom .gold-btn:after{display:none}
 }
+
+/* Ensure a closing cart drawer never blocks taps on the storefront underneath. */
+@media(max-width:760px){#cartDrawer.drawer.is-wf-closing{pointer-events:none!important}}
