@@ -61,66 +61,7 @@
     setActive('home');
   };
   const toggleCart=()=>isOpen()?hideDrawer():showDrawer();
-  function beginDrag(e,source){
-    if(e.button!==undefined && e.button!==0) return;
-    if(source==='panel' && e.target.closest('button')) return;
-    clearTimeout(closeTimer);
-    const wasOpen=isOpen();
-    if(source==='dock' && !wasOpen){
-      drawer.classList.remove('hidden','is-wf-closing');
-      drawer.classList.remove('is-wf-open');
-      setProgress(0);
-    } else {
-      drawer.classList.remove('hidden','is-wf-closing');
-      setProgress(wasOpen?1:0);
-    }
-    drawer.classList.add('is-wf-dragging');
-    const target=e.currentTarget;
-    try{target.setPointerCapture(e.pointerId)}catch(_){}
-    drag={id:e.pointerId,target,startY:e.clientY,lastY:e.clientY,startProgress:wasOpen?1:0,progress:wasOpen?1:0,moved:0,source,wasOpen};
-    if(source==='dock') e.preventDefault();
-  }
-  function moveDrag(e){
-    if(!drag || e.pointerId!==drag.id) return;
-    const dy=drag.startY-e.clientY;
-    drag.moved=Math.max(drag.moved,Math.abs(dy));
-    const travel=Math.max(230,window.innerHeight*.54);
-    let p=drag.startProgress+dy/travel;
-    if(p>1)p=1+(p-1)*.18;
-    if(p<0)p=p*.08;
-    drag.progress=p;
-    setProgress(p);
-    if(drag.source==='dock' && drag.moved>7)e.preventDefault();
-  }
-  function endDrag(e){
-    if(!drag || (e.pointerId!==undefined && e.pointerId!==drag.id)) return;
-    const d=drag; drag=null;
-    const p=clamp(d.progress);
-    drawer.classList.remove('is-wf-dragging');
-    if(d.moved<7){
-      if(d.source==='dock'){
-        suppressCartClick=true;
-        setTimeout(()=>suppressCartClick=false,350);
-        if(d.wasOpen)hideDrawer();else showDrawer();
-      } else setProgress(d.wasOpen?1:0);
-      return;
-    }
-    suppressCartClick=d.source==='dock';
-    if(suppressCartClick)setTimeout(()=>suppressCartClick=false,350);
-    if(p>=.33)showDrawer();else hideDrawer();
-  }
 
-  cartTab.addEventListener('pointerdown',e=>beginDrag(e,'dock'));
-  cartTab.addEventListener('pointermove',moveDrag);
-  cartTab.addEventListener('pointerup',endDrag);
-  cartTab.addEventListener('pointercancel',endDrag);
-  const head=drawer.querySelector('.drawer-head');
-  if(head){
-    head.addEventListener('pointerdown',e=>beginDrag(e,'panel'));
-    head.addEventListener('pointermove',moveDrag);
-    head.addEventListener('pointerup',endDrag);
-    head.addEventListener('pointercancel',endDrag);
-  }
 
   tabs.forEach(tab=>{
     if(tab===cartTab){
