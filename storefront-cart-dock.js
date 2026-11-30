@@ -56,15 +56,6 @@
     },480);
   };
   const toggleCart=()=>isOpen()?hideDrawer():showDrawer();
-  /* Bind the visible × button directly so closing does not depend on delegated events. */
-  const closeButton=drawer.querySelector('.drawer-head [data-close-cart]');
-  closeButton?.addEventListener('click',e=>{
-    e.preventDefault();
-    e.stopPropagation();
-    hideDrawer();
-    setActive('home');
-  },true);
-
   function beginDrag(e,source){
     if(e.button!==undefined && e.button!==0) return;
     if(source==='panel' && e.target.closest('button')) return;
@@ -148,7 +139,9 @@
   document.addEventListener('click',e=>{
     const close=e.target.closest('[data-close-cart]');
     if(!close || !drawer.contains(close))return;
-    e.preventDefault();e.stopImmediatePropagation();hideDrawer();
+    e.preventDefault();e.stopImmediatePropagation();
+    if(!isOpen())return;
+    hideDrawer();setActive('home');
   },true);
   document.getElementById('cartToggle')?.addEventListener('click',()=>{
     requestAnimationFrame(()=>{drawer.classList.remove('hidden','is-wf-closing');drawer.classList.add('is-wf-open');setProgress(1);setActive('cart')});
