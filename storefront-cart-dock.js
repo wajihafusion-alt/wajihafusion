@@ -128,7 +128,11 @@
     tab.addEventListener('click',()=>{
       const action=tab.dataset.dockAction;
       setActive(action);
-      if(action==='home')window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
+      if(action==='home'){
+        const savedToggle=document.getElementById('wishlistToggle');
+        if(savedToggle?.classList.contains('active'))savedToggle.click();
+        window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
+      }
       if(action==='search')document.getElementById('searchToggle')?.click();
       if(action==='saved')document.getElementById('wishlistToggle')?.click();
       if(action==='account')document.getElementById('accountToggle')?.click();
