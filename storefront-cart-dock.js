@@ -8,7 +8,7 @@
   const cartTab=dock.querySelector('[data-dock-action="cart"]');
   const drawer=document.getElementById('cartDrawer');
   const panel=drawer?.querySelector('.drawer-panel');
-  const cartCount=document.getElementById('cartCount');
+  const cartItems=document.getElementById('cartItems');
   const badge=dock.querySelector('[data-dock-count]');
   if(!cartTab || !drawer || !panel) return;
 
@@ -27,10 +27,10 @@
     });
   };
   const syncCount=()=>{
-    const n=Number(cartCount?.textContent||0);
-    if(badge){badge.textContent=String(n);badge.hidden=n<=0;}
+    const n=cartItems?.querySelectorAll('.cart-line').length||0;
+    if(badge){badge.textContent=String(n);badge.hidden=n<=0;badge.setAttribute('aria-label',n+' products in cart');}
   };
-  if(cartCount)new MutationObserver(syncCount).observe(cartCount,{childList:true,characterData:true,subtree:true});
+  if(cartItems)new MutationObserver(syncCount).observe(cartItems,{childList:true,subtree:true});
   syncCount();
 
   const setProgress=p=>drawer.style.setProperty('--wf-pull-progress',String(clamp(p)));
