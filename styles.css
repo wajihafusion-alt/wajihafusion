@@ -916,3 +916,66 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
   font:600 12px 'DM Sans',sans-serif;
   text-align:center;
 }
+
+
+/* Wajiha Fusion — compact header + continuous animated logo */
+.site-header{
+  width:min(100%, 980px);
+  margin-inline:auto;
+  padding-inline:clamp(16px,3vw,30px);
+  justify-content:flex-start;
+  gap:clamp(22px,5vw,64px);
+}
+.site-header .brand{flex:0 0 auto}
+.site-header .header-actions{margin-left:auto;flex:0 0 auto}
+.site-header .wf-logo-draw{
+  width:clamp(142px,17vw,188px);
+  height:48px;
+  animation:wfLogoLoop 4.8s ease-in-out infinite;
+}
+.site-header .wf-draw-brand>span:first-child,
+.site-header .wf-draw-brand>small{animation:none!important}
+.site-header .wf-draw-main,
+.site-header .wf-draw-sub{
+  fill:transparent;
+  stroke:var(--lavender,#c6c3f0);
+  stroke-dasharray:520;
+  stroke-dashoffset:520;
+  animation:wfLogoTrace 2.1s cubic-bezier(.45,0,.2,1) infinite,
+            wfLogoHue 4.8s linear infinite;
+}
+.site-header .wf-draw-sub{
+  stroke-dasharray:260;
+  stroke-dashoffset:260;
+  animation:wfLogoTrace 2.1s cubic-bezier(.45,0,.2,1) .28s infinite,
+            wfLogoHue 4.8s linear infinite;
+}
+@keyframes wfLogoTrace{
+  0%{stroke-dashoffset:520;fill:transparent;opacity:.45}
+  58%{stroke-dashoffset:0;fill:transparent;opacity:1}
+  76%,100%{stroke-dashoffset:0;fill:var(--gold2,#e4c987);opacity:1}
+}
+@keyframes wfLogoHue{
+  0%,100%{stroke:#c6c3f0;filter:drop-shadow(0 0 4px rgba(198,195,240,.65))}
+  35%{stroke:#8b82d8;filter:drop-shadow(0 0 5px rgba(139,130,216,.7))}
+  70%{stroke:#e4c987;filter:drop-shadow(0 0 5px rgba(228,201,135,.65))}
+}
+@keyframes wfLogoLoop{
+  0%,5%{opacity:1}
+  78%{opacity:1}
+  94%,100%{opacity:.2}
+}
+@media(max-width:650px){
+  .site-header{width:100%;height:64px;padding-inline:15px;gap:12px}
+  .site-header .wf-logo-draw{width:clamp(132px,42vw,165px);height:43px}
+  .site-header .brand span{font-size:17px}
+  .site-header .header-actions{margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .site-header .wf-logo-draw,
+  .site-header .wf-draw-main,
+  .site-header .wf-draw-sub{animation:none!important}
+  .site-header .wf-logo-draw{display:none}
+  .site-header .wf-draw-brand>span:first-child,
+  .site-header .wf-draw-brand>small{animation:none!important;opacity:1!important}
+}
