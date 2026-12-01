@@ -123,19 +123,36 @@
   <div id="toast" class="toast" role="status"></div>
   <script src="config.js"></script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script><script src="app.js?v=20261201-checkouttapfix1"></script><script src="storefront-cart-dock.js?v=20261201-singlehandler2"></script><script src="luxury-motion.js?v=20261129-luxury1"></script>
 <script src="faq-assistant.js?v=20261126-chat1"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=20261201-checkoutvisible1").catch(err=>console.warn("PWA service worker:",err)));}</script><script>
-/* Reliable mobile/desktop checkout tap fallback. */
+/* Checkout tap isolation: open the form synchronously and bypass the legacy click handler. */
 document.addEventListener('click',function(event){
   var target=event.target;
   var button=target&&target.closest?target.closest('#checkoutBtn'):null;
   if(!button)return;
+  var items=[];
+  try{items=JSON.parse(localStorage.getItem('wf_cart')||'[]')}catch(_){}
+  if(!Array.isArray(items)||!items.length)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
   var drawer=document.getElementById('cartDrawer');
   var modal=document.getElementById('checkoutModal');
-  if(drawer){drawer.classList.remove('is-wf-open','is-wf-dragging','is-wf-closing');drawer.classList.add('hidden');}
-  if(modal){
-    modal.classList.remove('hidden');
-    modal.style.setProperty('display','grid','important');
-    modal.style.zIndex='9999';
-    modal.setAttribute('aria-hidden','false');
+  if(drawer){
+    drawer.classList.remove('is-wf-open','is-wf-dragging','is-wf-closing');
+    drawer.classList.add('hidden');
   }
+  if(!modal)return;
+  modal.classList.remove('hidden');
+  modal.style.setProperty('display','grid','important');
+  modal.style.setProperty('z-index','9999');
+  modal.setAttribute('aria-hidden','false');
+  var subtotal=items.reduce(function(sum,item){return sum+Number(item.price||0)},0);
+  var area=document.getElementById('deliveryArea');
+  var fee=area&&area.value==='inside'?80:area&&area.value==='outside'?120:0;
+  var setText=function(id,value){var el=document.getElementById(id);if(el)el.textContent=value};
+  var money=function(value){return '৳'+Number(value||0).toLocaleString('en-BD')};
+  setText('summarySubtotal',money(subtotal));
+  setText('summaryDelivery',money(fee));
+  setText('summaryLuckyDiscount','− '+money(0));
+  setText('summaryWallet','− '+money(0));
+  setText('summaryTotal',money(subtotal+fee));
 },true);
 </script></body></html>
