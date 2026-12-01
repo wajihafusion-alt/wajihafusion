@@ -121,5 +121,21 @@
 <button class="wf-dock-tab" type="button" data-dock-action="orders" aria-label="My Orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 7 20z"/><path d="M15 3.5V8h4M10 12h5M10 16h5"/></svg><span>My Order</span></button>
 </nav>
   <div id="toast" class="toast" role="status"></div>
-  <script src="config.js"></script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script><script src="app.js?v=20261201-checkoutrebuild1"></script><script src="storefront-cart-dock.js?v=20261201-singlehandler2"></script><script src="luxury-motion.js?v=20261129-luxury1"></script>
+  <script src="config.js"></script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script><script src="app.js?v=20261201-checkoutrebuild1"></script><script>
+/* Independent checkout visibility guard: runs even if app.js fails before binding its own handler. */
+(()=>{const button=document.getElementById('checkoutBtn');if(!button)return;button.addEventListener('click',()=>{
+  const modal=document.getElementById('checkoutModal');
+  if(!modal||!modal.classList.contains('hidden'))return;
+  let items=[];try{items=JSON.parse(localStorage.getItem('wf_cart')||'[]')}catch(_){}
+  if(!Array.isArray(items)||!items.length)return;
+  document.getElementById('cartDrawer')?.classList.add('hidden');
+  modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');
+  const subtotal=items.reduce((sum,item)=>sum+Number(item.price||0),0);
+  const fmt=n=>'৳'+Number(n||0).toLocaleString('en-BD');
+  const sub=document.getElementById('summarySubtotal');
+  const total=document.getElementById('summaryTotal');
+  if(sub)sub.textContent=fmt(subtotal);
+  if(total)total.textContent=fmt(subtotal);
+},{passive:false})})();
+</script><script src="storefront-cart-dock.js?v=20261201-singlehandler2"></script><script src="luxury-motion.js?v=20261129-luxury1"></script>
 <script src="faq-assistant.js?v=20261126-chat1"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=20261201-checkoutvisible1").catch(err=>console.warn("PWA service worker:",err)));}</script></body></html>
