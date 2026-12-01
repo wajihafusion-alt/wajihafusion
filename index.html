@@ -122,4 +122,22 @@
 </nav>
   <div id="toast" class="toast" role="status"></div>
   <script src="config.js"></script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script><script src="app.js?v=20261201-checkoutopenfix2"></script><script src="storefront-cart-dock.js?v=20261201-singlehandler2"></script><script src="luxury-motion.js?v=20261129-luxury1"></script>
-<script src="faq-assistant.js?v=20261126-chat1"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=20261130-navfix1").catch(err=>console.warn("PWA service worker:",err)));}</script></body></html>
+<script src="faq-assistant.js?v=20261126-chat1"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=20261130-navfix1").catch(err=>console.warn("PWA service worker:",err)));}</script><script>
+/* Checkout visibility fallback: capture the tap before other storefront handlers. */
+document.addEventListener('click',function(event){
+  var target=event.target;
+  var button=target&&target.closest?target.closest('#checkoutBtn'):null;
+  if(!button)return;
+  var cart=[];
+  try{cart=JSON.parse(localStorage.getItem('wf_cart')||'[]')}catch(_){}
+  if(!Array.isArray(cart)||!cart.length)return;
+  var drawer=document.getElementById('cartDrawer');
+  var modal=document.getElementById('checkoutModal');
+  if(drawer)drawer.classList.add('hidden');
+  if(modal){
+    modal.classList.remove('hidden');
+    modal.style.zIndex='9999';
+    modal.setAttribute('aria-hidden','false');
+  }
+},true);
+</script></body></html>
