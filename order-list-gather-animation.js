@@ -85,10 +85,8 @@
   }, false);
 })();
 
-  // Checkout hand-off: animate every listed product into the Proceed to Checkout button,
-  // then replay the original click so app.js keeps full ownership of checkout behavior.
-  let replayCheckoutClick = false;
-  let checkoutFlightRunning = false;
+
+  // Expose a promise-based animation for the real app.js checkout handler.
   const checkoutStyle = document.createElement('style');
   checkoutStyle.textContent = `
     #orderCheckoutBtn.wf-checkout-flight-active {
@@ -120,57 +118,49 @@
     }`;
   document.head.appendChild(checkoutStyle);
 
-  document.addEventListener('click', event => {
-    const button = event.target.closest?.('#orderCheckoutBtn');
-    if (!button || replayCheckoutClick || checkoutFlightRunning) return;
+  window.wfAnimateCheckout = async function () {
+    const button = document.querySelector('#orderCheckoutBtn');
+    if (!button) return;
     const items = Array.from(document.querySelectorAll('#orderListItems .wf-order-product-image'));
-    if (!items.length) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    checkoutFlightRunning = true;
-    button.disabled = true;
     button.classList.remove('wf-checkout-flight-done');
     button.classList.add('wf-checkout-flight-active');
-
-    const targetRect = button.getBoundingClientRect();
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const flights = reduced ? Promise.resolve() : Promise.all(items.map((img, index) => new Promise(resolve => {
-      const rect = img.getBoundingClientRect();
-      if (!rect.width || !rect.height) { resolve(); return; }
-      const flyer = img.cloneNode(false);
-      flyer.removeAttribute('srcset');
-      flyer.removeAttribute('sizes');
-      flyer.alt = '';
-      flyer.className = 'wf-checkout-product-flyer';
-      Object.assign(flyer.style, {
-        left: rect.left + 'px', top: rect.top + 'px',
-        width: Math.min(rect.width, 112) + 'px',
-        height: Math.min(rect.height, 132) + 'px'
-      });
-      document.body.appendChild(flyer);
-      const dx = targetRect.left + targetRect.width / 2 - (rect.left + rect.width / 2);
-      const dy = targetRect.top + targetRect.height / 2 - (rect.top + rect.height / 2);
-      window.setTimeout(() => {
-        const animation = flyer.animate([
-          { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
-          { transform: `translate(${dx * .58}px,${dy * .58 - 34}px) scale(.52) rotate(-6deg)`, opacity: 1, offset: .68 },
-          { transform: `translate(${dx}px,${dy}px) scale(.08) rotate(8deg)`, opacity: .05 }
-        ], { duration: 620, easing: 'cubic-bezier(.2,.72,.18,1)', fill: 'forwards' });
-        animation.onfinish = () => { flyer.remove(); resolve(); };
-        animation.oncancel = () => { flyer.remove(); resolve(); };
-      }, index * 85);
-    })));
-
-    flights.then(() => {
+    try {
+      if (!reduced && items.length) {
+        const targetRect = button.getBoundingClientRect();
+        await Promise.all(items.map((img, index) => new Promise(resolve => {
+          const rect = img.getBoundingClientRect();
+          if (!rect.width || !rect.height) { resolve(); return; }
+          const flyer = img.cloneNode(false);
+          flyer.removeAttribute('srcset');
+          flyer.removeAttribute('sizes');
+          flyer.alt = '';
+          flyer.className = 'wf-checkout-product-flyer';
+          Object.assign(flyer.style, {
+            left: rect.left + 'px', top: rect.top + 'px',
+            width: Math.min(rect.width, 112) + 'px',
+            height: Math.min(rect.height, 132) + 'px'
+          });
+          document.body.appendChild(flyer);
+          const dx = targetRect.left + targetRect.width / 2 - (rect.left + rect.width / 2);
+          const dy = targetRect.top + targetRect.height / 2 - (rect.top + rect.height / 2);
+          window.setTimeout(() => {
+            const animation = flyer.animate([
+              { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
+              { transform: `translate(${dx * .58}px,${dy * .58 - 34}px) scale(.52) rotate(-6deg)`, opacity: 1, offset: .68 },
+              { transform: `translate(${dx}px,${dy}px) scale(.08) rotate(8deg)`, opacity: .05 }
+            ], { duration: 620, easing: 'cubic-bezier(.2,.72,.18,1)', fill: 'forwards' });
+            animation.onfinish = () => { flyer.remove(); resolve(); };
+            animation.oncancel = () => { flyer.remove(); resolve(); };
+          }, index * 85);
+        })));
+      } else {
+        await new Promise(resolve => window.setTimeout(resolve, 450));
+      }
+    } finally {
       button.classList.remove('wf-checkout-flight-active');
       button.classList.add('wf-checkout-flight-done');
-      window.setTimeout(() => {
-        button.disabled = false;
-        checkoutFlightRunning = false;
-        replayCheckoutClick = true;
-        button.click();
-        replayCheckoutClick = false;
-        window.setTimeout(() => button.classList.remove('wf-checkout-flight-done'), 900);
-      }, 260);
-    });
-  }, true);
+      await new Promise(resolve => window.setTimeout(resolve, 220));
+      button.classList.remove('wf-checkout-flight-done');
+    }
+  };
