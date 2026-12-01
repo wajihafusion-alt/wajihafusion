@@ -804,3 +804,9 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .wf-order-empty small{font:400 12px 'Hind Siliguri',sans-serif;color:#9689a2}
 @media(max-width:520px){.wf-order-list-panel{padding:27px 16px 19px!important;border-radius:20px!important}.wf-order-line{grid-template-columns:72px minmax(0,1fr) auto;gap:10px!important;padding:9px!important}.wf-order-product-image{width:72px;height:90px}.wf-order-product-info strong{font-size:12px}.wf-order-product-price{font-size:15px}.wf-order-line .wf-order-remove{min-width:36px}.wf-order-list-total strong{font-size:19px}}
 @media(max-width:360px){.wf-order-line{grid-template-columns:62px minmax(0,1fr) auto;gap:8px!important}.wf-order-product-image{width:62px;height:80px}.wf-order-line .wf-order-remove{min-width:32px;padding:6px 3px}}
+
+
+/* Order List navigation item count badge */
+.wf-dock-tab{position:relative}
+.wf-dock-count{position:absolute;top:2px;left:calc(50% + 8px);display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border:2px solid #fff;border-radius:999px;background:linear-gradient(135deg,#8d70bd,#65418f);color:#fff;font:800 10px/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 7px rgba(69,40,102,.2)}
+.wf-dock-count.is-empty{display:none}
