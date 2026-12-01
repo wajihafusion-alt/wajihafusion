@@ -734,6 +734,24 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .wf-cart-add,.wf-cart-stepper{height:54px;border:1px solid #e7d9bc;border-radius:999px;background:#f5f2ec;color:#211b17;box-shadow:0 10px 25px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;gap:11px;transition:width .48s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1),opacity .22s;padding:0 25px;font:700 15px 'DM Sans',sans-serif}
 .wf-cart-add{width:100%;max-width:230px}.wf-cart-add svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s}
 .wf-cart-stepper{width:174px;padding:0 9px;justify-content:space-between;gap:10px}
+/* Lavender storefront color for the added-to-cart quantity control */
+.wf-purchase-row.has-size .wf-cart-stepper{
+  background:#c6c3f0;
+  border-color:#c6c3f0;
+  color:#282741;
+  box-shadow:0 7px 18px rgba(40,39,65,.12);
+}
+.wf-purchase-row.has-size .wf-cart-stepper button{
+  background:#7772b9;
+  color:#fff;
+}
+.wf-purchase-row.has-size .wf-cart-stepper button:first-child{
+  background:#e8e7f7;
+  color:#514d78;
+}
+.wf-purchase-row.has-size .wf-cart-stepper .wf-bin{
+  stroke:#514d78;
+}
 .wf-cart-stepper button{width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;background:#171717;color:#fff;touch-action:manipulation}
 .wf-cart-stepper button:first-child{background:#e8dfd2;color:#211b17}
 .wf-cart-stepper svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
