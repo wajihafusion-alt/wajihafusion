@@ -121,21 +121,19 @@
 <button class="wf-dock-tab" type="button" data-dock-action="orders" aria-label="My Orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 7 20z"/><path d="M15 3.5V8h4M10 12h5M10 16h5"/></svg><span>My Order</span></button>
 </nav>
   <div id="toast" class="toast" role="status"></div>
-  <script src="config.js"></script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script><script src="app.js?v=20261201-checkoutopenfix2"></script><script src="storefront-cart-dock.js?v=20261201-singlehandler2"></script><script src="luxury-motion.js?v=20261129-luxury1"></script>
+  <script src="config.js"></script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script><script src="app.js?v=20261201-checkouttapfix1"></script><script src="storefront-cart-dock.js?v=20261201-singlehandler2"></script><script src="luxury-motion.js?v=20261129-luxury1"></script>
 <script src="faq-assistant.js?v=20261126-chat1"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=20261201-checkoutvisible1").catch(err=>console.warn("PWA service worker:",err)));}</script><script>
-/* Checkout visibility fallback: capture the tap before other storefront handlers. */
+/* Reliable mobile/desktop checkout tap fallback. */
 document.addEventListener('click',function(event){
   var target=event.target;
   var button=target&&target.closest?target.closest('#checkoutBtn'):null;
   if(!button)return;
-  var cart=[];
-  try{cart=JSON.parse(localStorage.getItem('wf_cart')||'[]')}catch(_){}
-  if(!Array.isArray(cart)||!cart.length)return;
   var drawer=document.getElementById('cartDrawer');
   var modal=document.getElementById('checkoutModal');
-  if(drawer)drawer.classList.add('hidden');
+  if(drawer){drawer.classList.remove('is-wf-open','is-wf-dragging','is-wf-closing');drawer.classList.add('hidden');}
   if(modal){
     modal.classList.remove('hidden');
+    modal.style.setProperty('display','grid','important');
     modal.style.zIndex='9999';
     modal.setAttribute('aria-hidden','false');
   }
