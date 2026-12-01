@@ -878,12 +878,12 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
   display:flex;
   align-items:center;
   justify-content:center;
-  width:100%;
+  width:92%;
   max-width:none;
-  height:54px;
-  min-height:54px;
-  margin:0;
-  padding:0 12px;
+  height:48px;
+  min-height:48px;
+  margin:0 auto;
+  padding:0 10px;
   border:1px solid #c6c3f0;
   border-radius:999px;
   background:#c6c3f0;
@@ -894,9 +894,10 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 @media(max-width:520px){
   .wf-purchase-row.has-size .wf-cart-add,
   .wf-purchase-row.has-size .wf-buy-now{
-    height:48px;
-    min-height:48px;
-    padding:0 8px;
-    font-size:12px;
+    width:94%;
+    height:43px;
+    min-height:43px;
+    padding:0 7px;
+    font-size:11px;
   }
 }
