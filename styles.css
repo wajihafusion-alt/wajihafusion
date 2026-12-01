@@ -901,3 +901,18 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
     font-size:11px;
   }
 }
+
+/* Visible inline size validation message */
+.wf-size-stage .size__status.wf-size-error{
+  position:static;
+  display:block;
+  width:auto;
+  height:auto;
+  margin:7px 0 0;
+  overflow:visible;
+  clip-path:none;
+  white-space:normal;
+  color:#b42318;
+  font:600 12px 'DM Sans',sans-serif;
+  text-align:center;
+}
