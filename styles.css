@@ -853,7 +853,7 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .wf-purchase-row.has-size .wf-cart-stepper{width:100%}
 @media(max-width:520px){.wf-purchase-row.has-size{grid-template-columns:minmax(0,.85fr) minmax(126px,1.15fr);column-gap:8px}.wf-purchase-row.has-size .wf-size-stage{padding:2px 0 4px}.wf-purchase-row.has-size .wf-cart-add,.wf-purchase-row.has-size .wf-buy-now{min-height:46px;height:48px;padding:0 8px;font-size:12px}.wf-purchase-row.has-size .size__line{font-size:11px}}
 
-/* Keep Add to Order and Buy Now visually identical in the compact purchase row */
+/* Match both purchase buttons to Wajiha Fusion's lavender storefront theme */
 .wf-purchase-row.has-size .wf-cart-add,
 .wf-purchase-row.has-size .wf-buy-now{
   box-sizing:border-box;
@@ -866,11 +866,11 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
   min-height:54px;
   margin:0;
   padding:0 12px;
-  border:1px solid #e7d9bc;
+  border:1px solid #c6c3f0;
   border-radius:999px;
-  background:#f5f2ec;
-  color:#211b17;
-  box-shadow:0 10px 25px rgba(0,0,0,.18);
+  background:#c6c3f0;
+  color:#282741;
+  box-shadow:0 7px 18px rgba(40,39,65,.12);
   font:700 15px 'DM Sans',sans-serif;
 }
 @media(max-width:520px){
