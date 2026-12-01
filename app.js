@@ -128,21 +128,26 @@ $('#profileTrackOrders').addEventListener('click',()=>{window.location.href='my-
   $('#homeReferralOffer')?.addEventListener('click',e=>{e.preventDefault();$('#accountToggle')?.click()});
 
   $('#checkoutWalletUse')?.addEventListener('input',updateCheckoutSummary);
-  $('#checkoutBtn')?.addEventListener('click',()=>{
-    if(!cart.length)return toast('Your cart is empty');
-    /* Show the form first; no auth/network request may delay opening it. */
-    $('#cartDrawer')?.classList.add('hidden');
-    checkoutModal?.classList.remove('hidden');
-    checkoutModal?.setAttribute('aria-hidden','false');
-    requestAnimationFrame(()=>{
-      try{updateCheckoutSummary()}catch(err){console.error('Checkout summary:',err)}
-    });
+  /* Checkout: one direct, synchronous opener. Keep order submission in the existing COD form handler below. */
+  const checkoutButton=$('#checkoutBtn');
+  checkoutButton?.addEventListener('click',function(event){
+    event.preventDefault();
+    if(!cart.length){toast('Your cart is empty');return;}
+    const drawer=$('#cartDrawer');
+    if(drawer){
+      drawer.classList.remove('is-wf-open','is-wf-dragging','is-wf-closing');
+      drawer.classList.add('hidden');
+    }
+    if(!checkoutModal||!checkoutForm){toast('Checkout form load হয়নি। পেজ refresh করে আবার চেষ্টা করুন।');return;}
+    checkoutModal.classList.remove('hidden');
+    checkoutModal.setAttribute('aria-hidden','false');
+    try{updateCheckoutSummary()}catch(err){console.error('Checkout summary:',err)}
+    /* Load saved customer details only after the form is already visible. */
     if(db?.auth){
-      db.auth.getSession().then(({data,error})=>{
+      Promise.resolve().then(()=>db.auth.getSession()).then(({data,error})=>{
         if(error)throw error;
         const user=data?.session?.user;
         if(!user)return;
-        $('#checkoutWalletUse').value='0';
         const meta=user.user_metadata||{};
         const setIfSaved=(selector,value)=>{const el=checkoutForm.querySelector(selector);if(el&&value)el.value=value};
         setIfSaved('[name=customerName]',meta.full_name||meta.name);
@@ -151,9 +156,10 @@ $('#profileTrackOrders').addEventListener('click',()=>{window.location.href='my-
         setIfSaved('[name=district]',meta.district);
         setIfSaved('[name=thana]',meta.thana);
         setIfSaved('[name=address]',meta.address);
-        try{updateCheckoutSummary()}catch(err){console.error('Checkout summary:',err)}
-        loadCustomerRewards().then(()=>{try{updateCheckoutSummary()}catch(err){console.error(err)}}).catch(err=>console.warn('Could not load customer rewards',err));
-      }).catch(err=>console.warn('Could not load saved customer address',err));
+        loadCustomerRewards().catch(err=>console.warn('Could not load customer rewards',err)).finally(()=>{
+          try{updateCheckoutSummary()}catch(err){console.error('Checkout summary:',err)}
+        });
+      }).catch(err=>console.warn('Could not load saved customer details',err));
     }
   });
   $('#deliveryArea').addEventListener('change',updateCheckoutSummary);checkoutForm.querySelectorAll('[name=paymentMethod]').forEach(r=>r.addEventListener('change',updateCheckoutSummary));
