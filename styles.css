@@ -838,3 +838,17 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .wf-size-stage .size__opt input:focus-visible~.size__ring{opacity:1}
 .wf-size-stage .size__ring{position:absolute;inset:5px 4px;border:1px dashed var(--ink);border-radius:2px;opacity:0;pointer-events:none}
 @media(max-width:480px){.wf-size-stage .size__line{font-size:13px}}
+
+
+/* Compact product size + purchase layout */
+.wf-purchase-row{display:block}
+.wf-purchase-row.has-size{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(130px,.9fr);align-items:center;column-gap:14px;margin:2px 0 18px}
+.wf-purchase-row.has-size>.option-label{grid-column:1/-1;margin:0 0 2px}
+.wf-purchase-row.has-size #sizePickerHost{min-width:0}
+.wf-purchase-row.has-size .wf-size-stage{padding:8px 2px 10px}
+.wf-purchase-row.has-size .size__head{margin-bottom:8px}
+.wf-purchase-row.has-size .size__line{margin-top:10px}
+.wf-purchase-row.has-size .wf-cart-action{display:flex;flex-direction:column;gap:12px;min-height:0;margin:0;align-items:stretch}
+.wf-purchase-row.has-size .wf-cart-add,.wf-purchase-row.has-size .wf-buy-now{width:100%;max-width:none;min-height:52px}
+.wf-purchase-row.has-size .wf-cart-stepper{width:100%}
+@media(max-width:520px){.wf-purchase-row.has-size{grid-template-columns:minmax(0,1fr) minmax(112px,.82fr);column-gap:8px}.wf-purchase-row.has-size .wf-size-stage{padding:6px 0 8px}.wf-purchase-row.has-size .wf-cart-add,.wf-purchase-row.has-size .wf-buy-now{min-height:46px;height:48px;padding:0 8px;font-size:12px}.wf-purchase-row.has-size .size__line{font-size:11px}}
