@@ -1,4 +1,4 @@
-const CACHE_NAME='wf-store-v6';
+const CACHE_NAME='wf-store-v7';
 const SHELL=['/','/index.html','/styles.css','/app.js','/storefront-cart-dock.js','/storefront-cart-dock.css','/luxury-motion.js','/faq-assistant.js','/faq-assistant.css','/config.js','/manifest.webmanifest','/wf-icon.svg'];
 self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await Promise.allSettled(SHELL.map(async path=>{const response=await fetch(path,{cache:'reload'});if(response.ok)await cache.put(path,response)}));await self.skipWaiting()})())});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('wf-store-')&&k!==CACHE_NAME).map(k=>caches.delete(k)));await self.clients.claim()})())});
