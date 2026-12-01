@@ -94,3 +94,8 @@
 
 /* A closed or closing drawer must never intercept storefront navigation taps. */
 @media(max-width:760px){#cartDrawer.drawer:not(.is-wf-open):not(.is-wf-dragging){pointer-events:none!important}#cartDrawer.drawer.is-wf-open,#cartDrawer.drawer.is-wf-dragging{pointer-events:auto!important}}
+
+/* Keep the cart checkout area visible on short mobile screens. */
+#cartDrawer .cart-items{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#cartDrawer .cart-bottom{flex:0 0 auto;position:relative;z-index:2;background:#fffdf9;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#cartDrawer .cart-bottom #checkoutBtn{display:flex!important;visibility:visible!important;opacity:1!important;min-height:50px;width:100%;position:relative;z-index:3}
