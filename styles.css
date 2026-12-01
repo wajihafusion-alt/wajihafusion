@@ -810,3 +810,31 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .wf-dock-tab{position:relative}
 .wf-dock-count{position:absolute;top:2px;left:calc(50% + 8px);display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border:2px solid #fff;border-radius:999px;background:linear-gradient(135deg,#8d70bd,#65418f);color:#fff;font:800 10px/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 7px rgba(69,40,102,.2)}
 .wf-dock-count.is-empty{display:none}
+
+
+/* Animorio "The size picker" styles, scoped so the rest of Wajiha Fusion is untouched. */
+.wf-size-stage{--ink:#141414;--muted:#8a8a86;--accent:#e5432a;--rule:#d4d4d0;--gone:#c2c2be;display:flex;justify-content:center;width:100%;padding:18px 8px 20px;overflow:hidden;background:transparent;color:var(--ink);font-family:'Anybody Variable','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wf-size-stage *,.wf-size-stage *:before,.wf-size-stage *:after{box-sizing:border-box}
+.wf-size-stage .size{margin:0;max-width:100%}
+.wf-size-stage .size__set{display:grid;justify-items:center;margin:0;padding:0;border:0;min-width:0}
+.wf-size-stage .size__legend,.wf-size-stage .size__status{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wf-size-stage .size__head,.wf-size-stage .size__line{position:relative;display:flex;justify-content:center;height:20px;margin:0;font-size:14px;line-height:20px;white-space:nowrap;font-variation-settings:'wdth' 92;color:var(--muted)}
+.wf-size-stage .size__head{margin-bottom:14px;font-size:13px;font-weight:520;letter-spacing:.02em}
+.wf-size-stage .size__line{margin-top:22px;font-weight:420}
+.wf-size-stage .slot{position:relative;display:block;height:20px;overflow:hidden}
+.wf-size-stage .slot__word{position:absolute;left:0;top:0;display:flex;white-space:pre}
+.wf-size-stage .slot__word span{display:block}
+.wf-size-stage .slot--ink{color:var(--ink);font-weight:560;font-variant-numeric:tabular-nums}
+.wf-size-stage .size__row{position:relative;display:flex;align-items:stretch;height:1.46em;font-size:var(--fs,44px);user-select:none;-webkit-user-select:none}
+.wf-size-stage .size__lines{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.wf-size-stage .size__ruler{fill:none;stroke:var(--rule);stroke-width:1}
+.wf-size-stage .size__strike{fill:none;stroke:var(--gone);stroke-width:1;stroke-linecap:round;stroke-dasharray:1 1}
+.wf-size-stage .size__frame{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:1 1}
+.wf-size-stage .size__opt{position:relative;display:flex;align-items:center;justify-content:center;padding:0 .3em;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.wf-size-stage .size__opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.wf-size-stage .size__opt input:disabled{pointer-events:none}
+.wf-size-stage .size__opt.is-gone{cursor:default;color:var(--gone)}
+.wf-size-stage .size__mark{display:block;line-height:1;font-variation-settings:'wdth' 100,'wght' 300;pointer-events:none;letter-spacing:.035em;will-change:transform}
+.wf-size-stage .size__opt input:focus-visible~.size__ring{opacity:1}
+.wf-size-stage .size__ring{position:absolute;inset:5px 4px;border:1px dashed var(--ink);border-radius:2px;opacity:0;pointer-events:none}
+@media(max-width:480px){.wf-size-stage .size__line{font-size:13px}}
