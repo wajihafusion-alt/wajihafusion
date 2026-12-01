@@ -14,7 +14,7 @@
       100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(198,190,240,0)); }
     }`;
   document.head.appendChild(style);
-  const dock = () => document.querySelector('#wfShopDock [data-dock-action="order-list"]');
+  const dock = () => document.querySelector('[data-dock-action="order-list"]');
   const image = () => document.querySelector('#mainProductImage');
   const addButtons = '#addCart, #wfCartPlus';
 
