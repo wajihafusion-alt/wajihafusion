@@ -84,3 +84,93 @@
     }, 0);
   }, false);
 })();
+
+  // Checkout hand-off: animate every listed product into the Proceed to Checkout button,
+  // then replay the original click so app.js keeps full ownership of checkout behavior.
+  let replayCheckoutClick = false;
+  let checkoutFlightRunning = false;
+  const checkoutStyle = document.createElement('style');
+  checkoutStyle.textContent = `
+    #orderCheckoutBtn.wf-checkout-flight-active {
+      color: #fff8df !important;
+      background: linear-gradient(135deg, #4b2d83 0%, #6f4bb0 58%, #9a78d0 100%) !important;
+      border: 1px solid #d8b96b !important;
+      box-shadow: 0 0 0 3px rgba(216,185,107,.22), 0 10px 28px rgba(65,43,118,.35) !important;
+      animation: wfCheckoutButtonPulse .7s ease-in-out infinite alternate;
+    }
+    #orderCheckoutBtn.wf-checkout-flight-done {
+      color: #3b2868 !important;
+      background: linear-gradient(135deg, #f4e5ad, #d8b96b) !important;
+      border-color: #c5a34e !important;
+      box-shadow: 0 8px 24px rgba(153,119,43,.28) !important;
+    }
+    .wf-checkout-product-flyer {
+      position: fixed !important; z-index: 2147483000 !important;
+      pointer-events: none !important; object-fit: cover !important;
+      border: 2px solid #d8b96b !important; border-radius: 14px !important;
+      box-shadow: 0 12px 30px rgba(55,38,104,.3) !important;
+      will-change: transform, opacity !important;
+    }
+    @keyframes wfCheckoutButtonPulse {
+      from { transform: scale(1); filter: brightness(1); }
+      to { transform: scale(1.035); filter: brightness(1.14); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #orderCheckoutBtn.wf-checkout-flight-active { animation: none !important; }
+    }`;
+  document.head.appendChild(checkoutStyle);
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest?.('#orderCheckoutBtn');
+    if (!button || replayCheckoutClick || checkoutFlightRunning) return;
+    const items = Array.from(document.querySelectorAll('#orderListItems .wf-order-product-image'));
+    if (!items.length) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    checkoutFlightRunning = true;
+    button.disabled = true;
+    button.classList.remove('wf-checkout-flight-done');
+    button.classList.add('wf-checkout-flight-active');
+
+    const targetRect = button.getBoundingClientRect();
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const flights = reduced ? Promise.resolve() : Promise.all(items.map((img, index) => new Promise(resolve => {
+      const rect = img.getBoundingClientRect();
+      if (!rect.width || !rect.height) { resolve(); return; }
+      const flyer = img.cloneNode(false);
+      flyer.removeAttribute('srcset');
+      flyer.removeAttribute('sizes');
+      flyer.alt = '';
+      flyer.className = 'wf-checkout-product-flyer';
+      Object.assign(flyer.style, {
+        left: rect.left + 'px', top: rect.top + 'px',
+        width: Math.min(rect.width, 112) + 'px',
+        height: Math.min(rect.height, 132) + 'px'
+      });
+      document.body.appendChild(flyer);
+      const dx = targetRect.left + targetRect.width / 2 - (rect.left + rect.width / 2);
+      const dy = targetRect.top + targetRect.height / 2 - (rect.top + rect.height / 2);
+      window.setTimeout(() => {
+        const animation = flyer.animate([
+          { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
+          { transform: `translate(${dx * .58}px,${dy * .58 - 34}px) scale(.52) rotate(-6deg)`, opacity: 1, offset: .68 },
+          { transform: `translate(${dx}px,${dy}px) scale(.08) rotate(8deg)`, opacity: .05 }
+        ], { duration: 620, easing: 'cubic-bezier(.2,.72,.18,1)', fill: 'forwards' });
+        animation.onfinish = () => { flyer.remove(); resolve(); };
+        animation.oncancel = () => { flyer.remove(); resolve(); };
+      }, index * 85);
+    })));
+
+    flights.then(() => {
+      button.classList.remove('wf-checkout-flight-active');
+      button.classList.add('wf-checkout-flight-done');
+      window.setTimeout(() => {
+        button.disabled = false;
+        checkoutFlightRunning = false;
+        replayCheckoutClick = true;
+        button.click();
+        replayCheckoutClick = false;
+        window.setTimeout(() => button.classList.remove('wf-checkout-flight-done'), 900);
+      }, 260);
+    });
+  }, true);
