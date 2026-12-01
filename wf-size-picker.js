@@ -83,6 +83,7 @@ window.wfInitSizePicker = function(root, productSizes, onSelect) {
     measure();if(items[chosen]){frame.left=items[chosen].x0;frame.right=items[chosen].x1;}draw();
   }
   head.textContent='Choose a size';line.textContent='Select your size below';
+  fit();
   items.forEach((it,i)=>{it.w=50;it.weight=160;gs.to(it,{w:it.base,weight:300,duration:1.1,delay:.15+i*.08,ease:'expo.out'});gs.fromTo(it.mark,{opacity:0,y:10},{opacity:1,y:0,duration:.8,delay:.15+i*.08,ease:'power3.out'});});
   gs.to(ruler,{draw:1,duration:.9,delay:.2,ease:'power3.inOut',onUpdate:()=>{rulerPath.setAttribute('d',rulerPath.getAttribute('d')||'');wake();}});
   const resize=()=>{fit();wake();};window.addEventListener('resize',resize);fit();wake();
