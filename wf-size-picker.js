@@ -18,7 +18,7 @@ window.wfInitSizePicker = function(root, productSizes, onSelect) {
     const mark=document.createElement('span'); mark.className='size__mark'; mark.textContent=size;
     const ring=document.createElement('span'); ring.className='size__ring';
     el.append(input,mark,ring); row.append(el);
-    return {size,el,input,mark,base:sizes.length>1?mix(54,136,i/(sizes.length-1)):95,w:54,weight:160,hover:0,x0:0,x1:0};
+    return {size,el,input,mark,base:sizes.length>1?mix(54,136,i/(sizes.length-1)):95,w:base,weight:300,hover:0,x0:0,x1:0};
   });
   let chosen=-1,awake=false,lead=1,H=64,busyUntil=0;
   const frame={left:0,right:0,vl:0,vr:0,draw:0,set:false,alpha:1};
@@ -71,7 +71,7 @@ window.wfInitSizePicker = function(root, productSizes, onSelect) {
   }
   items.forEach((it,i)=>{
     it.input.addEventListener('change',()=>choose(i));
-    it.el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')gs.to(it,{hover:1,duration:.3,onUpdate:wake});});
+    it.el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')gs.to(it,{hover:1,duration:.3,onUpdate:()=>wake()});});
     it.el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')gs.to(it,{hover:0,duration:.4,onUpdate:wake});});
     it.el.addEventListener('pointerdown',()=>gs.to(it.mark,{scale:.94,duration:.12}));
     it.el.addEventListener('pointerup',()=>gs.to(it.mark,{scale:1,duration:.55,ease:'elastic.out(1,.4)'}));
