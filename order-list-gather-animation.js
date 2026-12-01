@@ -2,6 +2,18 @@
    Visual-only enhancement: existing app.js remains the sole owner of cart/order data. */
 (() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const style = document.createElement('style');
+  style.textContent = `
+    #wfShopDock [data-dock-action="order-list"].wf-order-arrival {
+      animation: wfOrderGatherPulse .68s cubic-bezier(.2,.8,.2,1);
+      box-shadow: 0 0 0 3px rgba(190,184,235,.42), 0 8px 24px rgba(76,57,143,.2);
+    }
+    @keyframes wfOrderGatherPulse {
+      0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(198,190,240,0)); }
+      38% { transform: scale(1.13); filter: drop-shadow(0 0 9px rgba(198,190,240,.9)); }
+      100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(198,190,240,0)); }
+    }`;
+  document.head.appendChild(style);
   const dock = () => document.querySelector('#wfShopDock [data-dock-action="order-list"]');
   const image = () => document.querySelector('#mainProductImage');
   const addButtons = '#addCart, #wfCartPlus';
