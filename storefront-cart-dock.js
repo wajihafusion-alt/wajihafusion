@@ -26,6 +26,11 @@
       if(input)window.setTimeout(()=>{input.focus({preventScroll:true});input.scrollIntoView({behavior:'auto',block:'center'});},reduced?0:450);
     }
     if(action==='saved')document.dispatchEvent(new Event('wf:toggle-saved'));
+    if(action==='order-list'){
+      const modal=document.getElementById('orderListModal');
+      if(modal)modal.classList.remove('hidden');
+      document.dispatchEvent(new Event('wf:open-order-list'));
+    }
     if(action==='orders')window.location.href='my-orders.html';
   }));
   document.getElementById('searchToggle')?.addEventListener('click',()=>setActive('search'));
