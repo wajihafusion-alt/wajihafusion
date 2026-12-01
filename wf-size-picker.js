@@ -11,14 +11,14 @@ window.wfInitSizePicker = function(root, productSizes, onSelect) {
   if (!row || !gs || !Array.isArray(productSizes) || !productSizes.length) return;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const mix=(a,b,t)=>a+(b-a)*t;
-  const sizes=productSizes.slice(0,7).map(String);
+  const sizes=productSizes.map(v=>String(v??'').trim()).filter(Boolean);
   const items=sizes.map((size,i)=>{
     const el=document.createElement('label'); el.className='size__opt';
     const input=document.createElement('input'); input.type='radio'; input.name='wf-product-size'; input.value=size; input.setAttribute('aria-label',size);
     const mark=document.createElement('span'); mark.className='size__mark'; mark.textContent=size;
     const ring=document.createElement('span'); ring.className='size__ring';
     el.append(input,mark,ring); row.append(el);
-    return {size,el,input,mark,base:sizes.length>1?mix(54,136,i/(sizes.length-1)):95,w:base,weight:300,hover:0,x0:0,x1:0};
+    return {size,el,input,mark,base:sizes.length>1?mix(54,136,i/(sizes.length-1)):95,w:50,weight:300,hover:0,x0:0,x1:0};
   });
   let chosen=-1,awake=false,lead=1,H=64,busyUntil=0;
   const frame={left:0,right:0,vl:0,vr:0,draw:0,set:false,alpha:1};
@@ -57,7 +57,8 @@ window.wfInitSizePicker = function(root, productSizes, onSelect) {
       }
     }
     draw();
-    const resting=!it||(Math.abs(frame.left-it.x0)<.05&&Math.abs(frame.right-it.x1)<.05&&Math.abs(frame.vl)<.05&&Math.abs(frame.vr)<.05);\n    if(gs.ticker.time>busyUntil&&resting){gs.ticker.remove(tick);awake=false;}
+    const resting=!it||(Math.abs(frame.left-it.x0)<.05&&Math.abs(frame.right-it.x1)<.05&&Math.abs(frame.vl)<.05&&Math.abs(frame.vr)<.05);
+    if(gs.ticker.time>busyUntil&&resting){gs.ticker.remove(tick);awake=false;}
   }
   function wake(sec=.1){busyUntil=Math.max(busyUntil,gs.ticker.time+sec);if(!awake){awake=true;gs.ticker.add(tick);}}
   function choose(i){
