@@ -59,15 +59,21 @@
     const already=await db.from("products").select("id").eq("supplier_source","dropbazarbd").eq("supplier_product_id",product.id).maybeSingle();
     if(already.error)throw new Error("Supplier metadata SQL এখনো চালানো হয়নি। Supabase-এ DROPBAZAR_SUPPLIER_SETUP.sql চালান।");
     if(already.data)continue;
-    const regularText=prompt("Regular Price দিন (৳) — "+(product.title||detail.title)+" | Supplier Cost: "+product.price+" | Suggested: "+(product.suggested_price||detail.suggested_price||"N/A"),String(product.suggested_price||detail.suggested_price||product.price||0));
-    if(regularText===null)return;const regular=Number(regularText);if(!Number.isInteger(regular)||regular<0)throw new Error("সঠিক Regular Price দিন।");
-    const offerText=prompt("Offer Price দিন (৳)। Offer না থাকলে খালি রাখুন।", "");
-    if(offerText===null)return;const offer=offerText.trim()===""?null:Number(offerText);if(offer!==null&&(!Number.isInteger(offer)||offer<0||offer>regular))throw new Error("Offer Price অবশ্যই ০ থেকে Regular Price-এর মধ্যে হতে হবে।");
-    const automaticCost=Number(product.price??detail.price??0)||0;
-    const manualCostText=prompt("Manual Purchase Cost দিন (৳)। না দিতে চাইলে খালি রাখুন।\nAutomatic Supplier Cost: "+money(automaticCost), "");
-    if(manualCostText===null)return;const manualCost=manualCostText.trim()===""?null:Number(manualCostText);if(manualCost!==null&&(!Number.isFinite(manualCost)||manualCost<0))throw new Error("সঠিক Manual Purchase Cost দিন।");
-    const categoryText=prompt("Wajiha Fusion Category Number দিন:\n"+localCats.map((c,i)=>(i+1)+". "+c.name).join("\n"),"1");if(categoryText===null)return;
-    const cat=localCats[Number(categoryText)-1];if(!cat)throw new Error("সঠিক Category Number দিন।");
+    let regular,offer,manualCost=null,cat;
+    if(sharedPrices){
+     regular=sharedPrices.regular;offer=sharedPrices.offer;
+     cat=localCats.find(c=>String(c.id)===String(sharedPrices.categoryId));
+     if(!cat)throw new Error("Bulk Add-এর জন্য নির্বাচিত Category পাওয়া যায়নি।");
+    }else{
+     const regularText=prompt("Regular Price দিন (৳) — "+(product.title||detail.title)+" | Supplier Cost: "+product.price+" | Suggested: "+(product.suggested_price||detail.suggested_price||"N/A"),String(product.suggested_price||detail.suggested_price||product.price||0));
+     if(regularText===null)return;regular=Number(regularText);if(!Number.isInteger(regular)||regular<0)throw new Error("সঠিক Regular Price দিন।");
+     const offerText=prompt("Offer Price দিন (৳)। Offer না থাকলে খালি রাখুন।", "");
+     if(offerText===null)return;offer=offerText.trim()===""?null:Number(offerText);if(offer!==null&&(!Number.isInteger(offer)||offer<0||offer>regular))throw new Error("Offer Price অবশ্যই ০ থেকে Regular Price-এর মধ্যে হতে হবে।");
+     const manualCostText=prompt("Manual Purchase Cost দিন (৳)। না দিতে চাইলে খালি রাখুন।\nAutomatic Supplier Cost: "+money(automaticCost), "");
+     if(manualCostText===null)return;manualCost=manualCostText.trim()===""?null:Number(manualCostText);if(manualCost!==null&&(!Number.isFinite(manualCost)||manualCost<0))throw new Error("সঠিক Manual Purchase Cost দিন।");
+     const categoryText=prompt("Wajiha Fusion Category Number দিন:\n"+localCats.map((c,i)=>(i+1)+". "+c.name).join("\n"),"1");if(categoryText===null)return;
+     cat=localCats[Number(categoryText)-1];if(!cat)throw new Error("সঠিক Category Number দিন।");
+    }
     const variants=Array.isArray(product.variants)?product.variants:[];
     const sizes=[...new Set(variants.filter(v=>/size/i.test(v.unit||"")).map(v=>String(v.attribute||"")).filter(Boolean))];
     const colors=[...new Set(variants.filter(v=>/colou?r/i.test(v.unit||"")).map(v=>String(v.attribute||"")).filter(Boolean))];
@@ -92,7 +98,11 @@
   const offerText=prompt("নির্বাচিত সব Product-এর Common Offer Price দিন (৳)। Offer না থাকলে খালি রাখুন।","");
   if(offerText===null)return;const offer=offerText.trim()===""?null:Number(offerText);
   if(offer!==null&&(!Number.isInteger(offer)||offer<0||offer>regular)){msg("Offer Price অবশ্যই ০ থেকে Regular Price-এর মধ্যে হতে হবে।");return;}
-  const shared={regular,offer};let done=0;
+  const catsResult=await db.from("categories").select("*").order("sort_order");if(catsResult.error){msg(catsResult.error.message);return;}
+  const localCats=catsResult.data||[];if(!localCats.length){msg("আগে Wajiha Fusion-এ অন্তত একটি Category তৈরি করুন।");return;}
+  const categoryText=prompt("নির্বাচিত সব Product-এর জন্য Wajiha Fusion Category Number দিন:\n"+localCats.map((c,i)=>(i+1)+". "+c.name).join("\n"),"1");
+  if(categoryText===null)return;const cat=localCats[Number(categoryText)-1];if(!cat){msg("সঠিক Category নির্বাচন করুন।");return;}
+  const shared={regular,offer,categoryId:cat.id};let done=0;
   for(const checkbox of selected){
    checkbox.disabled=true;
    try{const ok=await importItem(checkbox.dataset.kind,checkbox.dataset.supplierSelect,shared);if(!ok){msg("Bulk Add থেমে গেছে। উপরের Error দেখুন।");return;}done++;}
