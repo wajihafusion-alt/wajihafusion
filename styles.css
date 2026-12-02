@@ -1299,3 +1299,79 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
   .wf-purchase-row.has-size .wf-buy-now,
   .wf-purchase-row.has-size .wf-cart-stepper{width:100%;max-width:none}
 }
+
+/* Premium product details typography and tighter mobile spacing */
+.modal-product h2{
+  font-family:'Playfair Display','Noto Serif Bengali',serif;
+  font-weight:600;
+  letter-spacing:-.015em;
+}
+.modal-product .product-description{
+  font-family:'DM Sans','Hind Siliguri',sans-serif;
+  font-size:13px;
+  line-height:1.55!important;
+  letter-spacing:.005em;
+  color:#66637d;
+  margin:8px 0 10px!important;
+}
+.modal-product .product-description strong,
+.modal-product .product-description b{
+  color:#393752;
+  font-weight:700;
+}
+.modal-product .option-label{
+  font-family:'Manrope','Hind Siliguri',sans-serif;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.16em;
+  margin:14px 0 6px;
+}
+.wf-size-stage{
+  font-family:'Manrope','Hind Siliguri',sans-serif;
+}
+.wf-size-stage .size__head{
+  font-family:'Manrope','Hind Siliguri',sans-serif;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.04em;
+}
+.wf-size-stage .size__line{
+  font-family:'DM Sans','Hind Siliguri',sans-serif;
+  font-size:12px;
+  font-weight:500;
+}
+.product-reviews{
+  margin-top:16px;
+  padding-top:16px;
+}
+.product-reviews h3{
+  font-family:'Playfair Display','Noto Serif Bengali',serif;
+  font-weight:600;
+  letter-spacing:-.015em;
+}
+@media(max-width:650px){
+  .modal-product .product-description{
+    font-size:12.5px;
+    line-height:1.5!important;
+    margin:6px 0 8px!important;
+  }
+  .modal-product .option-label{margin:10px 0 5px}
+  .wf-purchase-row.has-size{margin:0 0 8px;row-gap:6px}
+  .wf-purchase-row.has-size .wf-size-stage{padding:2px 2px 4px}
+  .wf-purchase-row.has-size .size__head{margin-bottom:3px}
+  .wf-purchase-row.has-size .size__line{margin-top:4px}
+  .wf-size-stage .size__row{
+    font-size:clamp(18px,5vw,27px)!important;
+  }
+  .wf-size-stage .size__opt{
+    padding:0 .16em;
+    white-space:nowrap;
+  }
+  .wf-size-stage .size__mark{
+    white-space:nowrap;
+    letter-spacing:0;
+    font-weight:500;
+  }
+  .wf-purchase-row.has-size .wf-cart-action{gap:8px}
+  .product-reviews{margin-top:12px;padding-top:14px}
+}
