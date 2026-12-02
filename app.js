@@ -8,25 +8,6 @@
 
   let products=[],categories=[],activeCategory='all',activeSub=null,cart=JSON.parse(localStorage.getItem('wf_cart')||'[]'),wishlist=JSON.parse(localStorage.getItem('wf_wishlist')||'[]'),wishlistOnly=false,selectedProduct=null,selectedColor='',selectedSize='',heroImages=[],heroIndex=0;
   $('#year').textContent=new Date().getFullYear();
-  // Dot-matrix animated text wordmark for the storefront header.
-  const dotLogo=$('.site-header .wf-text-logo');
-  if(dotLogo){
-    const glyphs={
-      A:['01110','10001','10001','11111','10001','10001','10001'],
-      F:['11111','10000','10000','11110','10000','10000','10000'],
-      H:['10001','10001','10001','11111','10001','10001','10001'],
-      I:['11111','00100','00100','00100','00100','00100','11111'],
-      J:['00111','00010','00010','00010','10010','10010','01100'],
-      N:['10001','11001','11001','10101','10011','10011','10001'],
-      O:['01110','10001','10001','10001','10001','10001','01110'],
-      S:['01111','10000','10000','01110','00001','00001','11110'],
-      U:['10001','10001','10001','10001','10001','10001','01110'],
-      W:['10001','10001','10001','10101','10101','10101','01010']
-    };
-    const words=['WAJIHA','FUSION'];let step=0;
-    dotLogo.innerHTML='<span class="wf-dot-word" aria-hidden="true">'+words.map(word=>'<span class="wf-dot-line">'+[...word].map(ch=>'<span class="wf-dot-letter">'+glyphs[ch].map(row=>[...row].map(bit=>'<i class="'+(bit==='1'?'on':'off')+'" style="--dot-delay:'+((step++)*18)+'ms"></i>').join('')).join('')+'</span>').join('')+'</span>').join('')+'</span><span class="wf-dot-accessible">WAJIHA FUSION</span>';
-  }
-
   function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
   const accountModal=$('#accountModal'),accountForm=$('#accountAuthForm');
   let accountMode='register',accountMethod='email',phoneOtpStage=false,emailOtpStage=false,phoneResetStage=false,pendingReferralCode='',customerWalletBalance=0;
