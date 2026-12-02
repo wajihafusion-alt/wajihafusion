@@ -1280,3 +1280,22 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 
 /* WF Customer Gallery — verified buyer photo reviews */
 .wf-review-photo-label{display:grid;gap:8px;color:var(--cream);font-size:12px}.wf-review-photo-label input{width:100%;padding:11px;border:1px dashed #aaa0d0;border-radius:12px;background:#f8f6ff;color:#51476a}.wf-review-photo-hint{display:block;color:#89839b;font-size:10px;line-height:1.5;margin-top:-4px}.wf-customer-gallery-item{position:relative;max-width:240px;margin:12px 0 8px;overflow:hidden;border-radius:15px;border:1px solid #e4def2;background:#f2eff9}.wf-customer-gallery-item img{display:block;width:100%;max-height:300px;object-fit:cover}.wf-customer-gallery-item span{display:block;padding:7px 9px;color:#6b4b91;font-size:9px;font-weight:800;letter-spacing:.14em;background:linear-gradient(90deg,#f5f0ff,#fff)}
+
+/* Mobile product size picker: give the selector its own full-width row. Keep the existing cart animation untouched. */
+@media(max-width:650px){
+  .wf-purchase-row.has-size{
+    grid-template-columns:minmax(0,1fr);
+    row-gap:10px;
+    align-items:stretch;
+  }
+  .wf-purchase-row.has-size>.option-label{grid-column:1/-1}
+  .wf-purchase-row.has-size #sizePickerHost,
+  .wf-purchase-row.has-size .wf-size-stage,
+  .wf-purchase-row.has-size .size,
+  .wf-purchase-row.has-size .size__set{width:100%;max-width:100%;min-width:0}
+  .wf-purchase-row.has-size .wf-size-stage{justify-content:center;padding:8px 4px 10px}
+  .wf-purchase-row.has-size .wf-cart-action{width:100%;margin-top:2px}
+  .wf-purchase-row.has-size .wf-cart-add,
+  .wf-purchase-row.has-size .wf-buy-now,
+  .wf-purchase-row.has-size .wf-cart-stepper{width:100%;max-width:none}
+}
