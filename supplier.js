@@ -28,12 +28,15 @@
  }
  function render(items){
   const type=lastType;
-  $("#supplierResults").innerHTML=items.map(item=>{
+  const cards=items.map(item=>{
    const title=item.title||"Untitled product",image=item.thumbnail||item.images?.[0]||"",price=item.price??item.products?.[0]?.price??0,suggested=item.suggested_price??item.products?.[0]?.suggested_price??0,stock=item.stock??item.products?.some(p=>p.stock);
    const count=Array.isArray(item.products)?item.products.length:0;
-   return '<article class="supplier-item"><img src="'+esc(image||"https://placehold.co/500x400/171717/c8a45d?text=Supplier")+'" alt=""><div class="supplier-item-body"><h3>'+esc(title)+'</h3><p>'+(stock?'স্টক আছে':'স্টক নেই')+(count?' · '+count+'টি পণ্য':'')+'</p><div class="supplier-prices"><span>Cost: '+money(price)+'</span><span>Suggested: '+money(suggested)+'</span></div><button class="gold-btn" type="button" data-supplier-import="'+esc(type==="posts"?(item.group_id??item.id):(item.id))+'" data-kind="'+type+'">IMPORT</button></div></article>';
-  }).join("")||'<p class="muted">কোনো Product পাওয়া যায়নি।</p>';
+   const id=type==="posts"?(item.group_id??item.id):item.id;
+   return '<article class="supplier-item"><label class="supplier-select"><input type="checkbox" data-supplier-select="'+esc(id)+'" data-kind="'+type+'"> Select</label><img src="'+esc(image||"https://placehold.co/500x400/171717/c8a45d?text=Supplier")+'" alt=""><div class="supplier-item-body"><h3>'+esc(title)+'</h3><p>'+(stock?'স্টক আছে':'স্টক নেই')+(count?' · '+count+'টি পণ্য':'')+'</p><div class="supplier-prices"><span>Cost: '+money(price)+'</span><span>Suggested: '+money(suggested)+'</span></div><button class="gold-btn" type="button" data-supplier-import="'+esc(id)+'" data-kind="'+type+'">IMPORT</button></div></article>';
+  }).join("");
+  $("#supplierResults").innerHTML='<div class="supplier-bulk-bar"><strong>Selected Products</strong><button id="supplierBulkImport" class="gold-btn" type="button">BULK ADD SELECTED</button></div>'+(cards||'<p class="muted">কোনো Product পাওয়া যায়নি।</p>');
   $("#supplierResults").querySelectorAll("[data-supplier-import]").forEach(b=>b.addEventListener("click",()=>importItem(b.dataset.kind,b.dataset.supplierImport)));
+  $("#supplierBulkImport").addEventListener("click",bulkImport);
  }
  async function search(){
   lastType=$("#supplierType").value;lastQuery=$("#supplierSearch").value.trim();categoryId=$("#supplierCategory").value;page=Math.max(1,page);msg("Loading supplier products...");
@@ -43,7 +46,7 @@
    render(rows);$("#supplierPage").textContent="Page "+page;$("#supplierPrev").disabled=page<=1;$("#supplierNext").disabled=rows.length===0;msg(rows.length+"টি ফলাফল পাওয়া গেছে।");
   }catch(e){$("#supplierResults").innerHTML='<p class="order-error">'+esc(e.message)+'</p>';msg("Search failed")}
  }
- async function importItem(kind,id){
+ async function importItem(kind,id,sharedPrices=null){
   try{
    msg("Product details loading...");
    const detail=await api("/api/dropbazar/catalog/"+(kind==="posts"?"posts/":"products/")+encodeURIComponent(id));
@@ -79,6 +82,23 @@
    }
    msg("Import সম্পন্ন হয়েছে। Admin Products তালিকা Refresh করুন।");
   }catch(e){msg(e.message||"Import failed")}
+ }
+ async function bulkImport(){
+  const selected=[...$("#supplierResults").querySelectorAll("[data-supplier-select]:checked")];
+  if(!selected.length){msg("আগে অন্তত একটি Supplier Product Select করুন।");return;}
+  const regularText=prompt("নির্বাচিত সব Product-এর Common Regular Price দিন (৳):","");
+  if(regularText===null)return;const regular=Number(regularText);
+  if(!Number.isInteger(regular)||regular<0){msg("সঠিক Regular Price দিন।");return;}
+  const offerText=prompt("নির্বাচিত সব Product-এর Common Offer Price দিন (৳)। Offer না থাকলে খালি রাখুন।","");
+  if(offerText===null)return;const offer=offerText.trim()===""?null:Number(offerText);
+  if(offer!==null&&(!Number.isInteger(offer)||offer<0||offer>regular)){msg("Offer Price অবশ্যই ০ থেকে Regular Price-এর মধ্যে হতে হবে।");return;}
+  const shared={regular,offer};let done=0;
+  for(const checkbox of selected){
+   checkbox.disabled=true;
+   try{await importItem(checkbox.dataset.kind,checkbox.dataset.supplierSelect,shared);done++;}
+   catch(e){msg("Bulk Add থেমে গেছে: "+(e.message||"Import failed"));return;}
+  }
+  msg(done+"টি selected item process করা হয়েছে। Website-এ প্রতিটি Product আলাদা দেখাবে।");
  }
  async function wallet(){
   try{const w=await api("/api/dropbazar/wallet");$("#supplierWallet").classList.remove("hidden");$("#supplierWallet").innerHTML='<div><b>'+money(w.balance)+'</b><small>Total Balance</small></div><div><b>'+money(w.available_balance)+'</b><small>Available Balance</small></div><div><b>'+money(w.pending_balance)+'</b><small>Pending Balance</small></div><div><b>'+esc(w.status||"—")+'</b><small>Wallet Status</small></div>'}
