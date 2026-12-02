@@ -1008,3 +1008,17 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
  .site-header .wf-text-logo .wf-dot-letter{width:clamp(12px,4.1vw,17px);gap:1px}
 }
 @media(prefers-reduced-motion:reduce){.site-header .wf-text-logo .wf-dot-letter i{animation:none;opacity:1;transform:none;background:#70449f}}
+
+
+/* Match the supplied reference: one horizontal dot-matrix wordmark */
+.site-header .wf-text-logo{margin-left:auto;margin-right:auto;flex:0 1 auto}
+.site-header .wf-text-logo .wf-dot-word{flex-direction:row;gap:clamp(12px,2vw,26px)}
+.site-header .wf-text-logo .wf-dot-line{gap:clamp(2px,.38vw,5px)}
+.site-header .wf-text-logo .wf-dot-letter{width:clamp(17px,2.55vw,31px);gap:clamp(1px,.12vw,2px)}
+@media(max-width:650px){
+ .site-header{height:64px;min-height:64px;padding-inline:12px;gap:8px}
+ .site-header .wf-text-logo{margin-left:auto;margin-right:auto;max-width:calc(100% - 62px)}
+ .site-header .wf-text-logo .wf-dot-word{gap:8px}
+ .site-header .wf-text-logo .wf-dot-line{gap:2px}
+ .site-header .wf-text-logo .wf-dot-letter{width:clamp(13px,4vw,16px);gap:1px}
+}
