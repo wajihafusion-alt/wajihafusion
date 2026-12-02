@@ -1135,3 +1135,59 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 
 /* Wallet Dashboard: savings, reward breakdown, referral progress and filters */
 .wf-wallet-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.wf-wallet-dashboard-stats>div{display:flex;flex-direction:column;gap:4px;min-height:88px}.wf-wallet-dashboard-stats>div small{color:#968aa4;font-size:10px}.wf-wallet-dashboard-referral{margin-top:12px}.wf-wallet-referral-progress{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px;text-align:center}.wf-wallet-referral-progress>div{padding:10px 5px;border:1px solid #eee6f5;border-radius:11px;background:#faf7ff}.wf-wallet-referral-progress b{display:block;color:#503078;font-size:17px}.wf-wallet-referral-progress small{display:block;color:#8c809a;font-size:10px}.wf-wallet-progress-track{height:7px;margin:12px 0 6px;overflow:hidden;border-radius:99px;background:#eee7f5}.wf-wallet-progress-track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#7650a1,#c5a5e4);transition:width .35s ease}.wf-wallet-history-filters{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px}.wf-wallet-history-filters button{flex:0 0 auto;padding:8px 12px;border:1px solid #e2d6ed;border-radius:99px;background:#fff;color:#715b89;font-size:10px;font-weight:800;cursor:pointer}.wf-wallet-history-filters button.active{border-color:#684092;background:linear-gradient(110deg,#684092,#8c65b3);color:#fff;box-shadow:0 4px 12px #68409224}.wf-wallet-history-row{gap:9px}.wf-wallet-history-row b{white-space:nowrap}@media(max-width:420px){.wf-wallet-dashboard-stats{gap:8px}.wf-wallet-dashboard-stats>div{padding:11px}.wf-wallet-referral-progress b{font-size:15px}}
+
+
+/* Mystery Box premium palette — Wajiha Fusion lavender + deep purple */
+.mystery-box-checkout{
+  border-color:rgba(196,164,255,.72);
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(177,139,255,.34),transparent 46%),
+    radial-gradient(ellipse at 50% 55%,#382064 0%,#21113f 54%,#130b29 100%);
+  box-shadow:0 16px 38px rgba(43,20,82,.24),inset 0 0 34px rgba(205,178,255,.12);
+  color:#f8f2ff;
+}
+.mystery-box-checkout:before,.mystery-box-checkout:after{color:#e2caff;text-shadow:0 0 12px rgba(218,190,255,.7)}
+.mystery-box-kicker{border-color:rgba(218,196,255,.52);background:rgba(212,190,255,.12);color:#eadcff}
+.mystery-box-copy h3{color:#f0e4ff;text-shadow:0 2px 18px rgba(190,153,255,.42)}
+.mystery-box-copy p{color:#f6efff}
+.mystery-box-copy small{color:#d8c8f2}
+.mystery-box-stage{filter:drop-shadow(0 8px 20px rgba(15,5,35,.24))}
+.mystery-box-glow{background:radial-gradient(ellipse,rgba(222,197,255,.62),rgba(137,88,222,.28) 46%,transparent 74%)}
+.mystery-gift-body{
+  border-color:#c8a8ff;
+  background:linear-gradient(115deg,#251044 0%,#542c91 42%,#211039 100%);
+  box-shadow:inset 0 0 0 4px rgba(228,208,255,.16),inset 0 -15px 25px rgba(10,2,25,.42),0 0 18px rgba(161,119,239,.18);
+}
+.mystery-gift-ribbon,.mystery-gift-lid:before{
+  background:linear-gradient(90deg,#8f69d0,#f0e2ff 46%,#a985e8);
+  box-shadow:0 0 12px rgba(213,187,255,.42);
+}
+.mystery-gift-emblem{border-color:#e4d0ff;background:radial-gradient(circle at 35% 25%,#7952b9,#251044);color:#f4eaff;box-shadow:0 0 0 3px rgba(220,195,255,.18),0 3px 12px #16092b}
+.mystery-gift-lid{
+  border-color:#d6bdff;
+  background:linear-gradient(110deg,#321653,#8057c5 48%,#291044);
+  box-shadow:inset 0 0 0 3px rgba(241,226,255,.18),0 5px 14px rgba(0,0,0,.3),0 0 16px rgba(174,135,244,.2);
+}
+.mystery-gift-bow{color:#eadcff;text-shadow:0 2px 8px #5b378f}
+.mystery-box-confetti i{color:#e9d7ff;text-shadow:0 0 12px #b88bff}
+.mystery-prize-reveal{
+  border-color:#f0d68c;
+  background:linear-gradient(145deg,#fff7dc,#e9c76d);
+  color:#321653;
+  box-shadow:0 0 0 5px rgba(212,185,255,.2),0 0 38px rgba(218,191,255,.68);
+}
+.mystery-prize-reveal strong{color:#54258d}
+.mystery-open-btn{
+  border-color:#e4d0ff!important;
+  background:linear-gradient(110deg,#4b277d 0%,#8057c5 52%,#38205f 100%)!important;
+  color:#fffaff!important;
+  box-shadow:0 8px 22px rgba(25,10,48,.34),inset 0 1px 0 rgba(255,255,255,.3),0 0 18px rgba(174,135,244,.2);
+}
+.mystery-box-note{color:#e8d9ff}
+.mystery-box-stage.is-opening .mystery-box-glow{filter:blur(13px)}
+.mystery-box-stage.is-open .mystery-prize-reveal{animation:mysteryPrizeFloat 2.4s ease-in-out .6s infinite alternate}
+@keyframes mysteryPrizeFloat{from{filter:brightness(1);box-shadow:0 0 0 5px rgba(212,185,255,.18),0 0 30px rgba(218,191,255,.55)}to{filter:brightness(1.08);box-shadow:0 0 0 7px rgba(212,185,255,.24),0 0 42px rgba(218,191,255,.78)}}
+@media(prefers-reduced-motion:reduce){
+  .mystery-box-stage.is-opening .mystery-gift-box,.mystery-box-stage.is-open .mystery-box-confetti,.mystery-box-stage.is-open .mystery-prize-reveal{animation:none!important}
+  .mystery-gift-lid,.mystery-prize-reveal{transition:none!important}
+}
