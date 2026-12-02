@@ -1621,3 +1621,39 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
   #productModal .wf-size-grid{gap:6px!important}
   #productModal .wf-size-option{font-size:12px!important;min-height:44px!important}
 }
+
+
+/* Premium spacing and readable rhythm for product descriptions */
+#productModal .product-description{
+  display:block;
+  margin:14px 0 18px;
+  color:#625d70;
+  font-size:14px;
+  line-height:1.9;
+  letter-spacing:.005em;
+  overflow-wrap:anywhere;
+}
+#productModal .product-description p{
+  display:block;
+  margin:0 0 12px!important;
+  line-height:1.9!important;
+}
+#productModal .product-description br{
+  display:block;
+  content:"";
+  margin:0 0 8px;
+}
+#productModal .product-description h1,
+#productModal .product-description h2,
+#productModal .product-description h3,
+#productModal .product-description h4{
+  margin:14px 0 7px!important;
+  line-height:1.55!important;
+}
+#productModal .product-description ul,
+#productModal .product-description ol{margin:8px 0 14px!important;padding-left:22px!important}
+#productModal .product-description li{margin:0 0 7px!important;line-height:1.8!important}
+@media(max-width:650px){
+  #productModal .product-description{font-size:13px;line-height:1.95;margin:12px 0 16px}
+  #productModal .product-description br{margin-bottom:9px}
+}
