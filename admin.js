@@ -6,7 +6,7 @@
  async function adminCheck(){try{if(!db){showLogin('Admin connection failed: Supabase config or library did not load. Refresh the page and try again.');return}const {data:{session}}=await db.auth.getSession();if(!session){showLogin('Please sign in with your admin email and password.');return}const {data,error}=await db.rpc('is_admin');if(error){console.error('Admin verification failed:',error);showLogin('Admin verification failed: '+(error.message||'Please contact support.'));return}if(!data){await db.auth.signOut();showLogin('This account is not an authorized admin.');return}$('#loginPanel').classList.add('hidden');$('#dashboard').classList.remove('hidden');await refresh();await startOrderNotifications();await loadDashboard()}catch(err){console.error('Admin check failed:',err);showLogin('Login check failed: '+(err?.message||'Unknown error'))}}
  function showLogin(msg=''){$('#dashboard').classList.add('hidden');$('#loginPanel').classList.remove('hidden');$('#loginError').textContent=msg}
  $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#loginError'),btn=$('#loginForm button[type=submit]')||$('#loginForm button');try{msg.textContent='Signing in…';if(!db){msg.textContent='Admin connection unavailable. Please refresh and try again.';return}if(btn){btn.disabled=true;btn.textContent='PLEASE WAIT…'}const {error}=await db.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error){msg.textContent=error.message;return}await adminCheck()}catch(err){console.error('Admin login failed:',err);msg.textContent='Login failed: '+(err?.message||'Please try again.')}finally{if(btn){btn.disabled=false;btn.textContent='SIGN IN'}}});$('#logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin()});
- document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===b.dataset.tab));['dashboard','products','categories','banner','orders','supplier','reviews','referrals'].forEach(k=>$('#'+k+'Tab')?.classList.toggle('hidden',k!==b.dataset.tab));if(b.dataset.tab==='dashboard')loadDashboard();if(b.dataset.tab==='reviews')loadAdminReviews();if(b.dataset.tab==='referrals')loadReferralOverview();if(b.dataset.tab==='orders'){unseenOrders=0;updateOrderBadges();loadOrders()}}));
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===b.dataset.tab));['dashboard','products','productStats','categories','banner','orders','supplier','reviews','referrals'].forEach(k=>$('#'+k+'Tab')?.classList.toggle('hidden',k!==b.dataset.tab));if(b.dataset.tab==='dashboard')loadDashboard();if(b.dataset.tab==='productStats')loadProductStats();if(b.dataset.tab==='reviews')loadAdminReviews();if(b.dataset.tab==='referrals')loadReferralOverview();if(b.dataset.tab==='orders'){unseenOrders=0;updateOrderBadges();loadOrders()}}));
  async function loadDashboard(){
  const host=$('#wfRecentOrders');if(!host)return;host.innerHTML='<p>Loading recent orders…</p>';
  const {data,error,count}=await db.from('customer_orders').select('*',{count:'exact'}).order('created_at',{ascending:false}).limit(200);
@@ -23,6 +23,37 @@
  const now=Date.now(),days=Array.from({length:30},(_,i)=>{const d=new Date(now-(29-i)*86400000);return d.toISOString().slice(0,10)}),totals=days.map(d=>rows.filter(o=>String(o.created_at||'').slice(0,10)===d).reduce((s,o)=>s+Number(o.total||0),0)),max=Math.max(1,...totals),pts=totals.map((v,i)=>[18+i* (964/29),165-(v/max)*135]),path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
  $('#wfSalesChart').innerHTML='<svg viewBox="0 0 1000 205" preserveAspectRatio="none" role="img" aria-label="Sales over recent 30 days"><defs><linearGradient id="wfGoldFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9ad37" stop-opacity=".42"/><stop offset="1" stop-color="#d9ad37" stop-opacity="0"/></linearGradient></defs>'+[35,75,115,155].map(y=>'<line x1="18" y1="'+y+'" x2="982" y2="'+y+'" stroke="#55431e" stroke-opacity=".55"/>').join('')+'<path d="'+path+' L982,180 L18,180 Z" fill="url(#wfGoldFill)"/><path d="'+path+'" fill="none" stroke="#f0c64d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+pts.filter((p,i)=>i%5===0||i===29).map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#f4d16b" stroke="#100d07" stroke-width="2"/>').join('')+'</svg>';
 }
+
+ async function loadProductStats(){
+ const host=$('#productStatsContent');if(!host)return;
+ host.innerHTML='<p class="muted">Loading product statistics…</p>';
+ try{
+  const [all,supplier,manual,hidden]=await Promise.all([
+   db.from('products').select('id',{count:'exact',head:true}),
+   db.from('products').select('id',{count:'exact',head:true}).eq('supplier_source','dropbazarbd'),
+   db.from('products').select('id',{count:'exact',head:true}).is('supplier_source',null),
+   db.from('products').select('id',{count:'exact',head:true}).eq('is_active',false)
+  ]);
+  const err=[all,supplier,manual,hidden].find(x=>x.error);if(err)throw err.error;
+  const total=Number(all.count||0),sup=Number(supplier.count||0),man=Number(manual.count||0),hid=Number(hidden.count||0);
+  const pct=total?Math.round(sup/total*100):0,manPct=total?Math.round(man/total*100):0;
+  const fmt=n=>n.toLocaleString('en-BD');
+  host.innerHTML=`
+   <div class="wf-product-stat-grid">
+    <article class="wf-product-stat total"><span>▦</span><strong>${fmt(total)}</strong><small>Total Products</small></article>
+    <article class="wf-product-stat supplier"><span>⇩</span><strong>${fmt(sup)}</strong><small>DropBazar Products</small></article>
+    <article class="wf-product-stat manual"><span>◇</span><strong>${fmt(man)}</strong><small>Manual Products</small></article>
+    <article class="wf-product-stat hidden-products"><span>◌</span><strong>${fmt(hid)}</strong><small>Hidden Products</small></article>
+   </div>
+   <div class="wf-product-breakdown"><div class="wf-section-head"><h3>Product Breakdown</h3><span>${fmt(total)} total</span></div>
+    <div class="wf-product-bar"><i style="width:${pct}%"></i></div>
+    <div class="wf-product-legend"><span><i class="supplier-dot"></i>DropBazar ${pct}% · ${fmt(sup)}</span><span><i class="manual-dot"></i>Manual ${manPct}% · ${fmt(man)}</span></div>
+   </div>`;
+  $('#productStatsUpdated').textContent='Last updated: '+new Date().toLocaleString();
+ }catch(err){host.innerHTML='<p class="order-error">Product statistics load failed: '+esc(err.message||err)+'</p>';}
+ }
+ $('#refreshProductStatsBtn')?.addEventListener('click',loadProductStats);
+
 document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.quick;if(k==='add-product'){document.querySelector('[data-tab="products"]').click();setTimeout(()=>$('#newProductBtn')?.click(),100)}else document.querySelector('[data-tab="'+k+'"]')?.click()}));
 
  async function refresh(){await Promise.all([loadCats(),loadProducts(),loadBanner()])}
