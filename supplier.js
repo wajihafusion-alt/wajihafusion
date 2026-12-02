@@ -80,8 +80,8 @@
     const payload={name:product.title||detail.title,category_id:cat.id,category:cat.name,regular_price:regular,special_price:offer,description:cleanDescription,colors,sizes,product_images:images,image_url:images[0]||"",is_active:true,updated_at:new Date().toISOString(),supplier_source:"dropbazarbd",supplier_product_id:product.id,supplier_group_id:group?.group_id||null,supplier_cost_price:automaticCost,supplier_suggested_price:Number(product.suggested_price||detail.suggested_price||0),manual_purchase_cost:manualCost,supplier_variants:variants};
     const inserted=await db.from("products").insert(payload);if(inserted.error)throw inserted.error;
    }
-   msg("Import সম্পন্ন হয়েছে। Admin Products তালিকা Refresh করুন।");
-  }catch(e){msg(e.message||"Import failed")}
+   msg("Import সম্পন্ন হয়েছে। Admin Products তালিকা Refresh করুন।");return true;
+  }catch(e){msg(e.message||"Import failed");return false}
  }
  async function bulkImport(){
   const selected=[...$("#supplierResults").querySelectorAll("[data-supplier-select]:checked")];
@@ -95,7 +95,7 @@
   const shared={regular,offer};let done=0;
   for(const checkbox of selected){
    checkbox.disabled=true;
-   try{await importItem(checkbox.dataset.kind,checkbox.dataset.supplierSelect,shared);done++;}
+   try{const ok=await importItem(checkbox.dataset.kind,checkbox.dataset.supplierSelect,shared);if(!ok){msg("Bulk Add থেমে গেছে। উপরের Error দেখুন।");return;}done++;}
    catch(e){msg("Bulk Add থেমে গেছে: "+(e.message||"Import failed"));return;}
   }
   msg(done+"টি selected item process করা হয়েছে। Website-এ প্রতিটি Product আলাদা দেখাবে।");
