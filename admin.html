@@ -19,9 +19,11 @@
 <p class="sidebar-caption">MAIN MENU</p>
 <nav class="admin-side-nav">
 <button class="tab active" data-tab="products"><span>▦</span>Dashboard / Products</button>
+<button class="tab" data-tab="productStats"><span>▤</span>Product Statistics</button>
 <button class="tab" data-tab="orders"><span>▣</span>Orders <span class="orders-tab-badge hidden">0</span></button>
 <button class="tab" data-tab="reviews"><span>★</span>Customer Reviews</button><button class="tab" data-tab="referrals"><span>৳</span>Referral & Wallet</button>
 <button class="tab" data-tab="supplier"><span>⇩</span>Supplier Products</button>
+<button class="tab" data-tab="productStats">Product Statistics</button>
 
 <button class="tab" data-tab="categories"><span>◇</span>Categories & Sizes</button>
 <button class="tab" data-tab="banner"><span>✧</span>Homepage Banner</button>
@@ -35,6 +37,7 @@
 <nav class="wf-mobile-nav" aria-label="Admin navigation">
  <button type="button" class="tab active" data-tab="dashboard"><span>⌂</span>Dashboard</button>
  <button type="button" class="tab" data-tab="products"><span>⬡</span>Products</button>
+ <button type="button" class="tab" data-tab="productStats"><span>▤</span>Stats</button>
  <button type="button" class="tab" data-tab="orders"><span>🛒</span>Orders</button>
  <button type="button" class="tab" data-tab="reviews"><span>★</span>Reviews</button>
  <button type="button" class="tab" data-tab="banner"><span>⚙</span>Settings</button>
@@ -53,6 +56,11 @@
   <button type="button" data-quick="banner"><b>◀</b>Write Announcement</button><button type="button" data-quick="referrals"><b>✚</b>Referral & Wallet</button><button type="button" data-quick="supplier"><b>◈</b>Supplier Products</button>
  </div></section>
  <section class="wf-recent-card"><div class="wf-section-head"><h3>🛒 &nbsp;Recent Orders</h3><button type="button" data-quick="orders">View All →</button></div><div id="wfRecentOrders" class="wf-recent-table"><p>Loading recent orders…</p></div></section>
+</section>
+<section id="productStatsTab" class="admin-card hidden">
+ <div class="card-heading"><div><p class="eyebrow">STORE INVENTORY</p><h2>Product Statistics</h2><p class="muted">Supabase থেকে live product count</p></div><button id="refreshProductStatsBtn" class="outline-btn" type="button">↻ REFRESH</button></div>
+ <div id="productStatsContent" class="wf-product-stats"><p class="muted">Loading product statistics…</p></div>
+ <p id="productStatsUpdated" class="muted">Live data · Refresh to update</p>
 </section>
 <section id="productsTab" class="admin-card hidden"><div class="card-heading"><h2>Products</h2><button id="newProductBtn" class="gold-btn">+ ADD PRODUCT</button></div><form id="productForm" class="hidden admin-form"><input id="productId" type="hidden"><div class="form-grid"><label>Product name *<input id="pName" required></label><label>Product code (Automatic)<input id="pCode" placeholder="Leave blank for automatic code"><small>খালি রাখলে Save করার পর অটোমেটিক WF-001 সিরিজের Code তৈরি হবে। চাইলে নিজের Code-ও দিতে পারবেন।</small></label><label>Category *<select id="pCategory" required></select></label><label>Regular price (৳)<input id="pRegular" type="number" min="0" step="1" required></label><label>Offer price (৳)<input id="pSpecial" type="number" min="0" step="1"></label><label>Manual Purchase Cost (৳)<input id="pManualCost" type="number" min="0" step="0.01" placeholder="Optional — নিজের Cost লিখুন"><small>খালি রাখলে Supplier Automatic Cost ব্যবহার হবে। Customer এটি দেখতে পাবে না।</small></label><label class="wide">Description<textarea id="pDescription" rows="3"></textarea></label><label>Colors (comma separated)<input id="pColors" placeholder="Black, White, Navy"></label><label>Sizes (comma separated)<input id="pSizes" placeholder="M, L, XL"></label><label class="wide">Product photos (select multiple)<input id="pPhotos" type="file" accept="image/png,image/jpeg,image/webp" multiple><small>Images upload to product-images storage. Select new files when editing to add to existing gallery.</small></label></div><div id="existingPhotos" class="photo-preview"></div><div class="form-actions"><button class="gold-btn" type="submit">SAVE PRODUCT</button><button id="cancelProductBtn" class="outline-btn" type="button">CANCEL</button><span id="productStatus" class="status"></span></div></form><label class="product-search-label">SEARCH PRODUCT BY NAME OR CODE<input id="productSearch" type="search" placeholder="Type product name or code (e.g. WF-025)"></label><div id="adminProductList" class="admin-product-list">Loading...</div></section>
 <section id="categoriesTab" class="admin-card hidden"><h2>Categories & Sizes</h2><p class="muted">Create main categories and subcategories. Set sizes separately for each category (for example Boys and Girls).</p><form id="categoryForm" class="inline-form"><input id="categoryName" placeholder="Category name" required><select id="parentCategory"><option value="">Main category</option></select><input id="categorySizes" placeholder="Sizes: S, M, L, XL"><button class="gold-btn">ADD CATEGORY</button></form><div id="categoryList" class="category-admin-list"></div></section>
