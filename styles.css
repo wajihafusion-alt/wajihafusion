@@ -1080,3 +1080,41 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 /* Align the text-only wordmark to the left side of the storefront header */
 .site-header .wf-wordmark-only{margin-left:0!important;margin-right:auto!important;justify-content:flex-start!important}
 @media(max-width:650px){.site-header .wf-wordmark-only{margin-left:0!important;margin-right:auto!important;justify-content:flex-start!important}}
+
+
+/* Final header alignment: keep wordmark at the actual left edge and account at right */
+.site-header{
+  display:flex!important;
+  width:100%!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  padding-left:clamp(12px,3vw,30px)!important;
+  padding-right:clamp(12px,3vw,30px)!important;
+  gap:12px!important;
+}
+.site-header>a.wf-wordmark-only{
+  display:flex!important;
+  flex:0 1 auto!important;
+  width:auto!important;
+  max-width:calc(100% - 58px)!important;
+  min-width:0!important;
+  margin:0 auto 0 0!important;
+  padding:0!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  text-align:left!important;
+}
+.site-header>a.wf-wordmark-only>span{
+  text-align:left!important;
+}
+.site-header>.header-actions{
+  display:flex!important;
+  flex:0 0 auto!important;
+  margin:0 0 0 auto!important;
+}
+@media(max-width:650px){
+  .site-header{width:100%!important;max-width:none!important;padding-left:12px!important;padding-right:12px!important}
+  .site-header>a.wf-wordmark-only{margin:0 auto 0 0!important;max-width:calc(100% - 54px)!important}
+}
