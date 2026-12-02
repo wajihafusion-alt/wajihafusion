@@ -124,9 +124,9 @@ $('#profileTrackOrders').addEventListener('click',()=>{window.location.href='my-
     grid.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{
       activeCategory=b.dataset.category;activeSub=null;wishlistOnly=false;updateWishlistButton();renderCategories();renderProducts();$('#shop')?.scrollIntoView({behavior:'smooth',block:'start'});
     }));
-    $('#categoryViewAll')?.addEventListener('click',()=>{
+    if($('#categoryViewAll'))$('#categoryViewAll').onclick=()=>{
       activeCategory='all';activeSub=null;wishlistOnly=false;updateWishlistButton();renderCategories();renderProducts();$('#shop')?.scrollIntoView({behavior:'smooth',block:'start'});
-    });
+    };
     const subs=categories.filter(c=>String(c.parent_id)===String(activeCategory));
     $('#subCategoryNav').innerHTML=subs.map(c=>'<button data-sub="'+attr(c.id)+'" class="'+(String(activeSub)===String(c.id)?'active':'')+'">'+esc(c.name)+'</button>').join('');
     $('#subCategoryNav').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{activeSub=b.dataset.sub;renderCategories();renderProducts()}));
