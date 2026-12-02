@@ -12,7 +12,7 @@
 <body class="admin-body">
 <header class="admin-top"><a class="brand" href="index.html"><span>♛ WAJIHA FUSION</span><small>FASHION BEYOND LIMITS</small></a><span class="admin-top-label">STORE ADMIN</span><a href="index.html">VIEW STORE ↗</a></header>
 <main class="admin-wrap">
-<section id="loginPanel" class="admin-login"><p class="eyebrow">WAJIHA FUSION</p><h1>Admin Login</h1><p>Sign in with your store admin account.</p><form id="loginForm"><label>Email<input id="email" type="email" required autocomplete="username"></label><label>Password<input id="password" type="password" required autocomplete="current-password"></label><button class="gold-btn full">SIGN IN</button><p id="loginError" class="error"></p></form></section>
+<section id="loginPanel" class="admin-login"><p class="eyebrow">WAJIHA FUSION</p><h1>Admin Login</h1><p>Sign in with your store admin account.</p><form id="loginForm" onsubmit="if(this.dataset.handlerReady!=='1'){event.preventDefault();document.getElementById('loginError').textContent='Admin login script failed to load. Please refresh the page.';}"><label>Email<input id="email" type="email" required autocomplete="username"></label><label>Password<input id="password" type="password" required autocomplete="current-password"></label><button class="gold-btn full" type="submit">SIGN IN</button><p id="loginError" class="error"></p></form></section>
 <section id="dashboard" class="admin-dashboard hidden">
 <aside class="admin-sidebar">
 <div class="admin-side-brand"><span class="crown">♛</span><strong>Wajiha Fusion</strong><small>Fashion Beyond Limits</small></div>
@@ -71,5 +71,5 @@
 </div></section>
 </main>
 <div id="adminToast" class="admin-toast"></div>
-<script src="config.js"></script><script src="wf-invoice.js?v=20261129-referencefix6"></script><script src="admin.js?v=20261130-loginfix1"></script><script src="supplier.js?v=20261202-bulkselect2"></script><script src="faq-admin.js?v=20261127-notifications2"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./admin-sw.js").catch(console.error));}</script>
+<script src="config.js"></script><script src="wf-invoice.js?v=20261129-referencefix6"></script><script src="admin.js?v=20261202-loginrepair1"></script><script src="supplier.js?v=20261202-bulkselect2"></script><script src="faq-admin.js?v=20261127-notifications2"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./admin-sw.js").catch(console.error));}</script>
 </body></html>
