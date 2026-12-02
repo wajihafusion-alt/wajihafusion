@@ -117,7 +117,7 @@ $('#profileTrackOrders').addEventListener('click',()=>{window.location.href='my-
       return products.filter(p=>childIds.has(String(p.category_id)));
     };
     grid.innerHTML=roots.map(c=>{
-      const items=categoryProducts(c),cover=items.map(p=>(Array.isArray(p.product_images)?p.product_images[0]:'')||p.image_url||'').find(Boolean);
+      const items=categoryProducts(c),cover=c.image_url||items.map(p=>(Array.isArray(p.product_images)?p.product_images[0]:'')||p.image_url||'').find(Boolean);
       const image=cover?'<img loading="lazy" src="'+attr(cover)+'" alt="'+attr(c.name)+' collection">':'<div class="wf-category-fallback"><span>'+categoryIcon(c.name)+'</span></div>';
       return '<button type="button" class="wf-category-card '+(String(activeCategory)===String(c.id)?'active':'')+'" data-category="'+attr(c.id)+'"><span class="wf-category-image">'+image+'</span><span class="wf-category-card-title">'+esc(c.name)+'</span><span class="wf-category-count">'+items.length.toLocaleString('en-BD')+' items</span></button>';
     }).join('')||'<p class="loading">No categories available.</p>';
