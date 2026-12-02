@@ -1427,3 +1427,148 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
   .wf-size-grid{grid-template-columns:repeat(4,minmax(72px,1fr));max-width:560px}
   .wf-size-option{font-size:14px;min-height:46px}
 }
+
+/* Wajiha Fusion premium reference-matched product details modal */
+#productModal .modal-panel{
+  width:min(1080px,96vw);max-width:1080px;max-height:94vh;overflow:auto;
+  padding:24px 28px 28px;background:#fff;color:#30204b;
+  border:1px solid #e8ddfb;border-radius:26px;
+  box-shadow:0 24px 80px rgba(34,13,64,.28);
+}
+#productModal .modal-close{
+  width:42px;height:42px;display:grid;place-items:center;
+  border:1px solid #eadbff;border-radius:50%;
+  background:linear-gradient(135deg,#7b19b5,#4b087e);color:#fff;
+  font-size:27px;box-shadow:0 5px 16px rgba(85,24,143,.25);
+}
+#productModal .modal-product{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;padding-top:10px;color:#30204b}
+#productModal .modal-product .gallery #mainProductImage{max-height:590px;aspect-ratio:4/5;object-fit:contain;background:#f8f4ff;border:1px solid #eee5fb;border-radius:18px}
+#productModal .gallery-thumbs button{border:1px solid #e1d2f6;border-radius:9px;background:#faf7ff}
+#productModal .gallery-thumbs button.active{border:2px solid #7823b8}
+#productModal .modal-product .eyebrow{color:#7a35a8;font-weight:800;letter-spacing:.14em}
+#productModal .modal-product h2{color:#302044;font-family:'Playfair Display','Noto Serif Bengali',serif;font-size:clamp(23px,3vw,31px);line-height:1.18}
+#productModal .modal-product .price{color:#68219d;font-weight:800}
+#productModal .modal-product p{color:#69627a}
+#productModal .product-description{margin:10px 0 12px!important;line-height:1.55!important;font-size:13px}
+#productModal .wf-description-wrap{margin:12px 0 14px}
+#productModal .wf-size-chart{overflow:hidden;border:1px solid #ddc9f7;border-radius:17px;background:#fff}
+#productModal .wf-size-chart>summary{
+  display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 16px;
+  list-style:none;cursor:pointer;user-select:none;
+  background:linear-gradient(105deg,#f3e7ff,#e8d7ff 55%,#f6efff);
+  color:#58128d;font-family:'Playfair Display','Noto Serif Bengali',serif;
+  font-size:21px;font-weight:700;
+}
+#productModal .wf-size-chart>summary::-webkit-details-marker{display:none}
+#productModal .wf-chart-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#fff;color:#6816a2;font-size:22px}
+#productModal .wf-size-chart>summary svg{width:22px;height:22px;margin-left:auto;fill:none;stroke:#65159b;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+#productModal .wf-size-chart[open]>summary svg{transform:rotate(180deg)}
+#productModal .wf-size-table-scroll{overflow-x:auto}
+#productModal .wf-size-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;color:#30204b;font-size:13px}
+#productModal .wf-size-table th{padding:10px 9px;background:#5a0e91;color:#fff;text-align:left;font-size:12px;font-weight:800}
+#productModal .wf-size-table td{padding:9px;border-bottom:1px solid #eee5fa;background:#fff;line-height:1.35;overflow-wrap:anywhere}
+#productModal .wf-size-table th:nth-child(1),#productModal .wf-size-table th:nth-child(3),
+#productModal .wf-size-table td:nth-child(1),#productModal .wf-size-table td:nth-child(3){width:17%;font-weight:800}
+#productModal .wf-size-table th:nth-child(2),#productModal .wf-size-table th:nth-child(4),
+#productModal .wf-size-table td:nth-child(2),#productModal .wf-size-table td:nth-child(4){width:33%}
+#productModal .wf-size-table tbody tr:last-child td{border-bottom:0}
+#productModal .wf-description-extra{margin:8px 0;color:#6c647c;font-size:12px;line-height:1.45}
+#productModal .wf-description-extra p{margin:3px 0}
+#productModal .modal-product .option-label{margin:12px 0 7px;color:#7757a0;font-family:'Manrope','Hind Siliguri',sans-serif;font-size:11px;font-weight:800;letter-spacing:.16em}
+#productModal .wf-purchase-row.has-size{display:flex;flex-direction:column;align-items:stretch;gap:7px;margin:10px 0 12px}
+#productModal .wf-purchase-row.has-size>.option-label{margin:2px 0 0}
+#productModal .wf-purchase-row.has-size #sizePickerHost{width:100%;min-width:0}
+#productModal .wf-size-stage{padding:0!important}
+#productModal .wf-size-stage .size__head{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:max-content;max-width:100%;min-height:42px;margin:0 auto 11px!important;
+  padding:7px 22px;border:1px solid #d7b9fa;border-radius:999px;
+  background:linear-gradient(110deg,#f8f0ff,#eee0ff);
+  color:#5b138f;font-family:'Manrope','Hind Siliguri',sans-serif;
+  font-size:15px;font-weight:800;letter-spacing:0;
+}
+#productModal .wf-size-head-icon{display:grid;place-items:center;width:25px;height:25px}
+#productModal .wf-size-head-icon svg{width:23px;height:23px;fill:#64169e;stroke:#64169e;stroke-width:.8;stroke-linejoin:round}
+#productModal .wf-size-stage .size__head>svg{width:18px;height:18px;fill:none;stroke:#64169e;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+#productModal .wf-size-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:none}
+#productModal .wf-size-option{
+  display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:48px;
+  padding:8px 5px;border:1.5px solid #b77be9;border-radius:15px;
+  background:linear-gradient(145deg,#fff,#f7efff);color:#35145f;
+  font-family:'Manrope','Hind Siliguri',sans-serif;font-size:clamp(12px,1.55vw,16px);
+  font-weight:750;line-height:1.1;white-space:nowrap;overflow:hidden;
+  box-shadow:0 3px 9px rgba(89,30,142,.06);
+}
+#productModal .wf-size-option-label{overflow:hidden;text-overflow:ellipsis}
+#productModal .wf-size-check{display:none;flex:0 0 17px;width:17px;height:17px}
+#productModal .wf-size-check svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#productModal .wf-size-option.is-selected{
+  border-color:#6510a6;background:linear-gradient(135deg,#7419b5,#4b087f);color:#fff;
+  box-shadow:0 7px 16px rgba(86,20,143,.25),inset 0 1px 0 rgba(255,255,255,.2)
+}
+#productModal .wf-size-option.is-selected .wf-size-check{display:inline-flex}
+#productModal .wf-size-stage .size__status:empty{display:none}
+#productModal .wf-size-stage .size__status.wf-size-error{display:block;margin:7px 0;color:#b42318;text-align:center;font-size:12px}
+#productModal .wf-cart-action{display:grid;grid-template-columns:1fr;gap:10px;width:100%;margin:5px 0 0}
+#productModal .wf-cart-add,#productModal .wf-buy-now{
+  display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:60px;
+  margin:0!important;padding:13px 20px;border-radius:999px;font-family:'Manrope','Hind Siliguri',sans-serif;
+  font-size:17px;font-weight:800;letter-spacing:.01em
+}
+#productModal .wf-cart-add{border:1.5px solid #b77be9;background:linear-gradient(110deg,#f0dcff,#d9c2ff 58%,#eadbff);color:#55118d;box-shadow:0 7px 18px rgba(117,50,177,.13)}
+#productModal .wf-cart-add svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#productModal .wf-buy-now{border:1px solid #9a36d4;background:linear-gradient(105deg,#9c3cdb,#5b0c9b 50%,#9e3bd5);color:#fff;box-shadow:0 9px 22px rgba(106,20,167,.25)}
+#productModal .wf-cart-stepper{justify-content:center;gap:22px;min-height:58px;border:1px solid #d5b8f4;border-radius:999px;background:#f5ebff;color:#55118d}
+#productModal .wf-cart-stepper button{color:#55118d}
+#productModal .product-reviews{grid-column:1/-1;margin-top:18px;padding-top:18px;border-top:1px solid #e5d8f5}
+#productModal .wf-reviews-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#productModal .wf-reviews-heading h3{display:flex;align-items:center;gap:10px;margin:0;color:#511083;font:700 clamp(22px,3vw,30px) 'Playfair Display','Noto Serif Bengali',serif}
+#productModal .wf-reviews-heading h3 span{color:#741ab3;font-family:Arial,sans-serif}
+#productModal .wf-view-reviews{display:inline-flex;align-items:center;gap:9px;padding:10px 16px;border:0;border-radius:999px;background:linear-gradient(110deg,#f0dcff,#e2caff);color:#5a1392;font:800 13px 'Manrope','Hind Siliguri',sans-serif;white-space:nowrap}
+#productModal .review-note{color:#81758f;font-size:12px}
+#productModal .review-summary{margin:8px 0 12px;color:#8a5b15;font-weight:800}
+#productModal .review-list{gap:9px;margin:10px 0 18px}
+#productModal .review-card.wf-premium-review{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:start;padding:14px;border:1px solid #e5d6f8;border-radius:16px;background:linear-gradient(110deg,#fff,#fcf9ff)}
+#productModal .wf-review-avatar{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#ead7ff,#d1b0ff);color:#6513a4;font-size:21px;font-weight:800}
+#productModal .wf-review-main{min-width:0}
+#productModal .wf-review-main .review-card-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#productModal .wf-review-main .review-card-head strong{color:#35234e;font-size:13px}
+#productModal .wf-review-main .review-card-stars{margin:0;color:#e4a900;letter-spacing:1px;font-size:14px}
+#productModal .wf-review-main .verified-label{padding:4px 9px;border-radius:999px;background:#e5f8ef;color:#21845b;font-size:10px}
+#productModal .wf-review-main time{margin-left:auto;color:#82788e;font-size:11px}
+#productModal .wf-review-main>p{margin:7px 0 2px;color:#51465f;font-size:13px;line-height:1.55}
+#productModal .review-form{padding:16px;border:1px solid #e3d6f2;border-radius:17px;background:#fff}
+#productModal .review-form h4{color:#332047;font-family:'Hind Siliguri',sans-serif}
+#productModal .review-form label{color:#594a6b}
+#productModal .review-form input,#productModal .review-form textarea{border-color:#e1d5ef;background:#fcfaff;color:#35234e}
+#productModal .review-form button[type=submit]{border:0;border-radius:999px;background:linear-gradient(105deg,#8b31c8,#55108f);color:#fff;padding:12px 20px}
+@media(max-width:700px){
+  #productModal.modal{padding:8px}
+  #productModal .modal-panel{width:100%;max-width:none;max-height:96vh;padding:16px 14px 20px;border-radius:21px}
+  #productModal .modal-product{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:18px}
+  #productModal .modal-product .gallery #mainProductImage{max-height:330px}
+  #productModal .wf-size-chart>summary{min-height:47px;padding:8px 11px;font-size:19px}
+  #productModal .wf-size-table{font-size:11px}
+  #productModal .wf-size-table th{padding:8px 5px;font-size:10px}
+  #productModal .wf-size-table td{padding:7px 5px;font-size:10px}
+  #productModal .wf-size-table th:nth-child(1),#productModal .wf-size-table th:nth-child(3),
+  #productModal .wf-size-table td:nth-child(1),#productModal .wf-size-table td:nth-child(3){width:19%}
+  #productModal .wf-size-table th:nth-child(2),#productModal .wf-size-table th:nth-child(4),
+  #productModal .wf-size-table td:nth-child(2),#productModal .wf-size-table td:nth-child(4){width:31%}
+  #productModal .wf-size-grid{gap:7px}
+  #productModal .wf-size-option{min-height:45px;padding:7px 3px;border-radius:13px;font-size:clamp(11px,3.3vw,14px)}
+  #productModal .wf-size-check{flex-basis:14px;width:14px;height:14px}
+  #productModal .wf-size-stage .size__head{min-height:39px;margin-bottom:9px!important;padding:6px 16px;font-size:13px}
+  #productModal .wf-cart-add,#productModal .wf-buy-now{min-height:54px;font-size:15px}
+  #productModal .wf-reviews-heading{align-items:flex-start}
+  #productModal .wf-reviews-heading h3{font-size:22px}
+  #productModal .wf-view-reviews{padding:9px 11px;font-size:11px}
+  #productModal .review-card.wf-premium-review{grid-template-columns:39px minmax(0,1fr);gap:9px;padding:11px}
+  #productModal .wf-review-avatar{width:38px;height:38px;font-size:18px}
+  #productModal .wf-review-main time{margin-left:0}
+}
+@media(max-width:380px){
+  #productModal .wf-size-option{gap:2px;font-size:11px}
+  #productModal .wf-size-check{flex-basis:12px;width:12px;height:12px}
+  #productModal .wf-size-table th,#productModal .wf-size-table td{font-size:9px;padding:6px 3px}
+}
