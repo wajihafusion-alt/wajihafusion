@@ -59,6 +59,7 @@
     const already=await db.from("products").select("id").eq("supplier_source","dropbazarbd").eq("supplier_product_id",product.id).maybeSingle();
     if(already.error)throw new Error("Supplier metadata SQL এখনো চালানো হয়নি। Supabase-এ DROPBAZAR_SUPPLIER_SETUP.sql চালান।");
     if(already.data)continue;
+    const automaticCost=Number(product.price??detail.price??0)||0;
     let regular,offer,manualCost=null,cat;
     if(sharedPrices){
      regular=sharedPrices.regular;offer=sharedPrices.offer;
