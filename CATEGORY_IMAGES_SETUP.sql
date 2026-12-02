@@ -1,0 +1,3 @@
+-- Run once in Supabase SQL Editor for Category Pictures
+ALTER TABLE public.categories
+ADD COLUMN IF NOT EXISTS image_url text;
