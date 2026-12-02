@@ -269,3 +269,11 @@
 .supplier-bulk-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:10px 0 14px;border:1px solid rgba(128,0,32,.18);border-radius:12px;background:rgba(128,0,32,.045)}
 .supplier-select{display:flex;align-items:center;gap:7px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--admin-text,#241b2b)}
 .supplier-select input{width:18px;height:18px;accent-color:#800080}
+/* Supplier bulk toolbar: keep it full-width above the product grid */
+#supplierResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+#supplierResults .supplier-bulk-bar{grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:0 0 2px;padding:12px 14px}
+#supplierResults .supplier-bulk-bar strong{flex:1 1 120px;min-width:0}
+#supplierResults .supplier-bulk-bar button{flex:0 1 190px;max-width:100%;white-space:normal;line-height:1.25}
+#supplierResults .supplier-item{width:100%;min-width:0}
+#supplierResults .supplier-select{min-height:48px;box-sizing:border-box}
+@media(max-width:420px){#supplierResults{gap:9px}#supplierResults .supplier-bulk-bar{align-items:stretch}#supplierResults .supplier-bulk-bar strong{flex-basis:100%}#supplierResults .supplier-bulk-bar button{flex:1 1 100%;width:100%}#supplierResults .supplier-item img{height:130px}}
