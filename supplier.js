@@ -55,20 +55,23 @@
   }catch(e){$("#supplierResults").innerHTML='<p class="order-error">'+esc(e.message)+'</p>';msg("Search failed")}
  }
  async function importItem(kind,id,sharedPrices=null,silent=false){
-  let imported=0,skippedExisting=0,skippedOutOfStock=0;
+  let imported=0,skippedExisting=0,skippedOutOfStock=0,phase="Supplier detail fetch",currentProductId=String(id);
   try{
    msg("Product details loading...");
    const detail=await api("/api/dropbazar/catalog/"+(kind==="posts"?"posts/":"products/")+encodeURIComponent(id));
    const group=kind==="posts"?detail:null,items=kind==="posts"?(detail.products||[]):[detail];
    if(!items.length)throw new Error("এই Group-এ কোনো Product নেই।");
+   phase="Category lookup";
    const catsResult=await db.from("categories").select("*").order("sort_order");if(catsResult.error)throw catsResult.error;
    const localCats=catsResult.data||[];if(!localCats.length)throw new Error("আগে Wajiha Fusion-এ অন্তত একটি Category তৈরি করুন।");
    for(const product of items){
+    currentProductId=String(product.id??id);
     const variantStock=Array.isArray(product.variants)&&product.variants.length?product.variants.some(v=>!outOfStock(v?.stock)):undefined;
     const stockValue=product.stock??group?.stock??detail.stock??variantStock;
     if(outOfStock(stockValue)){skippedOutOfStock++;continue;}
+    phase="Duplicate check";
     const already=await db.from("products").select("id").eq("supplier_source","dropbazarbd").eq("supplier_product_id",product.id).maybeSingle();
-    if(already.error)throw new Error("Supplier metadata SQL এখনো চালানো হয়নি। Supabase-এ DROPBAZAR_SUPPLIER_SETUP.sql চালান।");
+    if(already.error)throw new Error("Duplicate check failed: "+already.error.message);
     if(already.data){skippedExisting++;continue;}
     const automaticCost=Number(product.price??detail.price??0)||0;
     let regular,offer,manualCost=null,cat;
@@ -96,12 +99,13 @@
       .filter(line=>!/^\\s*(supplier\\s*:?|supplier\\s*name\\s*:?|supplier\\s*cost\\s*:?|সরবরাহকারী\\s*:?|সরবরাহকারীর\\s*নাম\\s*:?|সাপ্লায়ার\\s*:?|সাপ্লায়ার\\s*কস্ট\\s*:?)/i.test(line))
       .join("\\n").replace(/\\n{3,}/g,"\\n\\n").trim();
     const payload={name:product.title||detail.title,category_id:cat.id,category:cat.name,regular_price:regular,special_price:offer,description:cleanDescription,colors,sizes,product_images:images,image_url:images[0]||"",is_active:true,updated_at:new Date().toISOString(),supplier_source:"dropbazarbd",supplier_product_id:product.id,supplier_group_id:group?.group_id||null,supplier_cost_price:automaticCost,supplier_suggested_price:Number(product.suggested_price||detail.suggested_price||0),manual_purchase_cost:manualCost,supplier_variants:variants};
-    const inserted=await db.from("products").insert(payload);if(inserted.error)throw inserted.error;imported++;
+    phase="Products INSERT";
+    const inserted=await db.from("products").insert(payload);if(inserted.error)throw new Error(inserted.error.message||String(inserted.error));imported++;
    }
    const summary={imported,skippedExisting,skippedOutOfStock};
    if(!silent)msg(imported+"টি Product যোগ হয়েছে; "+skippedExisting+"টি আগে থেকেই ছিল; "+skippedOutOfStock+"টি stock নেই। Admin Products Refresh করুন।");
    return summary;
-  }catch(e){const error=e.message||"Import failed";if(!silent)msg(error);return {error,imported,skippedExisting,skippedOutOfStock};}
+  }catch(e){const detail=e?.message||String(e)||"Import failed";const error=phase+" (supplier product "+currentProductId+"): "+detail;console.error("[DropBazarBD import]",{phase,supplierProductId:currentProductId,error:e});if(!silent)msg(error);return {error,imported,skippedExisting,skippedOutOfStock};}
  }
  async function bulkImport(){
   const selected=[...$("#supplierResults").querySelectorAll("[data-supplier-select]:checked")];
