@@ -89,7 +89,7 @@
     const variants=Array.isArray(product.variants)?product.variants:[];
     const sizes=[...new Set(variants.filter(v=>/size/i.test(v.unit||"")).map(v=>String(v.attribute||"")).filter(Boolean))];
     const colors=[...new Set(variants.filter(v=>/colou?r/i.test(v.unit||"")).map(v=>String(v.attribute||"")).filter(Boolean))];
-    const images=[product.thumbnail, ...(product.images||product.gallery||[]), ...(group?.images||[])].filter((u,i,a)=>u&&a.indexOf(u)===i);
+    const firstImage=product.thumbnail||product.images?.[0]||product.gallery?.[0]||group?.images?.[0]||"";const images=firstImage?[firstImage]:[];
     const rawDescription=String(product.description||detail.description||detail.note||"");
     const cleanDescription=rawDescription
       .split(/\\r?\\n/)
