@@ -1796,3 +1796,8 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .wf-pwa-splash img{display:block;width:min(100vw,430px);max-height:100dvh;height:auto;object-fit:contain}
 .wf-pwa-splash-hide{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.wf-pwa-splash{transition:none}}
+
+/* Product sharing controls */
+.product-share-btn{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border:1px solid #d9d6ef;border-radius:50%;background:rgba(255,255,255,.96);color:#625d9d;font-size:21px;line-height:1;display:grid;place-items:center;z-index:2;box-shadow:0 3px 12px rgba(40,39,75,.12)}
+.product-share-btn:hover,.wf-modal-share:hover{background:#7772b9;color:#fff;border-color:#7772b9}
+.wf-modal-share{display:inline-flex;align-items:center;gap:7px;margin:10px 0 4px;padding:9px 15px;border:1px solid #dcd9ef;border-radius:22px;background:#f7f6fd;color:#625d9d;font-size:12px;font-weight:700}
