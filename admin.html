@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#080808"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="admin-manifest.webmanifest"><link rel="icon" href="icons/admin-192.png">
-<title>Wajiha Fusion | Admin</title><link rel="stylesheet" href="styles.css?v=20261124-referralwallet2"><link rel="stylesheet" href="admin.css?v=20261206-combo1">
+<title>Wajiha Fusion | Admin</title><link rel="stylesheet" href="styles.css?v=20261124-referralwallet2"><link rel="stylesheet" href="admin.css?v=20261206-hamburger1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="faq-admin.css?v=20261126-chat1">  <meta name="robots" content="noindex,nofollow">
 <style>.admin-forgot-link{display:block;width:100%;margin:8px 0 0;padding:9px;border:0;background:transparent;color:#e1c184;text-decoration:underline;font-size:12px;cursor:pointer}.admin-forgot-link:hover{color:#fff}</style>
@@ -38,12 +38,21 @@
 <nav class="wf-mobile-nav" aria-label="Admin navigation">
  <button type="button" class="tab active" data-tab="dashboard"><span>⌂</span>Dashboard</button>
  <button type="button" class="tab" data-tab="products"><span>⬡</span>Products</button>
- <button type="button" class="tab" data-tab="productStats"><span>▤</span>Stats</button>
  <button type="button" class="tab" data-tab="bundles"><span>🎁</span>Combo</button>
  <button type="button" class="tab" data-tab="orders"><span>🛒</span>Orders</button>
  <button type="button" class="tab" data-tab="reviews"><span>★</span>Reviews</button>
- <button type="button" class="tab" data-tab="banner"><span>▧</span>Banner</button>
+ <button type="button" class="wf-mobile-more-toggle" id="wfMobileMoreToggle" aria-label="More admin options" aria-expanded="false"><span>☰</span>More</button>
+ <div class="wf-mobile-more-menu hidden" id="wfMobileMoreMenu">
+  <button type="button" class="tab" data-tab="productStats"><span>▤</span>Product Statistics</button>
+  <button type="button" class="tab" data-tab="banner"><span>▧</span>Homepage Banner</button>
+  <button type="button" class="tab" data-tab="supplier"><span>⇩</span>Supplier Products</button>
+  <button type="button" class="tab" data-tab="categories"><span>◇</span>Categories &amp; Sizes</button>
+  <button type="button" class="tab" data-tab="referrals"><span>৳</span>Referral &amp; Wallet</button>
+ </div>
 </nav>
+<script>
+(()=>{const toggle=document.getElementById('wfMobileMoreToggle');const menu=document.getElementById('wfMobileMoreMenu');if(!toggle||!menu)return;toggle.addEventListener('click',()=>{const open=menu.classList.toggle('hidden')===false;toggle.setAttribute('aria-expanded',String(open));});menu.addEventListener('click',e=>{if(e.target.closest('[data-tab]')){menu.classList.add('hidden');toggle.setAttribute('aria-expanded','false');}});document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!toggle.contains(e.target)){menu.classList.add('hidden');toggle.setAttribute('aria-expanded','false');}});})();
+</script>
 <section id="dashboardTab" class="admin-card wf-dashboard">
  <div class="wf-welcome"><div class="wf-crown">♛</div><div><h2>Welcome Back, Admin!</h2><p>Manage your store with ease</p></div><span class="wf-online"><i></i> Online</span></div>
  <div class="wf-stats">
