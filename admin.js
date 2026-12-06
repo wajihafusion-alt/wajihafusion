@@ -61,7 +61,25 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
 
  async function refresh(){await Promise.all([loadCats(),loadProducts(),loadBanner()])}
  async function loadCats(){const {data,error}=await db.from('categories').select('*').order('sort_order');if(error){notify('Category load failed: '+error.message);return}cats=data||[];const opts=cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');$('#pCategory').innerHTML=opts;$('#parentCategory').innerHTML='<option value="">Main category</option>'+cats.filter(c=>!c.parent_id).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');$('#categoryList').innerHTML=cats.map(c=>`<div class="category-admin-row"><div>${esc(c.name)}<small>${c.parent_id?'Subcategory':'Main category'} · Sizes: ${(c.sizes||[]).map(esc).join(', ')||'Not set'}</small></div><button type="button" class="admin-icon-delete" data-cat-delete="${c.id}" title="Delete category" aria-label="Delete category"><img class="delete-icon-image" src="https://img.icons8.com/material-sharp/24/ffb4b4/delete.png" alt=""></button></div>`).join('');$('#categoryList').querySelectorAll('[data-cat-delete]').forEach(b=>b.addEventListener('click',()=>deleteCategory(b.dataset.catDelete)))}
- async function loadProducts(){const {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});if(error){$('#adminProductList').textContent=error.message;return}products=data||[];renderAdminProducts()}
+ async function loadProducts(){
+  const host=$('#adminProductList');
+  if(host)host.textContent='Loading all products…';
+  try{
+   const pageSize=500,all=[];
+   for(let from=0;;from+=pageSize){
+    const {data,error}=await db.from('products').select('*').order('created_at',{ascending:false}).range(from,from+pageSize-1);
+    if(error)throw error;
+    const page=data||[];
+    all.push(...page);
+    if(page.length<pageSize)break;
+   }
+   products=all;
+   renderAdminProducts();
+  }catch(error){
+   if(host)host.textContent='Products load failed: '+(error.message||'Unknown error');
+   console.error('Admin products load failed:',error);
+  }
+ }
  function renderAdminProducts(){const q=($('#productSearch')?.value||'').trim().toLowerCase();const shown=products.filter(p=>!q||`${p.name||''} ${p.product_code||''}`.toLowerCase().includes(q));$('#adminProductList').innerHTML=shown.map(p=>{const image=(p.product_images||[])[0]||p.image_url||'https://placehold.co/100x120/171717/c8a45d?text=WF';return `<div class="admin-product-row"><img src="${esc(image)}"><div><strong>${esc(p.name)}</strong><small>Code: ${esc(p.product_code||'No code')} · ${money(p.special_price||p.regular_price)} · ${(p.colors||[]).length} colors · ${(p.sizes||[]).length} sizes</small></div><span class="price-cell">${p.is_active?'Active':'Hidden'}</span><div class="row-actions"><button data-edit="${p.id}">EDIT</button><button type="button" class="product-delete-text" data-delete="${p.id}" title="Delete product" aria-label="Delete product">DELETE</button></div></div>`}).join('')||'<p class="muted">No matching products found.</p>';$('#adminProductList').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editProduct(b.dataset.edit)));$('#adminProductList').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteProduct(b.dataset.delete)))}
  $('#newProductBtn').addEventListener('click',()=>{resetProduct();$('#productForm').classList.remove('hidden')});$('#cancelProductBtn').addEventListener('click',()=>$('#productForm').classList.add('hidden'));
  function renderExistingPhotos(){$('#existingPhotos').innerHTML=retainedProductPhotos.map((u,i)=>`<div class="product-photo-item"><img src="${esc(u)}" alt="Product photo ${i+1}"><button type="button" class="product-photo-remove" data-photo-remove="${i}" aria-label="Remove product photo" title="Remove photo">×</button></div>`).join('');$('#existingPhotos').querySelectorAll('[data-photo-remove]').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.photoRemove);if(!Number.isInteger(i)||i<0||i>=retainedProductPhotos.length)return;retainedProductPhotos.splice(i,1);renderExistingPhotos()}))}
