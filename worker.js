@@ -141,7 +141,7 @@ async function wfStoreRows(table, params=""){
  return response.json();
 }
 function wfSeoHead(page,title,description,image,schema){
- const canonical="https://wajihafusion.wajiha-fusion.workers.dev"+page;
+ const canonical="https://wajihafusion.com"+page;
  const tags=['<title>'+wfEscape(title)+'</title>','<meta name="description" content="'+wfEscape(description)+'">','<link rel="canonical" href="'+canonical+'">','<meta name="robots" content="index,follow,max-image-preview:large">','<meta property="og:type" content="'+(page.startsWith("/product/")?"product":"website")+'">','<meta property="og:site_name" content="Wajiha Fusion">','<meta property="og:title" content="'+wfEscape(title)+'">','<meta property="og:description" content="'+wfEscape(description)+'">','<meta property="og:url" content="'+canonical+'">',image?'<meta property="og:image" content="'+wfEscape(image)+'">':"",'<meta name="twitter:card" content="summary_large_image">','<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,"\\u003c")+'</script>'].filter(Boolean).join("\n  ");
  return tags;
 }
@@ -149,7 +149,7 @@ async function wfSeoRoute(request,env,url){
  const path=url.pathname;
  if(path==="/sitemap.xml"){
   const [products,categories]=await Promise.all([wfStoreRows("products","select=id,name,updated_at&is_active=eq.true&limit=1000"),wfStoreRows("categories","select=id,name,updated_at&is_active=eq.true&limit=500")]);
-  const base="https://wajihafusion.wajiha-fusion.workers.dev";
+  const base="https://wajihafusion.com";
   const entries=[base+"/",...categories.map(c=>base+"/category/"+encodeURIComponent(c.id)+"/"+wfSlug(c.name)),...products.map(p=>base+"/product/"+encodeURIComponent(p.id)+"/"+wfSlug(p.name))];
   const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+entries.map(loc=>"<url><loc>"+wfEscape(loc)+"</loc></url>").join("")+"</urlset>";
   return new Response(xml,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=1800"}});
