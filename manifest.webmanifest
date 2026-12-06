@@ -5,11 +5,11 @@
   "start_url": "https://wajihafusion.wajiha-fusion.workers.dev/",
   "scope": "https://wajihafusion.wajiha-fusion.workers.dev/",
   "display": "standalone",
-  "background_color": "#f8f6ff",
-  "theme_color": "#c9bdf0",
+  "background_color": "#26002f",
+  "theme_color": "#59006f",
   "icons": [
     {
-      "src": "/wf-icon.svg?v=20261206-lavenderwf",
+      "src": "/wf-icon.svg?v=20261206-purplegold",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
