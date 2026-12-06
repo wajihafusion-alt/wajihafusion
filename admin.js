@@ -137,7 +137,16 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    if(error){$('#adminOrdersList').innerHTML='<p class="order-error">Orders load failed: '+orderEsc(error.message)+'</p>';return}
    orders=data||[];renderOrders();
  }
- function orderItemWithProductImage(item){const x=item||{};const pid=x.product_id??x.productId??x.id,code=x.product_code??x.productCode;const p=products.find(v=>pid!=null&&String(v.id)===String(pid))||products.find(v=>code&&String(v.product_code)===String(code))||products.find(v=>String(v.name||'').trim().toLowerCase()===String(x.name||x.product_name||'').trim().toLowerCase());const collect=v=>{if(!v)return[];if(Array.isArray(v))return v.flatMap(collect);if(typeof v==='object')return [v.url,v.src,v.image_url,v.publicUrl,v.path].filter(Boolean);if(typeof v==='string'){const t=v.trim();if(t.startsWith('[')||t.startsWith('{')){try{return collect(JSON.parse(t))}catch{}}return[t]}return[]};const candidates=[...collect(x.image),...collect(x.image_url),...collect(x.product_image),...collect(x.product_images),...collect(x.photo),...collect(p?.product_images),...collect(p?.images),...collect(p?.image),...collect(p?.image_url)];const image=candidates.find(v=>/^https?:\/\//i.test(v))||candidates[0]||'';return {...x,name:x.name||x.product_name||p?.name||'Product',product_code:x.product_code||p?.product_code||'',image,image_url:image}}
+  function orderItemWithProductImage(item){
+   const x=item||{},pid=x.product_id??x.productId??x.id,code=x.product_code??x.productCode;
+   const p=products.find(v=>pid!=null&&String(v.id)===String(pid))||products.find(v=>code&&String(v.product_code)===String(code))||products.find(v=>String(v.name||'').trim().toLowerCase()===String(x.name||x.product_name||'').trim().toLowerCase());
+   const collect=v=>{if(!v)return[];if(Array.isArray(v))return v.flatMap(collect);if(typeof v==='object')return [v.url,v.src,v.image_url,v.publicUrl,v.path,v.name].filter(Boolean);if(typeof v==='string'){const t=v.trim();if(t.startsWith('[')||t.startsWith('{')){try{return collect(JSON.parse(t))}catch{}}return[t]}return[]};
+   const candidates=[...collect(x.image),...collect(x.image_url),...collect(x.product_image),...collect(x.product_images),...collect(x.photo),...collect(p?.product_images),...collect(p?.images),...collect(p?.image),...collect(p?.image_url)];
+   const clean=s=>String(s||'').trim();
+   let image=candidates.map(clean).find(v=>/^https?:\/\//i.test(v)||/^data:image\//i.test(v)||/^blob:/i.test(v))||'';
+   if(!image){const path=candidates.map(clean).find(Boolean)||'';if(path){if(path.startsWith('/storage/v1/object/public/'))image=location.origin+path;else{const key=path.replace(/^\/?product-images\//,'').replace(/^\//,'');try{image=db.storage.from('product-images').getPublicUrl(key).data.publicUrl||''}catch(e){console.warn('Could not resolve product image path',e)}}}}
+   return {...x,name:x.name||x.product_name||p?.name||'Product',product_code:x.product_code||p?.product_code||'',image,image_url:image};
+  }
  function renderOrders(){
    const q=($('#orderSearch').value||'').trim().toLowerCase();
    const shown=orders.filter(o=>[o.order_number,o.customer_name,o.customer_phone,o.status].join(' ').toLowerCase().includes(q));
