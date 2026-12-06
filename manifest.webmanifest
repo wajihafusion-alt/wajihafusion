@@ -5,8 +5,8 @@
   "start_url": "https://wajihafusion.wajiha-fusion.workers.dev/",
   "scope": "https://wajihafusion.wajiha-fusion.workers.dev/",
   "display": "standalone",
-  "background_color": "#f4f3fb",
-  "theme_color": "#6b3fa0",
+  "background_color": "#21002b",
+  "theme_color": "#21002b",
   "icons": [
     {
       "src": "/wf-icon.svg",
