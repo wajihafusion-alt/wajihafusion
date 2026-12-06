@@ -97,16 +97,25 @@ $('#profileTrackOrders').addEventListener('click',()=>{window.location.href='/my
     grid.innerHTML='<p class="loading">Loading products...</p>';
     try{
       const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Store connection timed out. Please refresh and try again.')),15000));
+      const fetchAllProducts=async()=>{
+        const all=[];
+        for(let from=0;from<100000;from+=500){
+          const {data,error}=await db.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false}).range(from,from+499);
+          if(error)throw new Error('Products could not be loaded: '+error.message);
+          const page=data||[];all.push(...page);
+          if(page.length<500)break;
+        }
+        return all;
+      };
       const requests=Promise.all([
-        db.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false}),
+        fetchAllProducts(),
         db.from('categories').select('*').eq('is_active',true).order('sort_order'),
         db.from('storefront_settings').select('*').eq('id',1).maybeSingle()
       ]);
-      const [pr,cr,sr]=await Promise.race([requests,timeout]);
+      const [allProducts,cr,sr]=await Promise.race([requests,timeout]);
       if(cr.error)console.warn('Categories:',cr.error.message);
       categories=cr.data||[];
-      if(pr.error)throw new Error('Products could not be loaded: '+pr.error.message);
-      products=pr.data||[];const activeProductIds=new Set(products.map(p=>String(p.id)));const cleanedCart=cart.filter(x=>activeProductIds.has(String(x.id)));if(cleanedCart.length!==cart.length){cart=cleanedCart;saveCart()}
+      products=allProducts;const activeProductIds=new Set(products.map(p=>String(p.id)));const cleanedCart=cart.filter(x=>activeProductIds.has(String(x.id)));if(cleanedCart.length!==cart.length){cart=cleanedCart;saveCart()}
       if(sr?.data){
         const s=sr.data;
         applyStoreTheme(s.theme_config||{});
