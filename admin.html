@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#080808"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="admin-manifest.webmanifest"><link rel="icon" href="icons/admin-192.png">
-<title>Wajiha Fusion | Admin</title><link rel="stylesheet" href="styles.css?v=20261124-referralwallet2"><link rel="stylesheet" href="admin.css?v=20261206-categoryimg1">
+<title>Wajiha Fusion | Admin</title><link rel="stylesheet" href="styles.css?v=20261124-referralwallet2"><link rel="stylesheet" href="admin.css?v=20261206-combopicker1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="faq-admin.css?v=20261126-chat1">  <meta name="robots" content="noindex,nofollow">
 <style>.admin-forgot-link{display:block;width:100%;margin:8px 0 0;padding:9px;border:0;background:transparent;color:#e1c184;text-decoration:underline;font-size:12px;cursor:pointer}.admin-forgot-link:hover{color:#fff}</style>
@@ -80,7 +80,7 @@
   <div class="form-grid">
    <label>Combo Name *<input id="bundleName" required maxlength="100" placeholder="Winter Couple Combo"></label>
    <label>Combo Price (৳) *<input id="bundlePrice" type="number" min="1" step="1" required placeholder="1499"></label>
-   <label class="wide">Select Products * <select id="bundleProducts" multiple size="9" required></select><small>কমপক্ষে ২টি পণ্য নির্বাচন করুন। একাধিক পণ্য নির্বাচন করতে Android-এ Select/long-press ব্যবহার করুন।</small></label>
+   <label class="wide">Select Products * <select id="bundleProducts" multiple aria-hidden="true" tabindex="-1"></select><div id="bundleProductPicker" class="bundle-product-picker"><input id="bundleProductSearch" type="search" placeholder="পণ্যের নাম দিয়ে খুঁজুন..."><div id="bundleProductOptions" class="bundle-product-options"></div><div id="bundleSelectedProducts" class="bundle-selected-products">কোনো পণ্য নির্বাচন করা হয়নি</div></div><small>কমপক্ষে ২টি পণ্য নির্বাচন করুন। ছবিতে ট্যাপ করে একাধিক পণ্য বেছে নিন।</small></label>
    <label class="check-label"><input id="bundleActive" type="checkbox" checked> Combo Active — Storefront-এ দেখাবে</label>
   </div>
   <div id="bundlePricePreview" class="bundle-price-preview muted">পণ্য নির্বাচন করলে Regular Total ও Savings দেখা যাবে।</div>
@@ -98,5 +98,5 @@
 </div></section>
 </main>
 <div id="adminToast" class="admin-toast"></div>
-<script src="config.js"></script><script src="wf-invoice.js?v=20261129-referencefix6"></script><script src="admin.js?v=20261206-morefix5"></script><script src="supplier.js?v=20261202-bulkselect2"></script><script src="faq-admin.js?v=20261127-notifications2"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./admin-sw.js").catch(console.error));}</script>
+<script src="config.js"></script><script src="wf-invoice.js?v=20261129-referencefix6"></script><script src="admin.js?v=20261206-combopicker1"></script><script src="supplier.js?v=20261202-bulkselect2"></script><script src="faq-admin.js?v=20261127-notifications2"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./admin-sw.js").catch(console.error));}</script>
 </body></html>
