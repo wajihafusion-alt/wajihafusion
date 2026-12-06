@@ -11,9 +11,40 @@
   function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
   const accountModal=$('#accountModal'),accountForm=$('#accountAuthForm');
   let accountMode='register',pendingReferralCode='',customerWalletBalance=0;
-  let wfTurnstileWidget=null,wfTurnstileToken='';
-  function mountWfTurnstile(){const host=$('#wfTurnstile');if(!host||!window.turnstile||wfTurnstileWidget!==null)return;wfTurnstileWidget=window.turnstile.render(host,{sitekey:'0x4AAAAAAGXXCACLN0CJwcSo',theme:'auto',callback:token=>{wfTurnstileToken=token;},'expired-callback':()=>{wfTurnstileToken='';},'error-callback':()=>{wfTurnstileToken='';accountNotice('Verification load হয়নি। পেজ refresh করে আবার চেষ্টা করুন।');}})}
-  async function verifyWfTurnstile(){mountWfTurnstile();if(!wfTurnstileToken)throw new Error('আগে Cloudflare verification সম্পন্ন করুন।');const token=wfTurnstileToken;wfTurnstileToken='';const response=await fetch('/api/turnstile/verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token})});const result=await response.json().catch(()=>({}));if(!response.ok||!result.success){if(window.turnstile&&wfTurnstileWidget!==null)window.turnstile.reset(wfTurnstileWidget);throw new Error(result.error||'Verification failed. আবার চেষ্টা করুন।')}if(window.turnstile&&wfTurnstileWidget!==null)window.turnstile.reset(wfTurnstileWidget)}
+  let wfTurnstileWidget=null,wfTurnstileToken='',wfTurnstileLoadPromise=null;
+  function loadWfTurnstileApi(){
+    if(window.turnstile)return Promise.resolve(window.turnstile);
+    if(wfTurnstileLoadPromise)return wfTurnstileLoadPromise;
+    wfTurnstileLoadPromise=new Promise((resolve,reject)=>{
+      let script=document.querySelector('script[src*="challenges.cloudflare.com/turnstile/v0/api.js"]');
+      const finish=()=>{if(window.turnstile)resolve(window.turnstile);else reject(new Error('Cloudflare Verification script load হয়নি। Network বা browser blocker পরীক্ষা করুন।'))};
+      if(!script){script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.defer=true;document.head.appendChild(script)}
+      script.addEventListener('load',finish,{once:true});
+      script.addEventListener('error',()=>reject(new Error('Cloudflare Verification script load হয়নি।')),{once:true});
+      if(window.turnstile)finish();
+      setTimeout(()=>{if(window.turnstile)resolve(window.turnstile);else reject(new Error('Cloudflare Verification লোড হতে সময় বেশি লাগছে।'))},12000);
+    }).catch(error=>{wfTurnstileLoadPromise=null;throw error});
+    return wfTurnstileLoadPromise;
+  }
+  async function mountWfTurnstile(){
+    const host=$('#wfTurnstile');if(!host)throw new Error('Verification box পাওয়া যায়নি।');
+    if(wfTurnstileWidget!==null&&window.turnstile)return wfTurnstileWidget;
+    const api=await loadWfTurnstileApi();
+    if(wfTurnstileWidget===null){
+      host.innerHTML='';
+      wfTurnstileWidget=api.render(host,{sitekey:'0x4AAAAAAGXXCACLN0CJwcSo',theme:'light',callback:token=>{wfTurnstileToken=token;},'expired-callback':()=>{wfTurnstileToken='';},'error-callback':code=>{wfTurnstileToken='';accountNotice('Cloudflare Verification load হয়নি ('+String(code||'network error')+')। আবার চেষ্টা করুন।',true);}});
+    }
+    return wfTurnstileWidget;
+  }
+  async function verifyWfTurnstile(){
+    await mountWfTurnstile();
+    if(!wfTurnstileToken)throw new Error('আগে Cloudflare verification সম্পন্ন করুন।');
+    const token=wfTurnstileToken;wfTurnstileToken='';
+    const response=await fetch('/api/turnstile/verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token})});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||!result.success){if(window.turnstile&&wfTurnstileWidget!==null)window.turnstile.reset(wfTurnstileWidget);throw new Error(result.error||'Verification failed. আবার নতুন করে verify করুন।')}
+    if(window.turnstile&&wfTurnstileWidget!==null)window.turnstile.reset(wfTurnstileWidget);
+  }
   function accountNotice(msg,isError=false){const el=$('#accountRegisterNotice');el.textContent=msg;el.style.color=isError?'#dc2626':''}
   async function loadCustomerRewards(){if(!db?.auth)return;const {data,error}=await db.rpc('wf_my_referral_summary');if(error){console.warn('Referral summary:',error.message);return}const r=data||{};customerWalletBalance=Number(r.wallet_balance||0);if($('#myReferralCode'))$('#myReferralCode').textContent=r.referral_code||'—';if($('#myWalletBalance'))$('#myWalletBalance').textContent=money(customerWalletBalance);if($('#myReferralStatus'))$('#myReferralStatus').textContent=r.referral_code_used?'আপনি ইতিমধ্যে একটি Referral Code ব্যবহার করেছেন।':'বন্ধুকে কোড দিন। তার প্রথম অর্ডার Delivered হলে দুজনেই ৳৫০ পাবেন।';if($('#profileReferralApplyWrap'))$('#profileReferralApplyWrap').classList.toggle('hidden',!!r.referral_code_used);if($('#checkoutWalletAvailable'))$('#checkoutWalletAvailable').textContent='Wallet Balance: '+money(customerWalletBalance)+' · Withdraw করা যাবে না';if($('#headerWalletBalance'))$('#headerWalletBalance').textContent=money(customerWalletBalance);if($('#headerWalletReferralCode'))$('#headerWalletReferralCode').textContent=r.referral_code||'—'}
 let walletDashboardEntries=[],walletDashboardFilter='all';
