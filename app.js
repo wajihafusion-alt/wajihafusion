@@ -148,8 +148,39 @@ $('#profileTrackOrders').addEventListener('click',()=>{window.location.href='/my
     const section=$('#bundleOffersSection'),host=$('#bundleOffersGrid');if(!section||!host)return;
     const valid=(bundleOffers||[]).map(b=>{const ids=Array.isArray(b.product_ids)?b.product_ids.map(String):[],items=ids.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);if(items.length<2)return null;const regular=items.reduce((s,p)=>s+Number(p.special_price||p.regular_price||0),0),price=Number(b.bundle_price||0),saving=Math.max(0,regular-price);return price>0&&saving>0?{...b,items,regular,price,saving}:null}).filter(Boolean);
     section.classList.toggle('hidden',!valid.length);
-    host.innerHTML=valid.map(b=>'<article class="wf-combo-card"><div class="wf-combo-card-top"><span>COMBO DEAL</span><b>'+Math.round(b.saving/b.regular*100)+'% OFF</b></div><h3>'+esc(b.name||'Combo Offer')+'</h3><div class="wf-combo-products">'+b.items.map(p=>'<button type="button" class="wf-combo-product" data-bundle-product="'+attr(p.id)+'"><img src="'+attr(images(p)[0]||'https://placehold.co/120x150/f1eafa/6b5b9b?text=WF')+'" alt="'+attr(p.name)+'"><span>'+esc(p.name)+'</span><small>Choose options →</small></button>').join('')+'</div><div class="wf-combo-price"><span><del>'+money(b.regular)+'</del><strong>'+money(b.price)+'</strong></span><em>You save '+money(b.saving)+'</em></div><p class="wf-combo-note">সব পণ্য Order List-এ যোগ করলে Combo Discount Checkout-এ অটোমেটিক প্রযোজ্য হবে।</p></article>').join('');
+    host.innerHTML=valid.map((b,i)=>'<article class="wf-combo-card"><div class="wf-combo-card-top"><span>COMBO DEAL</span><b>'+Math.round(b.saving/b.regular*100)+'% OFF</b></div><h3>'+esc(b.name||'Combo Offer')+'</h3><div class="wf-combo-products">'+b.items.map(p=>'<button type="button" class="wf-combo-product" data-bundle-product="'+attr(p.id)+'"><img src="'+attr(images(p)[0]||'https://placehold.co/120x150/f1eafa/6b5b9b?text=WF')+'" alt="'+attr(p.name)+'"><span>'+esc(p.name)+'</span><small>Choose options →</small></button>').join('')+'</div><div class="wf-combo-price"><span><del>'+money(b.regular)+'</del><strong>'+money(b.price)+'</strong></span><em>You save '+money(b.saving)+'</em></div><p class="wf-combo-note">প্রতিটি পণ্যের Size/Color আলাদা করে বেছে নিন।</p><button type="button" class="gold-btn wf-combo-select" data-combo-index="'+i+'">SELECT SIZES & ADD COMBO</button></article>').join('');
     host.querySelectorAll('[data-bundle-product]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.bundleProduct;$('#shop').scrollIntoView({behavior:'smooth',block:'start'});openProduct(id)}));
+    host.querySelectorAll('[data-combo-index]').forEach(btn=>btn.addEventListener('click',()=>openComboPicker(valid[Number(btn.dataset.comboIndex)])));
+   function openComboPicker(bundle){
+     if(!bundle?.items?.length)return;
+     document.querySelector('#wfComboPicker')?.remove();
+     const modal=document.createElement('div');modal.id='wfComboPicker';modal.style.cssText='position:fixed;inset:0;z-index:10050;background:#17162999;display:flex;align-items:center;justify-content:center;padding:14px';
+     modal.innerHTML='<section style="width:min(560px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;color:#34334c;box-shadow:0 20px 70px #17162955"><button type="button" data-combo-close style="float:right;border:0;background:#f0eff9;border-radius:50%;width:34px;height:34px;font-size:20px">×</button><p style="color:#7772b9;font-size:11px;font-weight:800;letter-spacing:2px;margin:0 0 5px">WAJIHA FUSION COMBO</p><h2 style="font-size:21px;margin:0 0 5px">'+esc(bundle.name||'Combo Offer')+'</h2><p style="font-size:12px;color:#77758b;margin:0 0 16px">প্রতিটি পণ্যের Size ও Color আলাদাভাবে নির্বাচন করুন</p><div data-combo-fields></div><div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eee;padding-top:14px;margin-top:14px"><span style="font-size:12px;color:#77758b">Combo Price</span><strong style="font-size:20px;color:#7772b9">'+money(bundle.price)+'</strong></div><button type="button" data-combo-add style="width:100%;margin-top:14px;border:0;border-radius:10px;padding:14px;background:#7772b9;color:#fff;font-weight:800">ADD COMPLETE COMBO TO ORDER LIST</button><p data-combo-error style="color:#c33;font-size:12px;margin:9px 0 0"></p></section>';
+     const fields=modal.querySelector('[data-combo-fields]');
+     bundle.items.forEach((p,i)=>{
+       const sizes=Array.isArray(p.sizes)?p.sizes:[],colors=Array.isArray(p.colors)?p.colors:[];
+       const row=document.createElement('div');row.style.cssText='padding:13px 0;border-bottom:1px solid #eee;display:grid;gap:9px';
+       const options=(values,label,type)=>'<label style="display:grid;gap:5px;font-size:12px;font-weight:700;color:#55536d">'+label+'<select data-combo-'+type+'="'+i+'" style="width:100%;padding:11px;border:1px solid #dedbea;border-radius:9px;background:#fff;color:#34334c"><option value="">'+label+' নির্বাচন করুন</option>'+values.map(v=>'<option value="'+attr(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';
+       row.innerHTML='<strong style="font-size:14px">'+(i+1)+'. '+esc(p.name)+'</strong>'+(sizes.length?options(sizes,'Size','size'):'<small style="color:#77758b">Size নেই</small>')+(colors.length?options(colors,'Color','color'):'');
+       fields.appendChild(row);
+     });
+     document.body.appendChild(modal);
+     const close=()=>modal.remove();modal.querySelector('[data-combo-close]').addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close()});
+     modal.querySelector('[data-combo-add]').addEventListener('click',()=>{
+       const chosen=[];
+       for(let i=0;i<bundle.items.length;i++){
+         const p=bundle.items[i],sizes=Array.isArray(p.sizes)?p.sizes:[],colors=Array.isArray(p.colors)?p.colors:[];
+         const size=modal.querySelector('[data-combo-size="'+i+'"]')?.value||'',color=modal.querySelector('[data-combo-color="'+i+'"]')?.value||'';
+         if(sizes.length&&!size){modal.querySelector('[data-combo-error]').textContent=p.name+' — Size নির্বাচন করুন।';return}
+         if(colors.length&&!color){modal.querySelector('[data-combo-error]').textContent=p.name+' — Color নির্বাচন করুন।';return}
+         if(Number(p.stock_quantity??1)<=0){modal.querySelector('[data-combo-error]').textContent=p.name+' বর্তমানে Stock-এ নেই।';return}
+         const imgs=images(p),colorIndex=colors.indexOf(color);
+         chosen.push({id:p.id,name:p.name,product_code:p.product_code||'',price:Number(p.special_price||p.regular_price||0),image:(color&&imgs[colorIndex])||imgs[0]||'',color,size});
+       }
+       cart.push(...chosen);saveCart();close();toast('Combo-এর সব পণ্য Order List-এ যোগ হয়েছে');
+     });
+   }
+
   }
 function setHero(i){if(!heroImages.length)return;heroIndex=(i+heroImages.length)%heroImages.length;const hero=$('#hero');hero.style.backgroundImage=`linear-gradient(90deg,rgba(0,0,0,.65),rgba(0,0,0,.1)),url("${heroImages[heroIndex]}")`;hero.classList.remove('wf-hero-fade');void hero.offsetWidth;hero.classList.add('wf-hero-fade');const prev=$('#heroPrev'),next=$('#heroNext');if(prev)prev.hidden=heroImages.length<2;if(next)next.hidden=heroImages.length<2;}
   $('#heroPrev')?.addEventListener('click',()=>setHero(heroIndex-1));$('#heroNext')?.addEventListener('click',()=>setHero(heroIndex+1));
