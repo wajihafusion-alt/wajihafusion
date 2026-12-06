@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" width="900" height="1600">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#190020"/><stop offset=".48" stop-color="#4b075f"/><stop offset="1" stop-color="#180020"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#a64ac2" stop-opacity=".68"/><stop offset="1" stop-color="#3a064d" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff5c9"/><stop offset=".28" stop-color="#f1d17b"/><stop offset=".55" stop-color="#b77b25"/><stop offset=".8" stop-color="#ffe9a0"/><stop offset="1" stop-color="#c28b32"/></linearGradient>
+ <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b2583" stop-opacity=".72"/><stop offset="1" stop-color="#25002f" stop-opacity=".25"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="28"/></filter>
+</defs>
+<rect width="900" height="1600" fill="url(#bg)"/>
+<circle cx="450" cy="590" r="500" fill="url(#glow)"/>
+<path d="M0 0h360C220 190 150 310 0 510Z" fill="#7e2994" opacity=".24"/>
+<path d="M900 1600H540c145-190 220-330 360-520Z" fill="#8d3da3" opacity=".2"/>
+<rect x="38" y="38" width="824" height="1524" rx="42" fill="none" stroke="url(#gold)" stroke-width="4" opacity=".88"/>
+<rect x="57" y="57" width="786" height="1486" rx="32" fill="none" stroke="#f4d88f" stroke-opacity=".35" stroke-width="2"/>
+<g fill="none" stroke="url(#gold)" opacity=".85"><path d="M105 245h140M655 245h140M105 1355h140M655 1355h140" stroke-width="3"/><circle cx="450" cy="610" r="300" stroke-width="4"/><circle cx="450" cy="610" r="280" stroke-width="1.5" opacity=".65"/></g>
+<g transform="translate(450 350)" fill="none" stroke="url(#gold)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M0-120c-45 0-68 28-68 62 0 24 15 42 40 48v31L-270 150c-34 19-27 58 16 58h508c43 0 50-39 16-58L28 21v-31c25-6 40-24 40-48 0-34-23-62-68-62Z"/>
+ <path d="M0-8l22 39 44-10-23 39 27 37-47-3-23 42-23-42-47 3 27-37-23-39 44 10z" fill="url(#gold)" stroke="none"/>
+</g>
+<text x="450" y="760" text-anchor="middle" font-family="Georgia,serif" font-size="230" font-weight="700" letter-spacing="-20" fill="url(#gold)" stroke="#fff0b8" stroke-width="2">WF</text>
+<path d="M220 805c145 54 315 54 460 0" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+<g transform="translate(665 835)" stroke="url(#gold)" stroke-width="10" fill="none" stroke-linejoin="round"><path d="M20 65c0-52 34-82 75-82s75 30 75 82"/><path d="M0 62h190l-16 190H16Z" fill="url(#panel)"/><path d="M95 115c-20-30-59-4-42 26l42 43 42-43c17-30-22-56-42-26Z" fill="url(#gold)" stroke="none"/></g>
+<text x="450" y="940" text-anchor="middle" font-family="Georgia,serif" font-size="76" fill="#fff0bd">Wajiha Fusion</text>
+<text x="450" y="1010" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" letter-spacing="9" fill="#e9c979">STYLE • ELEGANCE • YOU</text>
+<g transform="translate(145 1160)"><rect width="610" height="210" rx="30" fill="url(#panel)" stroke="url(#gold)" stroke-width="3"/><text x="305" y="78" text-anchor="middle" font-family="Georgia,serif" font-size="42" fill="#fff0bd">Shop Smart, Live Stylish</text><text x="305" y="139" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" letter-spacing="3" fill="#e9c979">PREMIUM FASHION COLLECTION</text></g>
+<g fill="url(#gold)"><circle cx="160" cy="550" r="6"/><circle cx="740" cy="500" r="5"/><circle cx="190" cy="950" r="4"/><circle cx="760" cy="1050" r="6"/><circle cx="450" cy="1450" r="5"/></g>
+</svg>
