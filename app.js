@@ -6,7 +6,7 @@
   function applyStoreTheme(t={}){const v={...themeDefaults,...(t||{})},root=document.documentElement.style;root.setProperty('--black',v.bg);root.setProperty('--panel',v.panel);root.setProperty('--gold',v.accent);root.setProperty('--gold2',v.primary);root.setProperty('--cream',v.text);root.setProperty('--text',v.text);root.setProperty('--line',v.bg==='#070707'?'#39332a':'#e2d2bd');root.setProperty('--announcement-bg',v.announcementBg);root.setProperty('--announcement-text',v.announcementText);root.setProperty('--announcement-speed',Math.max(1,Math.min(10,Number(v.announcementSpeed)||3))+'s');const a=$('#announcement');if(a){a.classList.remove('anim-slide','anim-pulse');if(v.announcementAnimation==='slide')a.classList.add('anim-slide');if(v.announcementAnimation==='pulse')a.classList.add('anim-pulse')}}
   function applySiteContent(c={}){Object.entries(c||{}).forEach(([k,v])=>{const el=document.querySelector('[data-content="'+k+'"]');if(el&&typeof v==='string')el.textContent=v})}
 
-  let products=[],categories=[],activeCategory='all',activeSub=null,cart=JSON.parse(localStorage.getItem('wf_cart')||'[]'),wishlist=JSON.parse(localStorage.getItem('wf_wishlist')||'[]'),wishlistOnly=false,selectedProduct=null,selectedColor='',selectedSize='',heroImages=[],heroIndex=0;
+  let products=[],categories=[],bundleOffers=[],activeCategory='all',activeSub=null,cart=JSON.parse(localStorage.getItem('wf_cart')||'[]'),wishlist=JSON.parse(localStorage.getItem('wf_wishlist')||'[]'),wishlistOnly=false,selectedProduct=null,selectedColor='',selectedSize='',heroImages=[],heroIndex=0;
   $('#year').textContent=new Date().getFullYear();
   function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
   const accountModal=$('#accountModal'),accountForm=$('#accountAuthForm');
@@ -110,11 +110,13 @@ $('#profileTrackOrders').addEventListener('click',()=>{window.location.href='/my
       const requests=Promise.all([
         fetchAllProducts(),
         db.from('categories').select('*').eq('is_active',true).order('sort_order'),
-        db.from('storefront_settings').select('*').eq('id',1).maybeSingle()
+        db.from('storefront_settings').select('*').eq('id',1).maybeSingle(),
+        db.from('product_bundles').select('*').eq('is_active',true)
       ]);
-      const [allProducts,cr,sr]=await Promise.race([requests,timeout]);
+      const [allProducts,cr,sr,br]=await Promise.race([requests,timeout]);
       if(cr.error)console.warn('Categories:',cr.error.message);
       categories=cr.data||[];
+      bundleOffers=br?.error?[]:(br?.data||[]);if(br?.error)console.warn('Combo offers:',br.error.message);
       products=allProducts;const activeProductIds=new Set(products.map(p=>String(p.id)));const cleanedCart=cart.filter(x=>activeProductIds.has(String(x.id)));if(cleanedCart.length!==cart.length){cart=cleanedCart;saveCart()}
       if(sr?.data){
         const s=sr.data;
@@ -132,6 +134,7 @@ $('#profileTrackOrders').addEventListener('click',()=>{window.location.href='/my
       }
       if(window.WF_SEO_CATEGORY_ID){activeCategory=window.WF_SEO_CATEGORY_ID;activeSub=null;}
       renderCategories();
+      renderBundleOffers();
       renderProducts();
       renderRecentlyViewed();
       const sharedProductId=new URLSearchParams(location.search).get('product');const openId=window.WF_SEO_PRODUCT_ID||sharedProductId;if(openId){const target=products.find(p=>String(p.id)===String(openId));if(target)openProduct(target.id);}
@@ -141,7 +144,14 @@ $('#profileTrackOrders').addEventListener('click',()=>{window.location.href='/my
       $('#retryStoreLoad')?.addEventListener('click',load);
     }
   }
-  function setHero(i){if(!heroImages.length)return;heroIndex=(i+heroImages.length)%heroImages.length;const hero=$('#hero');hero.style.backgroundImage=`linear-gradient(90deg,rgba(0,0,0,.65),rgba(0,0,0,.1)),url("${heroImages[heroIndex]}")`;hero.classList.remove('wf-hero-fade');void hero.offsetWidth;hero.classList.add('wf-hero-fade');const prev=$('#heroPrev'),next=$('#heroNext');if(prev)prev.hidden=heroImages.length<2;if(next)next.hidden=heroImages.length<2;}
+    function renderBundleOffers(){
+    const section=$('#bundleOffersSection'),host=$('#bundleOffersGrid');if(!section||!host)return;
+    const valid=(bundleOffers||[]).map(b=>{const ids=Array.isArray(b.product_ids)?b.product_ids.map(String):[],items=ids.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);if(items.length<2)return null;const regular=items.reduce((s,p)=>s+Number(p.special_price||p.regular_price||0),0),price=Number(b.bundle_price||0),saving=Math.max(0,regular-price);return price>0&&saving>0?{...b,items,regular,price,saving}:null}).filter(Boolean);
+    section.classList.toggle('hidden',!valid.length);
+    host.innerHTML=valid.map(b=>'<article class="wf-combo-card"><div class="wf-combo-card-top"><span>COMBO DEAL</span><b>'+Math.round(b.saving/b.regular*100)+'% OFF</b></div><h3>'+esc(b.name||'Combo Offer')+'</h3><div class="wf-combo-products">'+b.items.map(p=>'<button type="button" class="wf-combo-product" data-bundle-product="'+attr(p.id)+'"><img src="'+attr(images(p)[0]||'https://placehold.co/120x150/f1eafa/6b5b9b?text=WF')+'" alt="'+attr(p.name)+'"><span>'+esc(p.name)+'</span><small>Choose options →</small></button>').join('')+'</div><div class="wf-combo-price"><span><del>'+money(b.regular)+'</del><strong>'+money(b.price)+'</strong></span><em>You save '+money(b.saving)+'</em></div><p class="wf-combo-note">সব পণ্য Order List-এ যোগ করলে Combo Discount Checkout-এ অটোমেটিক প্রযোজ্য হবে।</p></article>').join('');
+    host.querySelectorAll('[data-bundle-product]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.bundleProduct;$('#shop').scrollIntoView({behavior:'smooth',block:'start'});openProduct(id)}));
+  }
+function setHero(i){if(!heroImages.length)return;heroIndex=(i+heroImages.length)%heroImages.length;const hero=$('#hero');hero.style.backgroundImage=`linear-gradient(90deg,rgba(0,0,0,.65),rgba(0,0,0,.1)),url("${heroImages[heroIndex]}")`;hero.classList.remove('wf-hero-fade');void hero.offsetWidth;hero.classList.add('wf-hero-fade');const prev=$('#heroPrev'),next=$('#heroNext');if(prev)prev.hidden=heroImages.length<2;if(next)next.hidden=heroImages.length<2;}
   $('#heroPrev')?.addEventListener('click',()=>setHero(heroIndex-1));$('#heroNext')?.addEventListener('click',()=>setHero(heroIndex+1));
   function categoryIcon(name){const n=String(name||'').toLowerCase();if(n.includes('dress'))return '👗';if(n.includes('gown'))return '👗';if(n.includes('saree')||n.includes('sari'))return '💃';if(n.includes('kid')||n.includes('baby')||n.includes('child'))return '🧸';if(n.includes('fashion')||n.includes('men'))return '👕';return '✦'}
   function renderCategories(){
