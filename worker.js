@@ -148,9 +148,20 @@ function wfSeoHead(page,title,description,image,schema){
 async function wfSeoRoute(request,env,url){
  const path=url.pathname;
  if(path==="/sitemap.xml"){
-  const [products,categories]=await Promise.all([wfStoreRows("products","select=id,name,updated_at&is_active=eq.true&limit=1000"),wfStoreRows("categories","select=id,name,updated_at&is_active=eq.true&limit=500")]);
   const base="https://wajihafusion.com";
-  const entries=[base+"/",...categories.map(c=>base+"/category/"+encodeURIComponent(c.id)+"/"+wfSlug(c.name)),...products.map(p=>base+"/product/"+encodeURIComponent(p.id)+"/"+wfSlug(p.name))];
+  let entries=[base+"/"];
+  try{
+   const [products,categories]=await Promise.all([
+    wfStoreRows("products","select=id,name&is_active=eq.true&limit=1000"),
+    wfStoreRows("categories","select=id,name&is_active=eq.true&limit=500")
+   ]);
+   entries=entries.concat(
+    categories.map(item=>base+"/category/"+encodeURIComponent(item.id)+"/"+wfSlug(item.name)),
+    products.map(item=>base+"/product/"+encodeURIComponent(item.id)+"/"+wfSlug(item.name))
+   );
+  }catch(error){
+   console.warn("Sitemap catalog lookup failed; serving homepage sitemap:",String(error));
+  }
   const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+entries.map(loc=>"<url><loc>"+wfEscape(loc)+"</loc></url>").join("")+"</urlset>";
   return new Response(xml,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=1800"}});
  }
