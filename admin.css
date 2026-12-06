@@ -372,3 +372,16 @@
 .wf-mobile-more-menu .tab span{width:24px;text-align:center;font-size:17px;color:#f0cf77}
 .wf-mobile-more-menu .tab:hover,.wf-mobile-more-menu .tab.active{background:#5a4218;color:#ffe9a5}
 @media(min-width:901px){.wf-mobile-more-toggle,.wf-mobile-more-menu{display:none!important}}
+
+/* Requested mobile navigation: Home, Supplier, Orders, Combo, More */
+.wf-mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.wf-mobile-nav>.tab{min-width:0;white-space:normal;text-align:center}
+.wf-mobile-nav>.tab span{display:block}
+.wf-mobile-more-toggle{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px 2px;border:0;background:transparent;color:#d4c18a;font-size:11px;white-space:nowrap;cursor:pointer}
+.wf-mobile-more-toggle>span{font-size:21px;line-height:1;color:#f2d27b}
+.wf-mobile-more-menu{position:absolute;right:8px;bottom:calc(100% + 10px);width:min(260px,calc(100vw - 24px));max-height:min(65vh,440px);overflow-y:auto;padding:8px;border:1px solid #9a7738;border-radius:14px;background:linear-gradient(155deg,#211b0d,#080808 78%);box-shadow:0 14px 38px #000c;display:grid;gap:4px;z-index:1000}
+.wf-mobile-more-menu.hidden{display:none!important}
+.wf-mobile-more-menu .tab{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:9px;text-align:left;color:#ead9ad;font-size:12px}
+.wf-mobile-more-menu .tab span{width:24px;text-align:center;font-size:17px;color:#f0cf77}
+.wf-mobile-more-menu .tab:hover,.wf-mobile-more-menu .tab.active{background:#5a4218;color:#ffe9a5}
+@media(min-width:901px){.wf-mobile-more-toggle,.wf-mobile-more-menu{display:none!important}}
