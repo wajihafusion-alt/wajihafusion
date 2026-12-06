@@ -309,5 +309,9 @@ export default {async fetch(request,env){
   page=page.replace('<section class="editorial-banners">',offers+'<section class="editorial-banners">').replace('</head>',styles+'</head>');
   page=page.replace('</body>','<script>document.getElementById("homeReferralOffer")?.addEventListener("click",function(e){e.preventDefault();document.getElementById("accountToggle")?.click()});</script></body>');
  }
+ if(url.pathname==="/"||url.pathname==="/index.html"){
+  const comboSwipeStyle=`<style id="wf-mobile-combo-swipe">@media(max-width:650px){#bundleOffersGrid{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:2px 4vw 14px;margin:0 -4vw;scroll-snap-type:x mandatory;scroll-padding-inline:4vw;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}#bundleOffersGrid::-webkit-scrollbar{display:none}#bundleOffersGrid>.wf-combo-card{flex:0 0 min(86vw,360px);min-width:0;scroll-snap-align:start}}</style>`;
+  if(!page.includes('id="wf-mobile-combo-swipe"'))page=page.replace("</head>",comboSwipeStyle+"</head>");
+ }
  return new Response(page,{status:assetResponse.status,statusText:assetResponse.statusText,headers:new Headers(assetResponse.headers)});
 }};
