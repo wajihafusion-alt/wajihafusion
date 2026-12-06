@@ -385,3 +385,6 @@
 .wf-mobile-more-menu .tab span{width:24px;text-align:center;font-size:17px;color:#f0cf77}
 .wf-mobile-more-menu .tab:hover,.wf-mobile-more-menu .tab.active{background:#5a4218;color:#ffe9a5}
 @media(min-width:901px){.wf-mobile-more-toggle,.wf-mobile-more-menu{display:none!important}}
+
+/* More menu visibility fix: render above the fixed mobile navigation */
+@media(max-width:900px){.wf-mobile-more-menu{position:fixed!important;right:12px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;z-index:10050!important;width:min(280px,calc(100vw - 24px))!important;max-height:65vh!important;overflow-y:auto!important;}}
