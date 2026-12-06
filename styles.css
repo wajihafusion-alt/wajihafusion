@@ -1789,3 +1789,10 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .account-profile-view .profile-logout-btn{border-color:#f0d9de;background:#fff8f8;color:#a24c58}
 @media(max-width:520px){.account-profile-view .profile-heading{padding:18px 15px;border-radius:16px}.account-profile-view .account-profile-form{padding:15px 13px;border-radius:15px}.account-profile-view .profile-heading h2{font-size:22px!important}}
 @media(prefers-reduced-motion:reduce){.account-profile-view *{transition:none!important}}
+
+/* PWA launch screen — standalone app only; storefront remains unchanged */
+.wf-pwa-splash{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#f8f5ff;opacity:1;transition:opacity .4s ease}
+@media (display-mode:standalone){.wf-pwa-splash{display:flex}}
+.wf-pwa-splash img{display:block;width:min(100vw,430px);max-height:100dvh;height:auto;object-fit:contain}
+.wf-pwa-splash-hide{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.wf-pwa-splash{transition:none}}
