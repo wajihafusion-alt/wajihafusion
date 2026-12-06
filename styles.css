@@ -1801,3 +1801,23 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .product-share-btn{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border:1px solid #d9d6ef;border-radius:50%;background:rgba(255,255,255,.96);color:#625d9d;font-size:21px;line-height:1;display:grid;place-items:center;z-index:2;box-shadow:0 3px 12px rgba(40,39,75,.12)}
 .product-share-btn:hover,.wf-modal-share:hover{background:#7772b9;color:#fff;border-color:#7772b9}
 .wf-modal-share{display:inline-flex;align-items:center;gap:7px;margin:10px 0 4px;padding:9px 15px;border:1px solid #dcd9ef;border-radius:22px;background:#f7f6fd;color:#625d9d;font-size:12px;font-weight:700}
+
+/* Wajiha Fusion Combo Offers */
+.wf-combo-offers{padding:34px 5.5vw 18px;background:linear-gradient(135deg,#f8f6ff,#fff 55%,#f1effb)}
+.wf-combo-heading{display:flex;align-items:end;justify-content:space-between;margin:0 0 18px}
+.wf-combo-heading h2{margin:5px 0;color:#302d4b;font:600 clamp(27px,3.2vw,36px) 'Playfair Display',serif}
+.wf-combo-heading p:last-child{margin:5px 0;color:#77738d;font-size:12px}
+.wf-combo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.wf-combo-card{background:#fff;border:1px solid #e8e3f4;border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(60,48,104,.07)}
+.wf-combo-card-top{display:flex;justify-content:space-between;align-items:center;color:#7563a7;font-size:9px;font-weight:800;letter-spacing:.13em}
+.wf-combo-card-top b{background:#eeeafb;color:#6b559f;border-radius:20px;padding:6px 9px}
+.wf-combo-card h3{margin:10px 0 12px;color:#302d4b;font:600 19px 'Playfair Display',serif}
+.wf-combo-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.wf-combo-product{display:flex;align-items:center;gap:8px;text-align:left;padding:7px;border:1px solid #eeeaf6;border-radius:10px;background:#fff;min-width:0;color:#37334e}
+.wf-combo-product img{width:48px;height:58px;object-fit:cover;border-radius:7px;background:#f2eff8}
+.wf-combo-product span{font-size:10px;font-weight:700;line-height:1.35;flex:1}
+.wf-combo-product small{display:block;color:#7665a4;font-size:8px}
+.wf-combo-price{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #eeeaf6;margin-top:12px;padding-top:11px}
+.wf-combo-price span{display:flex;align-items:center;gap:9px}.wf-combo-price del{color:#999;font-size:11px}.wf-combo-price strong{color:#40355f;font-size:20px}.wf-combo-price em{font-style:normal;color:#25845d;font-size:11px;font-weight:800}
+.wf-combo-note{margin:8px 0 0;color:#88839a;font-size:9px;line-height:1.5}
+@media(max-width:650px){.wf-combo-offers{padding:26px 4vw 12px}.wf-combo-card{padding:13px}.wf-combo-products{gap:6px}.wf-combo-product{gap:6px;padding:5px}.wf-combo-product img{width:42px;height:52px}.wf-combo-product span{font-size:9px}}
