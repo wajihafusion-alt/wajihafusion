@@ -411,3 +411,5 @@
 .bundle-selected-chip span{font-size:11px;max-width:130px;overflow-wrap:anywhere}
 .bundle-selected-chip button{border:0;background:transparent;color:#f1c86b;font-size:20px;padding:0 3px}
 @media(max-width:520px){.bundle-product-options{grid-template-columns:1fr}.bundle-product-option>img{width:54px;height:64px}}
+
+#bundleCategoryFilter{width:100%;margin:0 0 9px;padding:11px;border:1px solid #554522;border-radius:8px;background:#15130e;color:#f3e7c7}
