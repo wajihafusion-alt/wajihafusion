@@ -27,4 +27,4 @@ User-agent: *
 Content-Signal: search=yes, ai-input=no, ai-train=no
 Allow: /
 
-Sitemap: https://wajihafusion.wajiha-fusion.workers.dev/sitemap.xml
+Sitemap: https://wajihafusion.com/sitemap.xml
