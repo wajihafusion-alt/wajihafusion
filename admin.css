@@ -360,3 +360,15 @@
 .bundle-price-preview{margin:12px 0;padding:12px;border:1px solid #d8c9a2;border-radius:8px;background:#fffaf0;color:#624d27;font-size:13px;line-height:1.6}
 #bundleProducts{min-height:190px;padding:8px}#bundleProducts option{padding:6px}
 @media(max-width:650px){.admin-bundle-card{padding:12px}.admin-bundle-prices{align-items:flex-start}}
+
+/* Mobile More menu: keep primary tabs visible and group secondary admin sections */
+.wf-mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.wf-mobile-more-toggle{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px 2px;border:0;background:transparent;color:#d4c18a;font-size:10px;white-space:nowrap;cursor:pointer}
+.wf-mobile-more-toggle>span{font-size:21px;line-height:1;color:#f2d27b}
+.wf-mobile-more-toggle:focus-visible{outline:1px solid #f0c64d;outline-offset:-2px;border-radius:8px}
+.wf-mobile-more-menu{position:absolute;right:8px;bottom:calc(100% + 10px);width:min(260px,calc(100vw - 24px));max-height:min(65vh,440px);overflow-y:auto;padding:8px;border:1px solid #9a7738;border-radius:14px;background:linear-gradient(155deg,#211b0d,#080808 78%);box-shadow:0 14px 38px #000c;display:grid;gap:4px}
+.wf-mobile-more-menu.hidden{display:none!important}
+.wf-mobile-more-menu .tab{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:9px;text-align:left;color:#ead9ad;font-size:12px}
+.wf-mobile-more-menu .tab span{width:24px;text-align:center;font-size:17px;color:#f0cf77}
+.wf-mobile-more-menu .tab:hover,.wf-mobile-more-menu .tab.active{background:#5a4218;color:#ffe9a5}
+@media(min-width:901px){.wf-mobile-more-toggle,.wf-mobile-more-menu{display:none!important}}
