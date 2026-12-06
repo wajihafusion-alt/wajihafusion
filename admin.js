@@ -160,7 +160,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    $('#adminOrdersList').querySelectorAll('[data-order-delete]').forEach(b=>b.addEventListener('click',async()=>{const id=b.dataset.orderDelete;const order=orders.find(o=>String(o.id)===String(id));if(!order)return;if(!confirm('এই অর্ডারটি স্থায়ীভাবে Delete করবেন?'))return;b.disabled=true;b.textContent='…';const {error}=await db.from('customer_orders').delete().eq('id',id);if(error){notify('অর্ডার Delete হয়নি: '+error.message);b.disabled=false;b.innerHTML='<img class="delete-icon-image" src="https://img.icons8.com/material-sharp/24/ffb4b4/delete.png" alt="">';return}orders=orders.filter(o=>String(o.id)!==String(id));knownOrderIds.delete(String(id));renderOrders();notify('অর্ডার Delete হয়েছে')}));
    
  }
- function printOrderInvoice(id){const o=orders.find(x=>String(x.id)===String(id));if(o)window.WFInvoice?.open(o);}
+ function printOrderInvoice(id){const o=orders.find(x=>String(x.id)===String(id));if(!o){notify('Order পাওয়া যায়নি। Orders refresh করুন।');return}if(typeof window.WFInvoice?.open!=='function'){notify('Invoice module load হয়নি। Admin page refresh করুন।');return}try{window.WFInvoice.open(o)}catch(err){console.error('Invoice open failed:',err);notify('Invoice খুলতে সমস্যা হয়েছে: '+(err.message||'Please refresh'))}}
 
  async function loadReferralOverview(){
   const host=$('#adminReferralSummary');host.textContent='Referral ও Wallet তথ্য লোড হচ্ছে...';
