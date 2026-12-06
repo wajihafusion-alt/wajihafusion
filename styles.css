@@ -1765,7 +1765,7 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .account-profile-view{padding:4px 0 8px;color:#302943}
 .account-profile-view .profile-heading{position:relative;isolation:isolate;overflow:hidden;align-items:center;gap:16px;margin:0 0 20px;padding:22px 20px;border:1px solid #d9c8ef;border-radius:20px;background:radial-gradient(circle at 92% 8%,#8e70b7 0,transparent 38%),linear-gradient(135deg,#33204b 0%,#54376e 58%,#755b91 100%);box-shadow:0 12px 28px #4c32631f}
 .account-profile-view .profile-heading:after{content:"WF";position:absolute;z-index:-1;right:12px;bottom:-25px;color:#ffffff12;font:700 100px 'Playfair Display',serif;letter-spacing:-.08em}
-.account-profile-view .profile-avatar{width:62px;height:62px;flex-basis:62px;border:1px solid #e8d8b4;background:linear-gradient(145deg,#f5e8d1,#d7c2a1);color:#493353;font:600 28px 'Playfair Display',serif;box-shadow:0 5px 16px #160d252e}
+.account-profile-view .profile-avatar{width:62px;height:62px;flex-basis:62px;border:1.5px solid #d9b65c;background:radial-gradient(circle at 35% 25%,#45245f 0%,#241032 68%,#180a24 100%);color:#f2ce72;font:700 25px/1 'Playfair Display',Georgia,serif;letter-spacing:-2px;text-shadow:0 1px 0 #fff0a8,0 3px 8px #0009;box-shadow:0 0 0 3px #d7b45a22,0 5px 16px #160d2545}
 .account-profile-view .profile-kicker{color:#e8d8b4;font-size:9px;letter-spacing:.2em}
 .account-profile-view .profile-heading h2{margin:0;color:#fff!important;font:600 25px/1.2 'Playfair Display',serif!important}
 .account-profile-view .profile-heading .account-intro{color:#e5d9ef;font-size:11px;overflow-wrap:anywhere}
