@@ -1821,3 +1821,27 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .wf-combo-price span{display:flex;align-items:center;gap:9px}.wf-combo-price del{color:#999;font-size:11px}.wf-combo-price strong{color:#40355f;font-size:20px}.wf-combo-price em{font-style:normal;color:#25845d;font-size:11px;font-weight:800}
 .wf-combo-note{margin:8px 0 0;color:#88839a;font-size:9px;line-height:1.5}
 @media(max-width:650px){.wf-combo-offers{padding:26px 4vw 12px}.wf-combo-card{padding:13px}.wf-combo-products{gap:6px}.wf-combo-product{gap:6px;padding:5px}.wf-combo-product img{width:42px;height:52px}.wf-combo-product span{font-size:9px}}
+
+
+/* Mobile Combo Offers: swipe left/right like the hero banner */
+@media(max-width:650px){
+  #bundleOffersGrid{
+    display:flex;
+    gap:14px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:2px 4vw 14px;
+    margin:0 -4vw;
+    scroll-snap-type:x mandatory;
+    scroll-padding-inline:4vw;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+    scrollbar-width:none;
+  }
+  #bundleOffersGrid::-webkit-scrollbar{display:none}
+  #bundleOffersGrid>.wf-combo-card{
+    flex:0 0 min(86vw,360px);
+    min-width:0;
+    scroll-snap-align:start;
+  }
+}
