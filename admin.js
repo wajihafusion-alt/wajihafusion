@@ -138,8 +138,11 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  }
  async function wfAiScanImage(p){
   const src=wfAiImageOf(p);if(!src)throw new Error('এই Product-এর কোনো ছবি পাওয়া যায়নি।');
-  const img=new Image();img.crossOrigin='anonymous';img.src=src;
-  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('ছবি লোড হয়নি বা image CORS অনুমতি নেই।'))});
+  const img=new Image();img.crossOrigin='anonymous';
+  const absoluteSrc=new URL(src,location.origin).href;
+  const proxyUrl=new URL('/api/invoice-photo',location.origin);proxyUrl.searchParams.set('url',absoluteSrc);
+  img.src=proxyUrl.toString();
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Admin Image Proxy দিয়ে ছবিটি লোড হয়নি। ছবির URL বা Storage permission পরীক্ষা করুন।'))});
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});canvas.width=64;canvas.height=64;
   ctx.drawImage(img,0,0,64,64);
   const data=ctx.getImageData(0,0,64,64).data,pixels=[],edge=[];
