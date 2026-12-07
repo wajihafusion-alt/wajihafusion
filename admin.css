@@ -434,3 +434,5 @@
 .wf-ai-product-option small{font-size:10px;color:#d9b875}
 .wf-ai-product-option.active{border-color:#e4c783;background:#c9a46220;box-shadow:0 0 0 1px #e4c78355}
 @media(max-width:520px){.wf-ai-product-picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.wf-ai-product-option{gap:7px;padding:6px}.wf-ai-product-option img{width:42px;height:52px;flex-basis:42px}}
+
+.wf-ai-replace-note{font-size:11px;color:#e4c783;margin:12px 0;line-height:1.6}
