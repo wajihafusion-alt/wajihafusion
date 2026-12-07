@@ -9,7 +9,7 @@
  $('#adminResetForm')?.addEventListener('submit',async e=>{e.preventDefault();const a=$('#adminNewPassword').value,b=$('#adminConfirmPassword').value,msg=$('#adminResetMessage'),btn=e.submitter;if(a.length<8){msg.textContent='Password কমপক্ষে ৮ অক্ষরের হতে হবে।';return}if(a!==b){msg.textContent='দুটি Password মিলছে না।';return}btn.disabled=true;msg.textContent='Password update হচ্ছে…';try{const {error}=await db.auth.updateUser({password:a});if(error)throw error;msg.textContent='Password সফলভাবে পরিবর্তন হয়েছে। এখন Login করুন।';$('#adminResetForm').reset();await db.auth.signOut();$('#adminResetPanel').classList.add('hidden');$('#loginPanel').classList.remove('hidden');$('#loginError').textContent='নতুন Password দিয়ে Login করুন।'}catch(err){msg.textContent=err.message||'Password update করা যায়নি।'}finally{btn.disabled=false}});
  db?.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){$('#dashboard').classList.add('hidden');$('#loginPanel').classList.add('hidden');$('#adminResetPanel').classList.remove('hidden');$('#adminResetMessage').textContent=''}}); 
  $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#loginError'),btn=$('#loginForm button[type=submit]')||$('#loginForm button');try{msg.textContent='Signing in…';if(!db){msg.textContent='Admin connection unavailable. Please refresh and try again.';return}if(btn){btn.disabled=true;btn.textContent='PLEASE WAIT…'}const {error}=await db.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error){msg.textContent=error.message;return}await adminCheck()}catch(err){console.error('Admin login failed:',err);msg.textContent='Login failed: '+(err?.message||'Please try again.')}finally{if(btn){btn.disabled=false;btn.textContent='SIGN IN'}}});$('#loginForm').dataset.handlerReady='1';$('#logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin()});
- document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===b.dataset.tab));['dashboard','products','productStats','bundles','categories','banner','orders','supplier','reviews','referrals'].forEach(k=>$('#'+k+'Tab')?.classList.toggle('hidden',k!==b.dataset.tab));if(b.dataset.tab==='dashboard')loadDashboard();if(b.dataset.tab==='productStats')loadProductStats();if(b.dataset.tab==='bundles')loadBundles();if(b.dataset.tab==='reviews')loadAdminReviews();if(b.dataset.tab==='referrals')loadReferralOverview();if(b.dataset.tab==='orders'){unseenOrders=0;updateOrderBadges();loadOrders()}}));
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===b.dataset.tab));['dashboard','products','productStats','bundles','categories','banner','orders','supplier','reviews','referrals','marketingStudio'].forEach(k=>$('#'+k+'Tab')?.classList.toggle('hidden',k!==b.dataset.tab));if(b.dataset.tab==='dashboard')loadDashboard();if(b.dataset.tab==='productStats')loadProductStats();if(b.dataset.tab==='bundles')loadBundles();if(b.dataset.tab==='reviews')loadAdminReviews();if(b.dataset.tab==='referrals')loadReferralOverview();if(b.dataset.tab==='orders'){unseenOrders=0;updateOrderBadges();loadOrders()}}));
  async function loadDashboard(){
  const host=$('#wfRecentOrders');if(!host)return;host.innerHTML='<p>Loading recent orders…</p>';
  const {data,error,count}=await db.from('customer_orders').select('*',{count:'exact'}).order('created_at',{ascending:false}).limit(200);
@@ -75,6 +75,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    }
    products=all;
    renderAdminProducts();
+   wfMarketingPopulateProducts();
   }catch(error){
    if(host)host.textContent='Products load failed: '+(error.message||'Unknown error');
    console.error('Admin products load failed:',error);
@@ -230,6 +231,48 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  document.addEventListener('click',e=>{if(!e.target.closest('.wf-notice-wrap'))$('#wfNoticePanel')?.classList.add('hidden')});
  async function wfStartNotices(){wfNotices=wfLoadNotices();wfRenderNotices();if(wfTimer)clearInterval(wfTimer);await wfPollNotices(true);wfTimer=setInterval(()=>wfPollNotices(false),10000)}
  const wfStartWait=setInterval(()=>{if(!$('#dashboard')?.classList.contains('hidden')){clearInterval(wfStartWait);wfStartNotices()}},500);
+
+
+ // Marketing Studio: product-aware AI captions via the authenticated Admin Worker endpoint.
+ function wfMarketingPopulateProducts(){
+  const select=$('#msProduct');if(!select)return;
+  const previous=select.value;
+  const sorted=[...products].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+  select.innerHTML='<option value="">পণ্য নির্বাচন করুন</option>'+sorted.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name||'Unnamed product')+(p.product_code?' · '+esc(p.product_code):'')+'</option>').join('');
+  if(previous&&sorted.some(p=>String(p.id)===previous))select.value=previous;
+ }
+ function wfMarketingSelectProduct(){
+  const id=$('#msProduct')?.value;const p=products.find(x=>String(x.id)===String(id));
+  const preview=$('#msProductPreview');if(!preview)return;
+  if(!p){preview.textContent='পণ্য নির্বাচন করলে নাম, দাম ও বিবরণ এখানে আসবে।';return}
+  const price=Number(p.special_price||p.regular_price||0);
+  const regular=Number(p.regular_price||0);
+  const desc=String(p.description||'').slice(0,900);
+  preview.innerHTML='<strong>'+esc(p.name||'')+'</strong><span>'+(p.special_price&&Number(p.special_price)<regular?'<s>'+money(regular)+'</s> ':'')+money(price)+'</span>'+(desc?'<p>'+esc(desc)+'</p>':'');
+  const details=$('#msDetails');if(details&&!details.value.trim())details.value=desc;
+ }
+ $('#msProduct')?.addEventListener('change',wfMarketingSelectProduct);
+ $('#msGenerateBtn')?.addEventListener('click',async()=>{
+  const btn=$('#msGenerateBtn'),status=$('#msStatus'),results=$('#msResults');
+  const p=products.find(x=>String(x.id)===String($('#msProduct')?.value));
+  if(!p){status.textContent='আগে একটি Product নির্বাচন করুন।';return}
+  const {data:{session}}=await db.auth.getSession();
+  if(!session?.access_token){status.textContent='Admin session পাওয়া যায়নি। আবার Login করুন।';return}
+  const payload={product:{name:p.name||'',code:p.product_code||'',regularPrice:p.regular_price??null,offerPrice:p.special_price??null,description:p.description||''},details:$('#msDetails')?.value||'',contentType:$('#msType')?.value||'Facebook Post',language:$('#msLanguage')?.value||'Bangla',tone:$('#msTone')?.value||'Premium and elegant'};
+  btn.disabled=true;btn.textContent='GENERATING…';status.textContent='Cloudflare AI লেখা তৈরি করছে…';results.classList.add('hidden');results.innerHTML='';
+  try{
+   const response=await fetch('/api/marketing-caption',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify(payload)});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||'AI request failed ('+response.status+')');
+   const text=String(data.caption||'').trim();if(!text)throw new Error('AI কোনো লেখা ফেরত দেয়নি।');
+   const parts=text.split(/(?=VERSION\s*[123]\s*[:：-])/i).map(x=>x.trim()).filter(Boolean);
+   const cards=(parts.length?parts:[text]).slice(0,3);
+   results.innerHTML=cards.map((value,i)=>'<article class="wf-ms-result"><div><strong>VERSION '+(i+1)+'</strong><button type="button" class="outline-btn wf-ms-copy" data-copy-index="'+i+'">COPY</button></div><p>'+esc(value.replace(/^VERSION\s*[123]\s*[:：-]?\s*/i,''))+'</p></article>').join('');
+   results.classList.remove('hidden');status.textContent='৩টি AI Caption তৈরি হয়েছে।';
+   results.querySelectorAll('[data-copy-index]').forEach((copy,i)=>copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(cards[i].replace(/^VERSION\s*[123]\s*[:：-]?\s*/i,''));copy.textContent='COPIED ✓'}catch{status.textContent='Copy হয়নি—লেখা select করে copy করুন।'}}));
+  }catch(error){status.textContent=error.message||'AI লেখা তৈরি করা যায়নি।';}
+  finally{btn.disabled=false;btn.textContent='✦ GENERATE WITH AI'}
+ });
 
  // Premium Dubai clock: 12-hour format with AM/PM
  function wfUpdateAdminClock(){
