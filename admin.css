@@ -422,3 +422,8 @@
 /* Manual Color entry */
 .wf-manual-color-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px 12px;margin-top:12px;padding:13px;border:1px solid rgba(212,175,55,.28);border-radius:12px;background:#100e12}.wf-manual-color-panel label{grid-column:1/-1;color:#e4c77e;font-size:11px;font-weight:700;letter-spacing:.07em}.wf-manual-color-panel input{width:100%;min-width:0;box-sizing:border-box;padding:12px;border:1px solid #665331;border-radius:8px;background:#211c25;color:#fff;font-size:14px}.wf-manual-color-panel small{grid-column:1/-1;color:#bdb39a;font-size:11px}.wf-manual-color-panel .gold-btn{white-space:nowrap}@media(max-width:560px){.wf-manual-color-panel{grid-template-columns:1fr}.wf-manual-color-panel .gold-btn{width:100%}}
 
+
+/* Persistent color-button delete control */
+.wf-bulk-color-option{position:relative;padding-right:30px!important}
+.wf-color-button-delete{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:22px;height:22px;border:0;border-radius:50%;background:#8b2635;color:#fff;font-size:18px;line-height:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.wf-color-button-delete:hover{background:#b83245}
