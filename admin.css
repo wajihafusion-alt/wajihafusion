@@ -440,3 +440,27 @@
 .admin-heading-actions{gap:12px}
 @media(max-width:650px){.wf-admin-clock{min-width:94px;padding:6px 8px}.wf-admin-clock strong{font-size:15px}.wf-admin-clock small{font-size:8px}.admin-heading-actions{gap:7px}.admin-heading-actions .admin-online{display:none}}
 @media(prefers-reduced-motion:reduce){.admin-top .wf-gold-logo,.admin-top .wf-gold-logo i{animation:none}}
+
+/* Marketing Studio */
+.wf-marketing-studio{border-color:#66512d;background:linear-gradient(145deg,#171510,#111);padding:24px}
+.wf-marketing-studio .card-heading{align-items:center;gap:12px}
+.wf-ms-powered{font-size:9px;letter-spacing:.12em;color:#d8b76e;border:1px solid #66512d;border-radius:30px;padding:8px 11px;white-space:nowrap}
+.wf-ms-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:22px 0}
+.wf-ms-grid label{display:grid;gap:7px;color:#d7c7a4;font-size:10px;letter-spacing:.08em}
+.wf-ms-grid .wide{grid-column:1/-1}
+.wf-ms-grid select,.wf-ms-grid textarea{width:100%;background:#0c0c0c;color:#f4eee2;border:1px solid #4b4030;padding:12px;border-radius:8px;font:inherit;letter-spacing:normal}
+.wf-ms-grid textarea{resize:vertical;line-height:1.6}
+.wf-ms-product-preview{padding:14px 16px;background:#0d0d0d;border:1px solid #3e3527;border-radius:9px;color:#c9c0b0;font-size:12px}
+.wf-ms-product-preview strong{color:#f0d59b;margin-right:14px}
+.wf-ms-product-preview span{color:#e4c37e;font-weight:700}
+.wf-ms-product-preview p{margin:8px 0 0;color:#aaa;font-size:11px}
+.wf-ms-actions{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap}
+.wf-ms-actions .status{font-size:12px;color:#d8bd80}
+.wf-ms-results{display:grid;gap:12px;margin-top:20px}
+.wf-ms-result{background:#0d0d0d;border:1px solid #50432d;border-radius:10px;padding:15px}
+.wf-ms-result>div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wf-ms-result strong{color:#e5c47e;font-size:10px;letter-spacing:.12em}
+.wf-ms-result p{white-space:pre-wrap;line-height:1.7;color:#eee6d8;font-size:13px;margin:12px 0 0}
+.wf-ms-result .outline-btn{padding:7px 12px;font-size:9px}
+.wf-ms-note{color:#888;font-size:10px;margin-top:15px}
+@media(max-width:650px){.wf-ms-grid{grid-template-columns:1fr}.wf-ms-grid .wide{grid-column:auto}.wf-ms-powered{font-size:8px;padding:6px 8px}.wf-marketing-studio{padding:16px}}
