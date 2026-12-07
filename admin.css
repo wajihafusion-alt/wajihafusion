@@ -482,5 +482,5 @@
 .wf-admin-greeting small{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#b9a77e}
 @keyframes wfGreetingShine{to{background-position:220% center}}
 .admin-heading-actions{flex-wrap:wrap}
-@media(max-width:650px){.wf-admin-greeting{flex:1 1 100%;order:-1;padding:0 0 8px;margin:0}.wf-admin-greeting strong{font-size:clamp(22px,6vw,30px)}.wf-admin-greeting small{font-size:8px}.admin-heading-actions{justify-content:flex-end}}
+@media(max-width:650px){.wf-admin-greeting{flex:1 1 145px;order:0;max-width:none;min-width:0;padding:0 4px 0 0;margin:0}.wf-admin-greeting strong{font-size:clamp(15px,4.3vw,21px);line-height:1.08;white-space:normal}.wf-admin-greeting small{font-size:7px;line-height:1.2;letter-spacing:.08em}.admin-heading-actions{justify-content:space-between;flex-wrap:nowrap;gap:6px}.wf-admin-clock{flex:0 0 auto}.wf-notice-wrap{flex:0 0 auto}.admin-heading-actions .outline-btn{flex:0 0 auto}}
 @media(prefers-reduced-motion:reduce){.wf-admin-greeting strong{animation:none}}
