@@ -201,23 +201,31 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  async function wfApplyBulkColorNames(colors,btn){const clean=[...new Map(colors.map(x=>String(x).trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];const targets=products.filter(p=>wfBulkColorSelected.has(String(p.id)));if(!targets.length)return wfBulkColorStatus('আগে Product নির্বাচন করুন।',true);if(!clean.length)return wfBulkColorStatus('Color Name লিখুন বা নির্বাচন করুন।',true);if(!confirm(`${targets.length}টি Product-এ ${clean.join(', ')} Color যোগ করবেন? আগের Color থাকবে।`))return;btn.disabled=true;wfBulkColorStatus('Saving 0/'+targets.length+'...');let done=0;const failed=[];try{for(const p of targets){const old=Array.isArray(p.colors)?p.colors:[];const merged=[...old];for(const c of clean)if(!merged.some(x=>String(x).toLowerCase()===c.toLowerCase()))merged.push(c);const {error}=await db.from('products').update({colors:merged,updated_at:new Date().toISOString()}).eq('id',p.id);if(error)failed.push((p.product_code||p.name)+': '+error.message);else{p.colors=merged;done++}wfBulkColorStatus('Saving '+(done+failed.length)+'/'+targets.length+'...')}if(failed.length){wfBulkColorStatus(done+'টি Save হয়েছে, '+failed.length+'টি হয়নি: '+failed.slice(0,3).join(' | '),true)}else{wfBulkColorStatus('সফল! '+done+'টি Product-এ Color যোগ হয়েছে।');wfBulkColorSelected.clear();$('#wfBulkColorOptions').querySelectorAll('input').forEach(x=>x.checked=false);$('#wfManualColorInput').value='';notify(done+' products updated with colors')}renderAdminProducts()}catch(err){wfBulkColorStatus('Save হয়নি: '+(err.message||err),true)}finally{btn.disabled=false}}
  $('#wfBulkApplyColors')?.addEventListener('click',()=>wfApplyBulkColorNames([...($('#wfBulkColorOptions')?.querySelectorAll('input:checked')||[])].map(x=>x.value),$('#wfBulkApplyColors')));
  async function wfRemoveBulkColorNames(colors,btn){
-  const clean=[...new Map(colors.map(x=>String(x).trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
+  const clean=[...new Map((Array.isArray(colors)?colors:[]).map(x=>String(x??'').trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
   const targets=products.filter(p=>wfBulkColorSelected.has(String(p.id)));
-  if(!targets.length)return wfBulkColorStatus('আগে Product নির্বাচন করুন।',true);
-  if(!clean.length)return wfBulkColorStatus('Remove করার Color Button নির্বাচন করুন।',true);
-  if(!confirm(`${clean.join(', ')} Color ${targets.length}টি নির্বাচিত Product থেকে Remove করবেন? অন্য Color থাকবে।`))return;
-  btn.disabled=true;let done=0;const failed=[];
+  if(!targets.length)return wfBulkColorStatus('আগে Product-এর checkbox Select করুন।',true);
+  if(!clean.length)return wfBulkColorStatus('যে Color সরাতে চান, তার Button-এর checkbox Select করুন।',true);
+  if(!confirm(clean.join(', ')+' Color '+targets.length+'টি নির্বাচিত Product থেকে Remove করবেন?'))return;
+  btn.disabled=true;let removed=0,unchanged=0;const failed=[];
   try{
    for(const p of targets){
-    const old=Array.isArray(p.colors)?p.colors:[];
-    const remaining=old.filter(x=>!clean.some(c=>String(x).toLowerCase()===c.toLowerCase()));
-    if(remaining.length===old.length){done++;continue}
-    const {error}=await db.from('products').update({colors:remaining,updated_at:new Date().toISOString()}).eq('id',p.id);
-    if(error)failed.push((p.product_code||p.name)+': '+error.message);else{p.colors=remaining;done++}
-    wfBulkColorStatus('Removing '+(done+failed.length)+'/'+targets.length+'...');
+    let old=[];
+    if(Array.isArray(p.colors))old=p.colors;
+    else if(typeof p.colors==='string'&&p.colors.trim()){
+     try{const parsed=JSON.parse(p.colors);old=Array.isArray(parsed)?parsed:p.colors.split(',').map(x=>x.trim()).filter(Boolean)}
+     catch{old=p.colors.split(',').map(x=>x.trim()).filter(Boolean)}
+    }
+    const remaining=old.filter(x=>!clean.some(c=>String(x??'').trim().toLowerCase()===c.toLowerCase()));
+    if(remaining.length===old.length){unchanged++;continue}
+    const {data,error}=await db.from('products').update({colors:remaining,updated_at:new Date().toISOString()}).eq('id',p.id).select('id,colors').maybeSingle();
+    if(error)failed.push((p.product_code||p.name)+': '+error.message);
+    else if(!data)failed.push((p.product_code||p.name)+': Product row পাওয়া যায়নি');
+    else{p.colors=Array.isArray(data.colors)?data.colors:remaining;removed++}
+    wfBulkColorStatus('Removing '+(removed+failed.length)+'/'+targets.length+'...');
    }
-   if(failed.length)wfBulkColorStatus(done+'টি Product process হয়েছে, '+failed.length+'টি হয়নি: '+failed.slice(0,3).join(' | '),true);
-   else{wfBulkColorStatus('সফল! নির্বাচিত Color '+done+'টি Product থেকে Remove হয়েছে।');notify('Selected colors removed')}
+   if(failed.length)wfBulkColorStatus(removed+'টি Product থেকে Color Remove হয়েছে, '+failed.length+'টি ব্যর্থ: '+failed.slice(0,3).join(' | '),true);
+   else if(!removed)wfBulkColorStatus('কোনো Color Remove হয়নি। '+unchanged+'টি Product-এ নির্বাচিত Color পাওয়া যায়নি। সঠিক Color Button ও Product নির্বাচন করুন।',true);
+   else{wfBulkColorStatus('সফল! '+removed+'টি Product থেকে Color Remove হয়েছে।'+(unchanged?' '+unchanged+'টিতে ওই Color ছিল না।':''));notify('Selected colors removed')}
    renderAdminProducts();
   }catch(err){wfBulkColorStatus('Remove হয়নি: '+(err.message||err),true)}
   finally{btn.disabled=false}
