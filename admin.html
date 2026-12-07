@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#080808"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="admin-manifest.webmanifest"><link rel="icon" href="icons/admin-192.png">
-<title>Wajiha Fusion | Admin</title><link rel="stylesheet" href="styles.css?v=20261124-referralwallet2"><link rel="stylesheet" href="admin.css?v=20261207-goldenrainremoved1">
+<title>Wajiha Fusion | Admin</title><link rel="stylesheet" href="styles.css?v=20261124-referralwallet2"><link rel="stylesheet" href="admin.css?v=20261207-marketingstudio1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="faq-admin.css?v=20261206-faqmanagement1">  <meta name="robots" content="noindex,nofollow">
 <style>.admin-forgot-link{display:block;width:100%;margin:8px 0 0;padding:9px;border:0;background:transparent;color:#e1c184;text-decoration:underline;font-size:12px;cursor:pointer}.admin-forgot-link:hover{color:#fff}</style>
@@ -29,6 +29,7 @@
 <button class="tab" data-tab="categories"><span>◇</span>Categories & Sizes</button>
 <button class="tab" data-tab="banner"><span>✧</span>Homepage Banner</button>
 <button class="tab" data-tab="faqhelp"><span>✦</span>FAQ & Help</button>
+<button class="tab" data-tab="marketingStudio"><span>✧</span>Marketing Studio</button>
 </nav>
 <div class="admin-side-promo"><span>♛</span><strong>Grow Your Business</strong><small>with Wajiha Fusion</small><a href="index.html">VISIT WEBSITE ↗</a></div>
 </aside>
@@ -98,8 +99,24 @@
 <section id="reviewsTab" class="admin-card hidden"><div class="card-heading"><h2>Customer Reviews</h2><button id="refreshReviewsBtn" class="outline-btn" type="button">REFRESH</button></div><p class="muted">কাস্টমারের Verified Review-এর উত্তর এখানে লিখে প্রকাশ করুন।</p><div id="adminReviewsList">রিভিউ লোড করতে Customer Reviews চাপুন।</div></section>
 <section id="ordersTab" class="admin-card hidden"><div class="card-heading"><h2>Customer Orders</h2><span id="newOrderBadge" class="new-order-badge hidden">0</span><button id="refreshOrdersBtn" class="outline-btn" type="button">REFRESH</button></div><label class="product-search-label">SEARCH ORDER / CUSTOMER / PHONE<input id="orderSearch" type="search" placeholder="WF-... or customer name or phone"></label><div id="adminOrdersList" class="admin-orders-list">Open Orders tab to load orders.</div><div id="adminInvoicePreview" class="admin-invoice-preview hidden"></div></section>
 <section id="referralsTab" class="admin-card hidden"><div class="card-heading"><h2>Referral & Wallet</h2><button id="refreshReferralsBtn" class="outline-btn" type="button">REFRESH</button></div><p class="muted">বন্ধুর প্রথম অর্ডার Delivered হলে Referrer ও নতুন কাস্টমার দুজনের Wallet-এ ৳৫০ করে যোগ হয়। Wallet টাকা Withdraw করা যাবে না; শুধু পরবর্তী অর্ডারে ব্যবহার করা যাবে।</p><div id="adminReferralSummary">Referral তথ্য লোড করতে Referral & Wallet চাপুন।</div></section>
+
+<section id="marketingStudioTab" class="admin-card hidden wf-marketing-studio">
+ <div class="card-heading"><div><p class="eyebrow">AI CONTENT CREATOR</p><h2>Marketing Studio</h2></div><span class="wf-ms-powered">✦ POWERED BY CLOUDFLARE AI</span></div>
+ <p class="muted">পণ্য নির্বাচন করে Facebook Post, Reels Script অথবা Ad Copy তৈরি করুন। বাংলা, English বা Mixed ভাষায় ৩টি আলাদা Version পাবেন।</p>
+ <div class="wf-ms-grid">
+  <label>SELECT PRODUCT *<select id="msProduct"><option value="">পণ্য নির্বাচন করুন</option></select></label>
+  <label>CONTENT TYPE<select id="msType"><option value="Facebook Post">Facebook Post</option><option value="Reels Script">Reels Script</option><option value="Facebook Ad Copy">Facebook Ad Copy</option><option value="Story Caption">Story Caption</option></select></label>
+  <label>LANGUAGE<select id="msLanguage"><option value="Bangla">বাংলা</option><option value="English">English</option><option value="Mixed">বাংলা + English</option></select></label>
+  <label>TONE<select id="msTone"><option value="Premium and elegant">Premium & Elegant</option><option value="Friendly and engaging">Friendly & Engaging</option><option value="Trendy and energetic">Trendy & Energetic</option><option value="Simple and trustworthy">Simple & Trustworthy</option></select></label>
+  <label class="wide">PRODUCT DETAILS / KEY POINTS<textarea id="msDetails" rows="3" placeholder="যেমন: সফট ফেব্রিক, আরামদায়ক, অফিস ও ক্যাজুয়াল ব্যবহারের জন্য..."></textarea></label>
+ </div>
+ <div class="wf-ms-product-preview" id="msProductPreview">পণ্য নির্বাচন করলে নাম, দাম ও বিবরণ এখানে আসবে।</div>
+ <div class="wf-ms-actions"><button id="msGenerateBtn" class="gold-btn" type="button">✦ GENERATE WITH AI</button><span id="msStatus" class="status" aria-live="polite"></span></div>
+ <div id="msResults" class="wf-ms-results hidden"></div>
+ <p class="wf-ms-note">AI তৈরি করা লেখা পোস্ট করার আগে পণ্যের তথ্য, দাম ও অফার যাচাই করে নিন।</p>
+</section>
 </div></section>
 </main>
 <div id="adminToast" class="admin-toast"></div>
-<script src="config.js"></script><script src="wf-invoice.js?v=20261206-receiptbutton1"></script><script src="admin.js?v=20261207-goldclock1"></script><script src="supplier.js?v=20261202-bulkselect2"></script><script src="faq-admin.js?v=20261206-faqmanagement1"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./admin-sw.js").catch(console.error));}</script>
+<script src="config.js"></script><script src="wf-invoice.js?v=20261206-receiptbutton1"></script><script src="admin.js?v=20261207-marketingstudio1"></script><script src="supplier.js?v=20261202-bulkselect2"></script><script src="faq-admin.js?v=20261206-faqmanagement1"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./admin-sw.js").catch(console.error));}</script>
 </body></html>
