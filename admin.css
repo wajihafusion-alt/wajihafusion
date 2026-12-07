@@ -427,3 +427,16 @@
 .wf-bulk-color-option{position:relative;padding-right:30px!important}
 .wf-color-button-delete{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:22px;height:22px;border:0;border-radius:50%;background:#8b2635;color:#fff;font-size:18px;line-height:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .wf-color-button-delete:hover{background:#b83245}
+
+
+/* Approved premium header: animated golden crown/logo and Dubai 12-hour clock */
+.admin-top .wf-gold-logo{display:inline-flex;align-items:center;gap:8px;color:#f2d27c!important;background:linear-gradient(100deg,#9b742e 5%,#ffe9a6 32%,#c08c32 52%,#fff0b5 70%,#a87928 95%);background-size:220% auto;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:wfGoldShine 5s linear infinite;text-shadow:none}
+.admin-top .wf-gold-logo i{font-style:normal;display:inline-block;color:#f4d27a;-webkit-text-fill-color:#f4d27a;text-shadow:0 0 7px #d6a63d,0 0 17px #d6a63d88;animation:wfCrownGlow 2.8s ease-in-out infinite}
+@keyframes wfGoldShine{to{background-position:220% center}}
+@keyframes wfCrownGlow{0%,100%{filter:drop-shadow(0 0 2px #d6a63d);transform:translateY(0)}50%{filter:drop-shadow(0 0 9px #ffd76b);transform:translateY(-2px)}}
+.wf-admin-clock{display:grid;gap:3px;min-width:118px;padding:8px 12px;border:1px solid #a9803d66;border-radius:10px;background:linear-gradient(120deg,#211a0c,#0b0b0b);text-align:center}
+.wf-admin-clock strong{font:600 18px 'Playfair Display',serif;letter-spacing:.06em;color:#f4d27c;font-variant-numeric:tabular-nums}
+.wf-admin-clock small{font-size:9px;letter-spacing:.09em;color:#b9a77e;text-transform:uppercase}
+.admin-heading-actions{gap:12px}
+@media(max-width:650px){.wf-admin-clock{min-width:94px;padding:6px 8px}.wf-admin-clock strong{font-size:15px}.wf-admin-clock small{font-size:8px}.admin-heading-actions{gap:7px}.admin-heading-actions .admin-online{display:none}}
+@media(prefers-reduced-motion:reduce){.admin-top .wf-gold-logo,.admin-top .wf-gold-logo i{animation:none}}
