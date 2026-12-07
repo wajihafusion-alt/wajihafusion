@@ -123,7 +123,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  function wfCreateManualColorButtons(names){const clean=[...new Map(names.map(x=>String(x).trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];if(!clean.length)return wfBulkColorStatus('Color Name লিখুন।',true);let added=0;for(const name of clean){const key=name.toLowerCase();wfHiddenColorButtons.delete(key);if(!wfBulkColorOptions.some(x=>x.toLowerCase()===key)){wfBulkColorOptions.push(name);added++}}wfBulkColorUI();$('#wfManualColorInput').value='';wfBulkColorStatus(added?added+'টি নতুন Color Button তৈরি হয়েছে। Product-এ যোগ করতে Product নির্বাচন করে Color বেছে ADD COLORS TO SELECTED চাপুন।':'এই Color Button আগে থেকেই আছে। এখন Product নির্বাচন করে Color যোগ করতে পারবেন।');}
  function wfBulkColorStatus(message,error=false){const el=$('#wfBulkColorStatus');if(el){el.textContent=message;el.classList.toggle('error',error)}}
 
- const wfAiColorState={mode:'single',results:[]};
+ const wfAiColorState={mode:'single',selectedId:'',results:[]};
  function wfAiStatus(msg,error=false){const el=$('#wfAiColorStatus');if(el){el.textContent=msg;el.classList.toggle('error',error)}}
  function wfAiImageOf(p){return (Array.isArray(p.product_images)?p.product_images[0]:null)||p.image_url||''}
  function wfAiColorName(rgb){
@@ -169,9 +169,9 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
   $('#wfAiColorResults').innerHTML='';wfAiColorState.results=[];$('#wfAiColorConfirm')?.classList.add('hidden');wfAiStatus('');
  }
  function wfAiPopulateProducts(){
-  const sel=$('#wfAiSingleProduct');if(!sel)return;const value=sel.value;
-  sel.innerHTML='<option value="">Choose a product…</option>'+products.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.product_code?p.product_code+' — ':'')+(p.name||'Product'))+'</option>').join('');
-  if(products.some(p=>String(p.id)===value))sel.value=value;
+  const host=$('#wfAiProductPicker');if(!host)return;
+  if(!products.some(p=>String(p.id)===String(wfAiColorState.selectedId)))wfAiColorState.selectedId='';
+  host.innerHTML=products.map(p=>{const image=wfAiImageOf(p)||'https://placehold.co/90x110/171717/c8a45d?text=WF';return '<button type="button" class="wf-ai-product-option'+(String(p.id)===String(wfAiColorState.selectedId)?' active':'')+'" data-ai-product="'+esc(p.id)+'" aria-pressed="'+(String(p.id)===String(wfAiColorState.selectedId))+'"><img src="'+esc(image)+'" alt="" loading="lazy"><span><strong>'+esc(p.name||'Product')+'</strong><small>'+esc(p.product_code||'No code')+'</small></span></button>'}).join('')||'<p class="muted">কোনো Product পাওয়া যায়নি।</p>';
   $('#wfAiBulkCount').textContent=wfBulkColorSelected.size+' products selected';
  }
  async function wfAiRunScan(targets){
@@ -182,9 +182,9 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
   wfAiRenderResults();wfAiStatus(wfAiColorState.results.length+'টি Product-এর Preview তৈরি হয়েছে। '+(errors.length?errors.length+'টি Scan হয়নি: '+errors.slice(0,2).join(' | '):'সঠিক Color নির্বাচন করে Confirm করুন।'),!!errors.length);
   if(button)button.disabled=false;
  }
- $('#wfAiSingleProduct')?.addEventListener('change',()=>{wfAiColorState.results=[];$('#wfAiColorResults').innerHTML='';$('#wfAiColorConfirm').classList.add('hidden');wfAiStatus('')});
+ $('#wfAiProductPicker')?.addEventListener('click',e=>{const b=e.target.closest('[data-ai-product]');if(!b)return;wfAiColorState.selectedId=String(b.dataset.aiProduct);wfAiPopulateProducts();wfAiColorState.results=[];$('#wfAiColorResults').innerHTML='';$('#wfAiColorConfirm').classList.add('hidden');wfAiStatus('')});
  document.querySelectorAll('[data-ai-mode]').forEach(b=>b.addEventListener('click',()=>wfAiSetMode(b.dataset.aiMode)));
- $('#wfAiSingleAnalyze')?.addEventListener('click',()=>{const p=products.find(x=>String(x.id)===$('#wfAiSingleProduct').value);if(!p)return wfAiStatus('একটি Product নির্বাচন করুন।',true);wfAiColorState.mode='single';wfAiRunScan([p])});
+ $('#wfAiSingleAnalyze')?.addEventListener('click',()=>{const p=products.find(x=>String(x.id)===String(wfAiColorState.selectedId));if(!p)return wfAiStatus('একটি Product নির্বাচন করুন।',true);wfAiColorState.mode='single';wfAiRunScan([p])});
  $('#wfAiBulkAnalyze')?.addEventListener('click',()=>{wfAiColorState.mode='bulk';wfAiRunScan(products.filter(p=>wfBulkColorSelected.has(String(p.id))))});
  $('#wfAiColorResults')?.addEventListener('change',e=>{const input=e.target.closest('[data-ai-result]');if(!input)return;const row=wfAiColorState.results[Number(input.dataset.aiResult)];if(!row)return;if(input.checked){if(!row.colors.includes(input.dataset.aiColor))row.colors.push(input.dataset.aiColor)}else row.colors=row.colors.filter(c=>c!==input.dataset.aiColor)});
  $('#wfAiColorConfirm')?.addEventListener('click',async()=>{
