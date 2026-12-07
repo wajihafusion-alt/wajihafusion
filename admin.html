@@ -50,10 +50,11 @@
   <button type="button" class="tab" data-tab="categories"><span>◇</span>Categories &amp; Sizes</button>
   <button type="button" class="tab" data-tab="referrals"><span>৳</span>Referral &amp; Wallet</button>
   <button type="button" class="tab" data-tab="faqhelp"><span>✦</span>FAQ &amp; Help</button>
+  <button type="button" class="tab" data-tab="products" data-scroll="wfBulkColorManager"><span>✧</span>AI Color Tools</button>
  </div>
 </nav>
 <script>
-(()=>{const toggle=document.getElementById('wfMobileMoreToggle');const menu=document.getElementById('wfMobileMoreMenu');if(!toggle||!menu)return;toggle.addEventListener('click',()=>{const open=menu.classList.toggle('hidden')===false;toggle.setAttribute('aria-expanded',String(open));});menu.addEventListener('click',e=>{if(e.target.closest('[data-tab]')){menu.classList.add('hidden');toggle.setAttribute('aria-expanded','false');}});document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!toggle.contains(e.target)){menu.classList.add('hidden');toggle.setAttribute('aria-expanded','false');}});})();
+(()=>{const toggle=document.getElementById('wfMobileMoreToggle');const menu=document.getElementById('wfMobileMoreMenu');if(!toggle||!menu)return;toggle.addEventListener('click',()=>{const open=menu.classList.toggle('hidden')===false;toggle.setAttribute('aria-expanded',String(open));});menu.addEventListener('click',e=>{const item=e.target.closest('[data-tab]');if(item){menu.classList.add('hidden');toggle.setAttribute('aria-expanded','false');if(item.dataset.scroll){setTimeout(()=>document.getElementById(item.dataset.scroll)?.scrollIntoView({behavior:'smooth',block:'start'}),180);}}});document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!toggle.contains(e.target)){menu.classList.add('hidden');toggle.setAttribute('aria-expanded','false');}});})();
 </script>
 <section id="dashboardTab" class="admin-card wf-dashboard">
  <div class="wf-welcome"><div class="wf-crown">♛</div><div><h2>Welcome Back, Admin!</h2><p>Manage your store with ease</p></div><span class="wf-online"><i></i> Online</span></div>
