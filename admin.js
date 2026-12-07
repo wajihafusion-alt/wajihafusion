@@ -116,13 +116,10 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
   $('#bundleForm')?.addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter,ids=bundleSelectedIds(),name=$('#bundleName').value.trim(),price=Number($('#bundlePrice').value),total=bundleTotal(ids);if(ids.length<2){$('#bundleStatus').textContent='কমপক্ষে ২টি পণ্য নির্বাচন করুন।';return}if(!name||!Number.isFinite(price)||price<=0){$('#bundleStatus').textContent='Combo Name ও সঠিক Combo Price দিন।';return}if(price>=total){$('#bundleStatus').textContent='Combo Price অবশ্যই Regular Total-এর চেয়ে কম হতে হবে।';return}btn.disabled=true;$('#bundleStatus').textContent='Saving Combo...';try{const id=$('#bundleId').value,payload={name,product_ids:ids,bundle_price:price,is_active:$('#bundleActive').checked,updated_at:new Date().toISOString()};const result=id?await db.from('product_bundles').update(payload).eq('id',id):await db.from('product_bundles').insert(payload);if(result.error)throw result.error;$('#bundleStatus').textContent='Combo সফলভাবে Save হয়েছে।';notify('Combo saved');$('#bundleForm').classList.add('hidden');resetBundleForm();await loadBundles()}catch(err){$('#bundleStatus').textContent=err.message||'Combo Save হয়নি।'}finally{btn.disabled=false}});
 
   const wfBulkColorSelected=new Set();
- const WF_HIDDEN_COLOR_STORAGE='wf_hidden_color_buttons_v1';
- const wfHiddenColorButtons=(()=>{try{const v=JSON.parse(localStorage.getItem(WF_HIDDEN_COLOR_STORAGE)||'[]');return new Set(Array.isArray(v)?v.map(x=>String(x).toLowerCase()):[])}catch{return new Set()}})();
- function wfPersistHiddenColorButtons(){try{localStorage.setItem(WF_HIDDEN_COLOR_STORAGE,JSON.stringify([...wfHiddenColorButtons]))}catch(e){console.warn('Could not persist hidden color buttons',e)}}
  const wfBulkColorOptions=['Black','White','Red','Blue','Pink','Green','Purple','Yellow','Brown','Grey','Navy','Beige','Maroon','Orange'];
- function wfBulkColorUI(){const host=$('#wfBulkColorOptions');if(!host)return;const checked=new Set([...host.querySelectorAll('input:checked')].map(x=>x.value.toLowerCase()));host.innerHTML=wfBulkColorOptions.map(c=>'<span class="wf-color-chip-wrap"><label class="wf-bulk-color-option"><input type="checkbox" value="'+esc(c)+'" '+(checked.has(c.toLowerCase())?'checked':'')+'><span>'+esc(c)+'</span></label><button type="button" class="wf-color-chip-delete" data-delete-color="'+esc(c)+'" aria-label="Delete '+esc(c)+'" title="Delete '+esc(c)+'">×</button></span>').join('')}
- function wfSyncProductColorButtons(){let changed=false;for(const p of products){for(const c of (Array.isArray(p.colors)?p.colors:[])){const name=String(c||'').trim(),key=name.toLowerCase();if(name&&!wfHiddenColorButtons.has(key)&&!wfBulkColorOptions.some(x=>x.toLowerCase()===key)){wfBulkColorOptions.push(name);changed=true}}}if(changed)wfBulkColorUI()}
- function wfCreateManualColorButtons(names){const clean=[...new Map(names.map(x=>String(x).trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];if(!clean.length)return wfBulkColorStatus('Color Name লিখুন।',true);let added=0;for(const name of clean){const key=name.toLowerCase();wfHiddenColorButtons.delete(key);wfPersistHiddenColorButtons();if(!wfBulkColorOptions.some(x=>x.toLowerCase()===key)){wfBulkColorOptions.push(name);added++}}wfBulkColorUI();$('#wfManualColorInput').value='';wfBulkColorStatus(added?added+'টি নতুন Color Button তৈরি হয়েছে। Product-এ যোগ করতে Product নির্বাচন করে Color বেছে ADD COLORS TO SELECTED চাপুন।':'এই Color Button আগে থেকেই আছে। এখন Product নির্বাচন করে Color যোগ করতে পারবেন।');}
+ function wfBulkColorUI(){const host=$('#wfBulkColorOptions');if(!host)return;const checked=new Set([...host.querySelectorAll('input:checked')].map(x=>x.value.toLowerCase()));host.innerHTML=wfBulkColorOptions.map(c=>'<label class="wf-bulk-color-option"><input type="checkbox" value="'+esc(c)+'" '+(checked.has(c.toLowerCase())?'checked':'')+'><span>'+esc(c)+'</span></label>').join('')}
+ function wfSyncProductColorButtons(){let changed=false;for(const p of products){for(const c of (Array.isArray(p.colors)?p.colors:[])){const name=String(c||'').trim(),key=name.toLowerCase();if(name&&!wfBulkColorOptions.some(x=>x.toLowerCase()===key)){wfBulkColorOptions.push(name);changed=true}}}if(changed)wfBulkColorUI()}
+ function wfCreateManualColorButtons(names){const clean=[...new Map(names.map(x=>String(x).trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];if(!clean.length)return wfBulkColorStatus('Color Name লিখুন।',true);let added=0;for(const name of clean){const key=name.toLowerCase();if(!wfBulkColorOptions.some(x=>x.toLowerCase()===key)){wfBulkColorOptions.push(name);added++}}wfBulkColorUI();$('#wfManualColorInput').value='';wfBulkColorStatus(added?added+'টি নতুন Color Button তৈরি হয়েছে। Product-এ যোগ করতে Product নির্বাচন করে Color বেছে ADD COLORS TO SELECTED চাপুন।':'এই Color Button আগে থেকেই আছে। এখন Product নির্বাচন করে Color যোগ করতে পারবেন।');}
  function wfBulkColorStatus(message,error=false){const el=$('#wfBulkColorStatus');if(el){el.textContent=message;el.classList.toggle('error',error)}}
 
  const wfAiColorState={mode:'single',selectedId:'',results:[]};
@@ -202,63 +199,6 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  $('#wfBulkClearSelection')?.addEventListener('click',()=>{wfBulkColorSelected.clear();renderAdminProducts();wfBulkColorStatus('Selection cleared.')});
  async function wfApplyBulkColorNames(colors,btn){const clean=[...new Map(colors.map(x=>String(x).trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];const targets=products.filter(p=>wfBulkColorSelected.has(String(p.id)));if(!targets.length)return wfBulkColorStatus('আগে Product নির্বাচন করুন।',true);if(!clean.length)return wfBulkColorStatus('Color Name লিখুন বা নির্বাচন করুন।',true);if(!confirm(`${targets.length}টি Product-এর পুরোনো সব Color মুছে শুধু ${clean.join(', ')} Save করবেন?`))return;btn.disabled=true;wfBulkColorStatus('Saving 0/'+targets.length+'...');let done=0;const failed=[];try{for(const p of targets){const replacement=[...clean];const {error}=await db.from('products').update({colors:replacement,updated_at:new Date().toISOString()}).eq('id',p.id);if(error)failed.push((p.product_code||p.name)+': '+error.message);else{p.colors=replacement;done++}wfBulkColorStatus('Saving '+(done+failed.length)+'/'+targets.length+'...')}if(failed.length){wfBulkColorStatus(done+'টি Save হয়েছে, '+failed.length+'টি হয়নি: '+failed.slice(0,3).join(' | '),true)}else{wfBulkColorStatus('সফল! '+done+'টি Product-এর পুরোনো Color Replace হয়েছে।');wfBulkColorSelected.clear();$('#wfBulkColorOptions').querySelectorAll('input').forEach(x=>x.checked=false);$('#wfManualColorInput').value='';notify(done+' products colors replaced')}renderAdminProducts()}catch(err){wfBulkColorStatus('Save হয়নি: '+(err.message||err),true)}finally{btn.disabled=false}}
  $('#wfBulkApplyColors')?.addEventListener('click',()=>wfApplyBulkColorNames([...($('#wfBulkColorOptions')?.querySelectorAll('input:checked')||[])].map(x=>x.value),$('#wfBulkApplyColors')));
- async function wfRemoveBulkColorNames(colors,btn){
-  const clean=[...new Map((Array.isArray(colors)?colors:[]).map(x=>String(x??'').trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
-  const targets=products.filter(p=>wfBulkColorSelected.has(String(p.id)));
-  if(!targets.length)return wfBulkColorStatus('আগে Product-এর checkbox Select করুন।',true);
-  if(!clean.length)return wfBulkColorStatus('যে Color সরাতে চান, তার Button-এর checkbox Select করুন।',true);
-  if(!confirm(clean.join(', ')+' Color '+targets.length+'টি নির্বাচিত Product থেকে Remove করবেন?'))return;
-  btn.disabled=true;let removed=0,unchanged=0;const failed=[];
-  try{
-   for(const p of targets){
-    let old=[];
-    if(Array.isArray(p.colors))old=p.colors;
-    else if(typeof p.colors==='string'&&p.colors.trim()){
-     try{const parsed=JSON.parse(p.colors);old=Array.isArray(parsed)?parsed:p.colors.split(',').map(x=>x.trim()).filter(Boolean)}
-     catch{old=p.colors.split(',').map(x=>x.trim()).filter(Boolean)}
-    }
-    const remaining=old.filter(x=>!clean.some(c=>String(x??'').trim().toLowerCase()===c.toLowerCase()));
-    if(remaining.length===old.length){unchanged++;continue}
-    const {data,error}=await db.from('products').update({colors:remaining,updated_at:new Date().toISOString()}).eq('id',p.id).select('id,colors').maybeSingle();
-    if(error)failed.push((p.product_code||p.name)+': '+error.message);
-    else if(!data)failed.push((p.product_code||p.name)+': Product row পাওয়া যায়নি');
-    else{p.colors=Array.isArray(data.colors)?data.colors:remaining;removed++}
-    wfBulkColorStatus('Removing '+(removed+failed.length)+'/'+targets.length+'...');
-   }
-   if(failed.length)wfBulkColorStatus(removed+'টি Product থেকে Color Remove হয়েছে, '+failed.length+'টি ব্যর্থ: '+failed.slice(0,3).join(' | '),true);
-   else if(!removed)wfBulkColorStatus('কোনো Color Remove হয়নি। '+unchanged+'টি Product-এ নির্বাচিত Color পাওয়া যায়নি। সঠিক Color Button ও Product নির্বাচন করুন।',true);
-   else{wfBulkColorStatus('সফল! '+removed+'টি Product থেকে Color Remove হয়েছে।'+(unchanged?' '+unchanged+'টিতে ওই Color ছিল না।':''));notify('Selected colors removed')}
-   renderAdminProducts();
-  }catch(err){wfBulkColorStatus('Remove হয়নি: '+(err.message||err),true)}
-  finally{btn.disabled=false}
- }
- $('#wfBulkRemoveColors')?.addEventListener('click',()=>wfRemoveBulkColorNames([...($('#wfBulkColorOptions')?.querySelectorAll('input:checked')||[])].map(x=>x.value),$('#wfBulkRemoveColors')));
-
-
- $('#wfBulkColorOptions')?.addEventListener('click',e=>{
-  const btn=e.target.closest('[data-delete-color]');if(!btn)return;
-  e.preventDefault();e.stopPropagation();
-  const name=btn.getAttribute('data-delete-color'),key=name.toLowerCase();
-  if(!confirm('"'+name+'" Color Button List থেকে Delete করবেন? Product-এ Save করা Color অপরিবর্তিত থাকবে।'))return;
-  wfHiddenColorButtons.add(key);wfPersistHiddenColorButtons();
-  for(let i=wfBulkColorOptions.length-1;i>=0;i--)if(wfBulkColorOptions[i].toLowerCase()===key)wfBulkColorOptions.splice(i,1);
-  wfBulkColorUI();
-  wfBulkColorStatus(name+' Color Button List থেকে Delete হয়েছে। Product-এর saved Color মুছেনি।');
- });
-
- $('#wfBulkDeleteColorButtons')?.addEventListener('click',()=>{
-  const selected=[...($('#wfBulkColorOptions')?.querySelectorAll('input:checked')||[])].map(x=>x.value);
-  if(!selected.length)return wfBulkColorStatus('Delete করার Color Button নির্বাচন করুন।',true);
-  if(!confirm(selected.join(', ')+' Color Button list থেকে Delete করবেন? Product-এ থাকা Color অপরিবর্তিত থাকবে।'))return;
-  const keys=new Set(selected.map(x=>x.toLowerCase()));
-  for(const key of keys)wfHiddenColorButtons.add(key);
-  wfPersistHiddenColorButtons();
-  for(let i=wfBulkColorOptions.length-1;i>=0;i--)if(keys.has(wfBulkColorOptions[i].toLowerCase()))wfBulkColorOptions.splice(i,1);
-  wfBulkColorUI();
-  wfBulkColorStatus(selected.length+'টি Color Button list থেকে Delete হয়েছে। Product-এর saved Color পরিবর্তন হয়নি।');
- });
-
-
  $('#wfManualColorToggle')?.addEventListener('click',()=>{const panel=$('#wfManualColorPanel');panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))$('#wfManualColorInput').focus()});
  $('#wfManualColorApply')?.addEventListener('click',()=>{const names=$('#wfManualColorInput').value.split(/[，,;\\n]+/).map(x=>x.trim()).filter(Boolean);wfCreateManualColorButtons(names)});
  wfBulkColorUI();
