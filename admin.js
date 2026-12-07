@@ -248,7 +248,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
   const price=Number(p.special_price||p.regular_price||0);
   const regular=Number(p.regular_price||0);
   const desc=String(p.description||'').slice(0,900);
-  preview.innerHTML='<strong>'+esc(p.name||'')+'</strong><span>'+(p.special_price&&Number(p.special_price)<regular?'<s>'+money(regular)+'</s> ':'')+money(price)+'</span>'+(desc?'<p>'+esc(desc)+'</p>':'');
+  const image=Array.isArray(p.product_images)?p.product_images[0]||p.image_url||'':p.image_url||'';preview.innerHTML=(image?'<img class="wf-ms-product-image" src="'+esc(image)+'" alt="'+esc(p.name||'Product')+'">':'')+'<strong>'+esc(p.name||'')+'</strong><span>'+(p.special_price&&Number(p.special_price)<regular?'<s>'+money(regular)+'</s> ':'')+money(price)+'</span>'+(desc?'<p>'+esc(desc)+'</p>':'');
   const details=$('#msDetails');if(details&&!details.value.trim())details.value=desc;
  }
  $('#msProduct')?.addEventListener('change',wfMarketingSelectProduct);
@@ -267,12 +267,28 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    const text=String(data.caption||'').trim();if(!text)throw new Error('AI কোনো লেখা ফেরত দেয়নি।');
    const parts=text.split(/(?=VERSION\s*[123]\s*[:：-])/i).map(x=>x.trim()).filter(Boolean);
    const cards=(parts.length?parts:[text]).slice(0,3);
-   results.innerHTML=cards.map((value,i)=>'<article class="wf-ms-result"><div><strong>VERSION '+(i+1)+'</strong><button type="button" class="outline-btn wf-ms-copy" data-copy-index="'+i+'">COPY</button></div><p>'+esc(value.replace(/^VERSION\s*[123]\s*[:：-]?\s*/i,''))+'</p></article>').join('');
+   results.innerHTML=cards.map((value,i)=>'<article class="wf-ms-result"><div><strong>VERSION '+(i+1)+'</strong><span><button type="button" class="outline-btn wf-ms-copy" data-copy-index="'+i+'">COPY</button> <button type="button" class="outline-btn wf-ms-save" data-save-index="'+i+'">SAVE</button></span></div><p>'+esc(value.replace(/^VERSION\\s*[123]\\s*[:：-]?\\s*/i,''))+'</p></article>').join('');
    results.classList.remove('hidden');status.textContent='৩টি AI Caption তৈরি হয়েছে।';
    results.querySelectorAll('[data-copy-index]').forEach((copy,i)=>copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(cards[i].replace(/^VERSION\s*[123]\s*[:：-]?\s*/i,''));copy.textContent='COPIED ✓'}catch{status.textContent='Copy হয়নি—লেখা select করে copy করুন।'}}));
+   results.querySelectorAll('[data-save-index]').forEach((save,i)=>save.addEventListener('click',()=>{wfMarketingSaveCaption({product:p.name||'',contentType:payload.contentType,language:payload.language,text:cards[i].replace(/^VERSION\\s*[123]\\s*[:：-]?\\s*/i,'')});save.textContent='SAVED ✓';wfMarketingRenderSaved()}));
   }catch(error){status.textContent=error.message||'AI লেখা তৈরি করা যায়নি।';}
   finally{btn.disabled=false;btn.textContent='✦ GENERATE WITH AI'}
  });
+
+
+ function wfMarketingSaveCaption(item){
+  try{const key='wf_marketing_saved_captions_v1',items=JSON.parse(localStorage.getItem(key)||'[]');items.unshift({...item,id:Date.now()+'-'+Math.random().toString(36).slice(2,7),savedAt:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(items.slice(0,50)));}catch(e){notify('Caption Save করা যায়নি।')}
+ }
+ function wfMarketingRenderSaved(){
+  const host=$('#msSavedList');if(!host)return;
+  let items=[];try{items=JSON.parse(localStorage.getItem('wf_marketing_saved_captions_v1')||'[]')}catch(e){}
+  if(!items.length){host.innerHTML='<p class="muted">এই ডিভাইসে এখনো কোনো Caption Save করা হয়নি।</p>';return}
+  host.innerHTML=items.map(item=>'<article class="wf-ms-saved-item"><div><strong>'+esc(item.product||'Product')+'</strong><small>'+esc(item.contentType||'Caption')+' · '+new Date(item.savedAt).toLocaleString()+'</small></div><p>'+esc(item.text||'')+'</p><div><button type="button" class="outline-btn" data-saved-copy="'+esc(item.id)+'">COPY</button> <button type="button" class="outline-btn" data-saved-delete="'+esc(item.id)+'">DELETE</button></div></article>').join('');
+  host.querySelectorAll('[data-saved-copy]').forEach(btn=>btn.addEventListener('click',async()=>{const item=items.find(x=>String(x.id)===btn.dataset.savedCopy);if(item){try{await navigator.clipboard.writeText(item.text);btn.textContent='COPIED ✓'}catch{notify('Copy হয়নি।')}}}));
+  host.querySelectorAll('[data-saved-delete]').forEach(btn=>btn.addEventListener('click',()=>{const next=items.filter(x=>String(x.id)!==btn.dataset.savedDelete);localStorage.setItem('wf_marketing_saved_captions_v1',JSON.stringify(next));wfMarketingRenderSaved()}));
+ }
+ $('#msRefreshSaved')?.addEventListener('click',wfMarketingRenderSaved);
+ wfMarketingRenderSaved();
 
  // Premium Dubai clock: 12-hour format with AM/PM
  function wfUpdateAdminClock(){
