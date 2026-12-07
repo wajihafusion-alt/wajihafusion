@@ -118,7 +118,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
   const wfBulkColorSelected=new Set();
  const wfHiddenColorButtons=new Set();
  const wfBulkColorOptions=['Black','White','Red','Blue','Pink','Green','Purple','Yellow','Brown','Grey','Navy','Beige','Maroon','Orange'];
- function wfBulkColorUI(){const host=$('#wfBulkColorOptions');if(!host)return;const checked=new Set([...host.querySelectorAll('input:checked')].map(x=>x.value.toLowerCase()));host.innerHTML=wfBulkColorOptions.map(c=>'<label class="wf-bulk-color-option"><input type="checkbox" value="'+esc(c)+'" '+(checked.has(c.toLowerCase())?'checked':'')+'><span>'+esc(c)+'</span></label>').join('')}
+ function wfBulkColorUI(){const host=$('#wfBulkColorOptions');if(!host)return;const checked=new Set([...host.querySelectorAll('input:checked')].map(x=>x.value.toLowerCase()));host.innerHTML=wfBulkColorOptions.map(c=>'<span class="wf-color-chip-wrap"><label class="wf-bulk-color-option"><input type="checkbox" value="'+esc(c)+'" '+(checked.has(c.toLowerCase())?'checked':'')+'><span>'+esc(c)+'</span></label><button type="button" class="wf-color-chip-delete" data-delete-color="'+esc(c)+'" aria-label="Delete '+esc(c)+'" title="Delete '+esc(c)+'">×</button></span>').join('')}
  function wfSyncProductColorButtons(){let changed=false;for(const p of products){for(const c of (Array.isArray(p.colors)?p.colors:[])){const name=String(c||'').trim(),key=name.toLowerCase();if(name&&!wfHiddenColorButtons.has(key)&&!wfBulkColorOptions.some(x=>x.toLowerCase()===key)){wfBulkColorOptions.push(name);changed=true}}}if(changed)wfBulkColorUI()}
  function wfCreateManualColorButtons(names){const clean=[...new Map(names.map(x=>String(x).trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];if(!clean.length)return wfBulkColorStatus('Color Name লিখুন।',true);let added=0;for(const name of clean){const key=name.toLowerCase();wfHiddenColorButtons.delete(key);if(!wfBulkColorOptions.some(x=>x.toLowerCase()===key)){wfBulkColorOptions.push(name);added++}}wfBulkColorUI();$('#wfManualColorInput').value='';wfBulkColorStatus(added?added+'টি নতুন Color Button তৈরি হয়েছে। Product-এ যোগ করতে Product নির্বাচন করে Color বেছে ADD COLORS TO SELECTED চাপুন।':'এই Color Button আগে থেকেই আছে। এখন Product নির্বাচন করে Color যোগ করতে পারবেন।');}
  function wfBulkColorStatus(message,error=false){const el=$('#wfBulkColorStatus');if(el){el.textContent=message;el.classList.toggle('error',error)}}
@@ -151,6 +151,18 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
   finally{btn.disabled=false}
  }
  $('#wfBulkRemoveColors')?.addEventListener('click',()=>wfRemoveBulkColorNames([...($('#wfBulkColorOptions')?.querySelectorAll('input:checked')||[])].map(x=>x.value),$('#wfBulkRemoveColors')));
+
+
+ $('#wfBulkColorOptions')?.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-delete-color]');if(!btn)return;
+  e.preventDefault();e.stopPropagation();
+  const name=btn.getAttribute('data-delete-color'),key=name.toLowerCase();
+  if(!confirm('"'+name+'" Color Button List থেকে Delete করবেন? Product-এ Save করা Color অপরিবর্তিত থাকবে।'))return;
+  wfHiddenColorButtons.add(key);
+  for(let i=wfBulkColorOptions.length-1;i>=0;i--)if(wfBulkColorOptions[i].toLowerCase()===key)wfBulkColorOptions.splice(i,1);
+  wfBulkColorUI();
+  wfBulkColorStatus(name+' Color Button List থেকে Delete হয়েছে। Product-এর saved Color মুছেনি।');
+ });
 
  $('#wfBulkDeleteColorButtons')?.addEventListener('click',()=>{
   const selected=[...($('#wfBulkColorOptions')?.querySelectorAll('input:checked')||[])].map(x=>x.value);
