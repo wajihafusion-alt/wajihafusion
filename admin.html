@@ -50,7 +50,6 @@
   <button type="button" class="tab" data-tab="categories"><span>◇</span>Categories &amp; Sizes</button>
   <button type="button" class="tab" data-tab="referrals"><span>৳</span>Referral &amp; Wallet</button>
   <button type="button" class="tab" data-tab="faqhelp"><span>✦</span>FAQ &amp; Help</button>
-  <button type="button" class="tab" data-tab="products" data-scroll="wfBulkColorManager"><span>✧</span>AI Color Tools</button>
  </div>
 </nav>
 <script>
@@ -77,21 +76,6 @@
  <p id="productStatsUpdated" class="muted">Live data · Refresh to update</p>
 </section>
 <section id="productsTab" class="admin-card hidden"><div class="card-heading"><h2>Products</h2><button id="newProductBtn" class="gold-btn">+ ADD PRODUCT</button></div><form id="productForm" class="hidden admin-form"><input id="productId" type="hidden"><div class="form-grid"><label>Product name *<input id="pName" required></label><label>Product code (Automatic)<input id="pCode" placeholder="Leave blank for automatic code"><small>খালি রাখলে Save করার পর অটোমেটিক WF-001 সিরিজের Code তৈরি হবে। চাইলে নিজের Code-ও দিতে পারবেন।</small></label><label>Category *<select id="pCategory" required></select></label><label>Regular price (৳)<input id="pRegular" type="number" min="0" step="1" required></label><label>Offer price (৳)<input id="pSpecial" type="number" min="0" step="1"></label><label>Manual Purchase Cost (৳)<input id="pManualCost" type="number" min="0" step="0.01" placeholder="Optional — নিজের Cost লিখুন"><small>খালি রাখলে Supplier Automatic Cost ব্যবহার হবে। Customer এটি দেখতে পাবে না।</small></label><label class="wide">Description<textarea id="pDescription" rows="3"></textarea></label><label>Colors (comma separated)<input id="pColors" placeholder="Black, White, Navy"></label><label>Sizes (comma separated)<input id="pSizes" placeholder="M, L, XL"></label><label class="wide">Product photos (select multiple)<input id="pPhotos" type="file" accept="image/png,image/jpeg,image/webp" multiple><small>Images upload to product-images storage. Select new files when editing to add to existing gallery.</small></label></div><div id="existingPhotos" class="photo-preview"></div><div class="form-actions"><button class="gold-btn" type="submit">SAVE PRODUCT</button><button id="cancelProductBtn" class="outline-btn" type="button">CANCEL</button><span id="productStatus" class="status"></span></div></form><label class="product-search-label">SEARCH PRODUCT BY NAME OR CODE<input id="productSearch" type="search" placeholder="Type product name or code (e.g. WF-025)"></label><section id="wfBulkColorManager" class="wf-bulk-color-manager">
-<div class="wf-ai-color-panel" id="wfAiColorPanel">
- <div class="wf-ai-color-heading"><div><p class="eyebrow">IMAGE COLOR SCAN</p><h3>✧ AI Color Detection</h3><p class="muted">Product image থেকে সম্ভাব্য পোশাকের রং শনাক্ত করুন। Save করার আগে Preview দেখুন।</p></div><span class="wf-ai-pill">SINGLE + BULK</span></div>
- <div class="wf-ai-mode" role="group" aria-label="Detection mode"><button type="button" class="active" data-ai-mode="single">SINGLE PRODUCT</button><button type="button" data-ai-mode="bulk">BULK PRODUCTS</button></div>
- <div id="wfAiSingleMode" class="wf-ai-mode-content">
-  <label>SELECT PRODUCT</label><div id="wfAiProductPicker" class="wf-ai-product-picker" aria-label="Select a product"></div>
-  <button type="button" id="wfAiSingleAnalyze" class="gold-btn">SCAN PRODUCT IMAGE</button>
- </div>
- <div id="wfAiBulkMode" class="wf-ai-mode-content hidden">
-  <p class="muted">নিচের Product List-এর checkbox দিয়ে পণ্য নির্বাচন করুন।</p>
-  <div class="wf-ai-bulk-actions"><span id="wfAiBulkCount">0 products selected</span><button type="button" id="wfAiBulkAnalyze" class="gold-btn">SCAN SELECTED PRODUCTS</button></div>
- </div>
- <div id="wfAiColorStatus" class="wf-ai-status" aria-live="polite"></div>
- <div id="wfAiColorResults" class="wf-ai-results"></div>
- <p class="wf-ai-replace-note">Save করলে Product-এর পুরোনো Color মুছে গিয়ে শুধু Preview থেকে নির্বাচিত Color থাকবে।</p><button type="button" id="wfAiColorConfirm" class="gold-btn hidden">CONFIRM &amp; REPLACE COLORS</button>
-</div>
 <div class="wf-bulk-color-head"><div><p class="eyebrow">PRODUCT TOOLS</p><h3>Bulk Color Add</h3><p class="muted">নিজের Color Button তৈরি করুন, তারপর পণ্য নির্বাচন করে প্রয়োজনীয় Color যোগ করুন।</p></div><span id="wfBulkColorCount" class="wf-bulk-count">0 products selected</span></div><div class="wf-bulk-actions"><button id="wfBulkSelectVisible" type="button" class="outline-btn">SELECT ALL VISIBLE</button><button id="wfBulkClearSelection" type="button" class="outline-btn">CLEAR SELECTION</button></div><div id="wfBulkColorOptions" class="wf-bulk-color-options"></div><div class="wf-bulk-apply-row"><button id="wfBulkApplyColors" type="button" class="gold-btn">ADD COLORS TO SELECTED</button><button id="wfManualColorToggle" type="button" class="outline-btn">MANUAL COLOR</button><span id="wfBulkColorStatus" class="status" aria-live="polite"></span></div><div id="wfManualColorPanel" class="wf-manual-color-panel hidden"><label for="wfManualColorInput">MANUAL COLOR BUTTON NAME</label><input id="wfManualColorInput" type="text" maxlength="300" placeholder="e.g. Sky Blue, Ash, Wine (comma separated)"><small>এখানে নাম লিখে Color Button তৈরি হবে। এখনই কোনো Product-এ যোগ হবে না।</small><button id="wfManualColorApply" type="button" class="gold-btn">CREATE COLOR BUTTONS</button></div></section><div id="adminProductList" class="admin-product-list">Loading...</div></section>
 <section id="bundlesTab" class="admin-card hidden">
  <div class="card-heading"><div><p class="eyebrow">SPECIAL PRICING</p><h2>Combo Discount</h2><p class="muted">একসঙ্গে নির্দিষ্ট পণ্য কিনলে Combo Price প্রযোজ্য হবে।</p></div><button id="newBundleBtn" class="gold-btn" type="button">+ CREATE COMBO</button></div>
