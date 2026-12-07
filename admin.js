@@ -231,5 +231,13 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  async function wfStartNotices(){wfNotices=wfLoadNotices();wfRenderNotices();if(wfTimer)clearInterval(wfTimer);await wfPollNotices(true);wfTimer=setInterval(()=>wfPollNotices(false),10000)}
  const wfStartWait=setInterval(()=>{if(!$('#dashboard')?.classList.contains('hidden')){clearInterval(wfStartWait);wfStartNotices()}},500);
 
+ // Premium Dubai clock: 12-hour format with AM/PM
+ function wfUpdateAdminClock(){
+   const now=new Date();
+   const timeEl=$('#wfAdminClock'),dateEl=$('#wfAdminDate');
+   if(timeEl)timeEl.textContent=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Dubai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(now);
+   if(dateEl)dateEl.textContent=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Dubai',weekday:'short',day:'2-digit',month:'short',year:'numeric'}).format(now);
+ }
+ wfUpdateAdminClock();setInterval(wfUpdateAdminClock,1000);
  $('#productSearch').addEventListener('input',renderAdminProducts);adminCheck();
 })();
