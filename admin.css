@@ -526,3 +526,68 @@
 
 /* Admin products category filter */
 .wf-product-category-filter{display:flex;align-items:center;gap:12px;margin:14px 0 10px;padding:12px;border:1px solid #8f713d66;border-radius:10px;background:#11100e}.wf-product-category-filter label{flex:0 0 auto;font-size:10px;letter-spacing:1px;color:#c9b58d}.wf-product-category-filter select{min-width:0;flex:1;padding:10px 12px;border:1px solid #8f713d88;border-radius:8px;background:#1b1a17;color:#f4ead6;font:inherit;font-size:13px;outline:none}.wf-product-category-filter select:focus{border-color:#d1ad68;box-shadow:0 0 0 2px #d1ad6822}@media(max-width:380px){.wf-product-category-filter{align-items:stretch;flex-direction:column;gap:7px}}
+
+
+/* Universal admin button feedback + selected-state gold animation */
+.admin-body button,
+.admin-body .tab,
+.admin-body .wf-mobile-more-toggle {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+  transition: transform .22s ease, box-shadow .28s ease, filter .22s ease,
+              background-color .22s ease, border-color .22s ease, color .22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.admin-body button:hover,
+.admin-body .tab:hover,
+.admin-body .wf-mobile-more-toggle:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 4px 15px rgba(212,175,55,.16);
+}
+.admin-body button:active,
+.admin-body .tab:active,
+.admin-body .wf-mobile-more-toggle:active {
+  transform: scale(.965);
+  filter: brightness(1.2);
+}
+.admin-body .tab.active,
+.admin-body button.active,
+.admin-body button[aria-pressed="true"],
+.admin-body button.selected,
+.admin-body .wf-mobile-more-toggle.active {
+  animation: wfSelectedButtonGlow 2.4s ease-in-out infinite;
+  box-shadow: 0 0 0 1px rgba(255,220,137,.22),
+              0 0 16px rgba(212,175,55,.25),
+              inset 0 1px rgba(255,255,255,.18);
+}
+.admin-body .tab.active::after,
+.admin-body button.active::after,
+.admin-body button[aria-pressed="true"]::after,
+.admin-body button.selected::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 18%, rgba(255,255,255,.22) 48%, transparent 72%);
+  transform: translateX(-130%);
+  animation: wfSelectedButtonShine 3.2s ease-in-out infinite;
+}
+@keyframes wfSelectedButtonGlow {
+  0%,100% { box-shadow: 0 0 0 1px rgba(255,220,137,.16), 0 0 9px rgba(212,175,55,.16), inset 0 1px rgba(255,255,255,.12); }
+  50% { box-shadow: 0 0 0 1px rgba(255,220,137,.42), 0 0 21px rgba(212,175,55,.38), inset 0 1px rgba(255,255,255,.2); }
+}
+@keyframes wfSelectedButtonShine {
+  0%,35% { transform: translateX(-130%); }
+  75%,100% { transform: translateX(130%); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .admin-body button,.admin-body .tab,.admin-body .wf-mobile-more-toggle,
+  .admin-body .tab.active,.admin-body button.active,
+  .admin-body button[aria-pressed="true"],.admin-body button.selected,
+  .admin-body .wf-mobile-more-toggle.active,
+  .admin-body .tab.active::after,.admin-body button.active::after,
+  .admin-body button[aria-pressed="true"]::after,.admin-body button.selected::after {
+    animation: none!important; transition: none!important;
+  }
+}
