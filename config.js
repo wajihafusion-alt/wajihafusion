@@ -2,5 +2,6 @@
 window.WAJIHA_CONFIG = {
   supabaseUrl: 'https://bvijessvvuaeehjqfkce.supabase.co',
   supabaseAnonKey: 'sb_publishable_8eOJ4p2Llr1yOtRa5bPrMQ_FVf0drf-',
-  whatsappNumber: '8801624629576'
+  whatsappNumber: '8801624629576',
+  adminPushUrl: 'https://wajihafusion-admin-push.wajiha-fusion.workers.dev'
 };
