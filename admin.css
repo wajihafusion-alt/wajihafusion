@@ -484,3 +484,10 @@
 .admin-heading-actions{flex-wrap:wrap}
 @media(max-width:650px){.wf-admin-greeting{flex:1 1 145px;order:0;max-width:none;min-width:0;padding:0 4px 0 0;margin:0}.wf-admin-greeting strong{font-size:clamp(15px,4.3vw,21px);line-height:1.08;white-space:normal}.wf-admin-greeting small{font-size:7px;line-height:1.2;letter-spacing:.08em}.admin-heading-actions{justify-content:space-between;flex-wrap:nowrap;gap:6px}.wf-admin-clock{flex:0 0 auto}.wf-notice-wrap{flex:0 0 auto}.admin-heading-actions .outline-btn{flex:0 0 auto}}
 @media(prefers-reduced-motion:reduce){.wf-admin-greeting strong{animation:none}}
+
+
+/* Optional color field for supplier imports */
+.supplier-import-color-option{display:grid;gap:7px;margin:14px 0 10px;padding:13px 15px;border:1px solid #9d793d77;border-radius:10px;background:linear-gradient(120deg,#17140e,#0c0c0b)}
+.supplier-import-color-option label{font-size:10px;font-weight:800;letter-spacing:.1em;color:#e5c779}
+.supplier-import-color-option input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #80683f;border-radius:8px;background:#080808;color:#f6f0e5;font-size:13px}
+.supplier-import-color-option small{font-size:10px;line-height:1.5;color:#a99d85}
