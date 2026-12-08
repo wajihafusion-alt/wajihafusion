@@ -1,5 +1,5 @@
-const CACHE = 'wajiha-admin-shell-v66';
-const SHELL = ['./admin.html', './wf-invoice.js?v=20261206-receiptbutton1', './admin.css?v=20261208-productviews2', './styles.css?v=20261124-referralwallet2', './admin.js?v=20261208-productviews2', './supplier.js?v=20261208-importcolors1', './faq-admin.js?v=20261206-faqmanagement1', './faq-admin.css?v=20261206-faqmanagement1', './config.js', './admin-manifest.webmanifest', './icons/admin-192.png', './icons/admin-512.png'];
+const CACHE = 'wajiha-admin-shell-v67';
+const SHELL = ['./admin.html', './wf-invoice.js?v=20261206-receiptbutton1', './admin.css?v=20261208-categoryfilter1', './styles.css?v=20261124-referralwallet2', './admin.js?v=20261208-categoryfilter1', './supplier.js?v=20261208-importcolors1', './faq-admin.js?v=20261206-faqmanagement1', './faq-admin.css?v=20261206-faqmanagement1', './config.js', './admin-manifest.webmanifest', './icons/admin-192.png', './icons/admin-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
