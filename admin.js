@@ -223,7 +223,35 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
   async function startOrderNotifications(){if(orderPollTimer)clearInterval(orderPollTimer);knownOrderIds=new Set();await pollNewOrders(true);orderPollTimer=setInterval(()=>pollNewOrders(false),10000);}
 
 
- // Premium notification center
+   // Admin PWA Web Push subscription
+  const wfPushUrl=cfg.adminPushUrl;
+  function wfB64ToBytes(value){const pad='='.repeat((4-value.length%4)%4);const raw=atob(value.replace(/-/g,'+').replace(/_/g,'/')+pad);return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+  async function wfEnablePush(){
+    const btn=$('#wfEnablePush');
+    if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){notify('এই ডিভাইসে Web Push সমর্থিত নয়');return}
+    try{
+      btn.disabled=true;btn.textContent='PLEASE WAIT…';
+      const permission=await Notification.requestPermission();
+      if(permission!=='granted'){notify('Notification permission দেওয়া হয়নি');return}
+      const {data:{session}}=await db.auth.getSession();
+      if(!session){notify('আবার Admin Login করুন');return}
+      const registration=await navigator.serviceWorker.ready;
+      const keyResponse=await fetch(wfPushUrl+'/api/push/public-key');
+      if(!keyResponse.ok)throw new Error('Push server পাওয়া যায়নি');
+      const {publicKey}=await keyResponse.json();
+      if(!publicKey)throw new Error('Push key পাওয়া যায়নি');
+      let subscription=await registration.pushManager.getSubscription();
+      if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:wfB64ToBytes(publicKey)});
+      const response=await fetch(wfPushUrl+'/api/push/subscribe',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify(subscription.toJSON())});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||'Subscription save হয়নি');
+      btn.textContent='NOTIFICATIONS ENABLED';notify('Admin Push Notification চালু হয়েছে');
+    }catch(error){console.error('Admin Push setup failed:',error);notify(error.message||'Push চালু করা যায়নি');}
+    finally{btn.disabled=false;if(btn.textContent==='PLEASE WAIT…')btn.textContent='ENABLE NOTIFICATIONS'}
+  }
+  $('#wfEnablePush')?.addEventListener('click',wfEnablePush);
+
+  // Premium notification center
  const WF_NOTICE_KEY='wf_admin_notifications_v1';let wfNotices=[],wfSeen={orders:new Set(),reviews:new Set(),messages:new Set()},wfTimer=null;
  const wfLoadNotices=()=>{try{const x=JSON.parse(localStorage.getItem(WF_NOTICE_KEY)||'[]');return Array.isArray(x)?x:[]}catch{return []}};
  function wfSaveNotices(){try{localStorage.setItem(WF_NOTICE_KEY,JSON.stringify(wfNotices.slice(0,100)))}catch(e){console.warn(e)}}
