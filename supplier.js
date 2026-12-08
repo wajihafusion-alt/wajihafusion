@@ -3,6 +3,8 @@
  let page=1,categoryId="",categories=[],lastType="products",lastQuery="";
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=n=>"৳"+Number(n||0).toLocaleString("en-BD");
+ function selectedImportColors(){return [...new Set(String($("#supplierImportColors")?.value||"").split(/[,،;；\\n]+/).map(x=>x.trim()).filter(Boolean))];}
+ function mergeColors(base,extra){return [...new Set([...(Array.isArray(base)?base:[]),...(Array.isArray(extra)?extra:[])].map(x=>String(x).trim()).filter(Boolean))];}
  const msg=s=>{$("#supplierMessage").textContent=s};
  async function api(path){
   const {data:{session}}=await db.auth.getSession();
@@ -88,7 +90,8 @@
     }
     const variants=Array.isArray(product.variants)?product.variants:[];
     const sizes=[...new Set(variants.filter(v=>/size/i.test(v.unit||"")).map(v=>String(v.attribute||"")).filter(Boolean))];
-    const colors=[...new Set(variants.filter(v=>/colou?r/i.test(v.unit||"")).map(v=>String(v.attribute||"")).filter(Boolean))];
+    const supplierColors=[...new Set(variants.filter(v=>/colou?r/i.test(v.unit||"")).map(v=>String(v.attribute||"")).filter(Boolean))];
+    const colors=mergeColors(supplierColors,sharedPrices?.colors||selectedImportColors());
     const firstImage=product.thumbnail||product.images?.[0]||product.gallery?.[0]||group?.images?.[0]||"";const images=firstImage?[firstImage]:[];
     const rawDescription=String(product.description||detail.description||detail.note||"");
     const cleanDescription=rawDescription
@@ -116,7 +119,7 @@
   const localCats=catsResult.data||[];if(!localCats.length){msg("আগে Wajiha Fusion-এ অন্তত একটি Category তৈরি করুন।");return;}
   const categoryText=prompt("নির্বাচিত সব Product-এর জন্য Wajiha Fusion Category Number দিন:\n"+localCats.map((c,i)=>(i+1)+". "+c.name).join("\n"),"1");
   if(categoryText===null)return;const cat=localCats[Number(categoryText)-1];if(!cat){msg("সঠিক Category নির্বাচন করুন।");return;}
-  const shared={regular,offer,categoryId:cat.id};let done=0,imported=0,skippedExisting=0,skippedOutOfStock=0;
+  const shared={regular,offer,categoryId:cat.id,colors:selectedImportColors()};let done=0,imported=0,skippedExisting=0,skippedOutOfStock=0;
   for(const checkbox of selected){
    checkbox.disabled=true;
    msg("Bulk Add চলছে: "+(done+1)+"/"+selected.length+" selected item...");
