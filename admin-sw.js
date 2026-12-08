@@ -1,4 +1,4 @@
-const CACHE = 'wajiha-admin-shell-v69';
+const CACHE = 'wajiha-admin-shell-v70';
 const SHELL = ['./admin.html', './wf-invoice.js?v=20261206-receiptbutton1', './admin.css?v=20261208-colorgrid1', './styles.css?v=20261124-referralwallet2', './admin.js?v=20261208-colorgrid1', './supplier.js?v=20261208-importcolors1', './faq-admin.js?v=20261206-faqmanagement1', './faq-admin.css?v=20261206-faqmanagement1', './config.js', './admin-manifest.webmanifest', './icons/admin-192.png', './icons/admin-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -13,4 +13,39 @@ self.addEventListener('fetch', event => {
     if (response && response.ok) { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put(event.request, copy)); }
     return response;
   }).catch(() => caches.match(event.request).then(cached => cached || (event.request.mode === 'navigate' ? caches.match('./admin.html') : undefined))));
+});
+
+
+/* Web Push: notifications are received by the Admin PWA service worker,
+   including when the PWA window is closed. */
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; }
+  catch { data = { body: event.data ? event.data.text() : '' }; }
+  const title = data.title || 'Wajiha Fusion Admin';
+  const options = {
+    body: data.body || 'নতুন Admin Notification এসেছে।',
+    icon: './icons/admin-192.png',
+    badge: './icons/admin-192.png',
+    tag: data.tag || 'wf-admin-' + Date.now(),
+    renotify: true,
+    data: { url: data.url || './admin.html' }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || './admin.html', self.location.origin).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+        await client.focus();
+        if ('navigate' in client) await client.navigate(target);
+        return;
+      }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(target);
+  })());
 });
