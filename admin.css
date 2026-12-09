@@ -687,3 +687,9 @@
  #logoutBtn{grid-column:auto!important;grid-row:auto!important;flex:0 0 auto!important;padding:9px 8px!important;font-size:8px!important;white-space:nowrap!important;}
  .admin-heading-actions .admin-online{display:none!important;}
 }
+
+
+/* Slightly larger concise greeting in the original one-row header */
+@media(max-width:650px){
+ .wf-admin-greeting strong{font-size:clamp(15px,3.6vw,22px)!important;line-height:1.15!important;white-space:nowrap!important;letter-spacing:0!important;}
+}
