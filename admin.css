@@ -646,3 +646,13 @@
   .wf-bulk-color-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .wf-bulk-color-options>.wf-bulk-color-option{min-height:44px;padding-left:9px!important;gap:7px;font-size:11px}
 }
+
+
+/* Mobile admin fixes: keep greeting on its own readable line */
+@media(max-width:650px){
+ .admin-heading-actions{width:100%;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:9px}
+ .wf-admin-greeting{display:flex;flex:1 0 100%;width:100%;max-width:none;min-width:0;order:-1;margin:0 0 4px;padding:0}
+ .wf-admin-greeting strong{display:block;width:100%;font-size:clamp(19px,5vw,24px);line-height:1.2;white-space:normal;overflow-wrap:normal;word-break:normal;letter-spacing:0}
+ .wf-admin-greeting small{font-size:9px;line-height:1.35;letter-spacing:.06em}
+ .wf-admin-clock{margin-right:auto}
+}
