@@ -711,3 +711,25 @@
  .wf-admin-greeting strong{font-size:clamp(20px,5.2vw,34px)!important;line-height:1.08!important;letter-spacing:-.015em!important;white-space:nowrap!important;}
  .wf-admin-clock{flex:0 0 auto!important;}
 }
+
+
+/* Keep main greeting and controls together; remove duplicate dashboard welcome card */
+@media(max-width:900px){
+ .admin-heading{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0;}
+ .admin-heading>div:first-child{flex:1 1 auto!important;min-width:0!important;}
+ .admin-heading h1{font-size:clamp(17px,4.8vw,26px)!important;line-height:1.15!important;white-space:nowrap!important;}
+ .admin-heading-actions{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;width:auto!important;min-width:0!important;}
+ .wf-admin-clock{min-width:0!important;width:116px!important;padding:7px 4px!important;}
+ .wf-admin-clock strong{font-size:clamp(11px,2.8vw,16px)!important;letter-spacing:0!important;white-space:nowrap!important;}
+ .wf-admin-clock small{font-size:7px!important;white-space:nowrap!important;letter-spacing:0!important;}
+ .admin-heading-actions .admin-online{display:none!important;}
+ .wf-notice-toggle{width:42px!important;height:42px!important;}
+ #logoutBtn{padding:9px 8px!important;font-size:8px!important;white-space:nowrap!important;}
+}
+@media(max-width:420px){
+ .admin-heading{gap:5px!important;}
+ .admin-heading h1{font-size:16px!important;}
+ .wf-admin-clock{width:100px!important;}
+ .wf-notice-toggle{width:36px!important;height:36px!important;}
+ #logoutBtn{padding:8px 5px!important;font-size:7px!important;}
+}
