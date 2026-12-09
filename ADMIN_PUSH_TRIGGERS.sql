@@ -3,7 +3,7 @@
 -- Its value must exactly match PUSH_WEBHOOK_SECRET on Cloudflare Worker wajihafusion-admin-push.
 -- Sends push for new customer_orders, product_reviews and customer messages in wf_help_messages.
 
-create extension if not exists pg_net with schema net;
+-- pg_net is already installed; its http_post function is available in schema net.
 
 create or replace function public.wf_notify_admin_push()
 returns trigger language plpgsql security definer
