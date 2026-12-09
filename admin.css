@@ -754,3 +754,24 @@
  .wf-notice-toggle{width:34px!important;height:34px!important;flex-basis:34px!important;}
  #logoutBtn{font-size:6px!important;padding:7px 4px!important;}
 }
+
+
+/* Requested final mobile header: greeting on first row, clock/bell/logout below; hide dashboard welcome card */
+@media(max-width:900px){
+ .admin-heading{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:18px!important;width:100%!important;}
+ .admin-heading>div:first-child{width:100%!important;min-width:0!important;flex:none!important;}
+ .admin-heading h1{display:block!important;font-size:clamp(22px,5.4vw,30px)!important;line-height:1.18!important;white-space:nowrap!important;overflow:visible!important;margin:8px 0!important;}
+ .admin-heading-actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;width:100%!important;gap:10px!important;}
+ .wf-admin-clock{width:138px!important;min-width:138px!important;flex:0 0 138px!important;padding:9px 7px!important;}
+ .wf-admin-clock strong{font-size:16px!important;white-space:nowrap!important;}
+ .wf-admin-clock small{font-size:8px!important;white-space:nowrap!important;}
+ .wf-notice-toggle{width:48px!important;height:48px!important;flex:0 0 48px!important;}
+ #logoutBtn{padding:11px 12px!important;font-size:9px!important;white-space:nowrap!important;}
+ .wf-welcome{display:none!important;}
+}
+@media(max-width:420px){
+ .admin-heading h1{font-size:21px!important;}
+ .wf-admin-clock{width:126px!important;min-width:126px!important;flex-basis:126px!important;}
+ .wf-admin-clock strong{font-size:14px!important;}
+ .wf-notice-toggle{width:44px!important;height:44px!important;flex-basis:44px!important;}
+}
