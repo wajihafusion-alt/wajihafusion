@@ -693,3 +693,13 @@
 @media(max-width:650px){
  .wf-admin-greeting strong{font-size:clamp(15px,3.6vw,22px)!important;line-height:1.15!important;white-space:nowrap!important;letter-spacing:0!important;}
 }
+
+
+/* Let Good Evening occupy the available space immediately left of the clock */
+@media(max-width:650px){
+ .admin-heading-actions{width:100%;}
+ .wf-admin-greeting{flex:1 1 auto!important;width:auto!important;min-width:0!important;}
+ .wf-admin-greeting strong{width:100%!important;font-size:clamp(17px,4.6vw,28px)!important;line-height:1.12!important;white-space:nowrap!important;letter-spacing:0!important;}
+ .wf-admin-greeting small{font-size:clamp(7px,1.6vw,10px)!important;white-space:nowrap!important;}
+ .wf-admin-clock{flex:0 0 auto!important;}
+}
