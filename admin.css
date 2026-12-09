@@ -703,3 +703,11 @@
  .wf-admin-greeting small{font-size:clamp(7px,1.6vw,10px)!important;white-space:nowrap!important;}
  .wf-admin-clock{flex:0 0 auto!important;}
 }
+
+
+/* Increase Good Evening to visually fill the remaining space before the clock */
+@media(max-width:650px){
+ .wf-admin-greeting{flex:1 1 0!important;min-width:0!important;padding-right:6px!important;}
+ .wf-admin-greeting strong{font-size:clamp(20px,5.2vw,34px)!important;line-height:1.08!important;letter-spacing:-.015em!important;white-space:nowrap!important;}
+ .wf-admin-clock{flex:0 0 auto!important;}
+}
