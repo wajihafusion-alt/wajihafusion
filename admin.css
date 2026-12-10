@@ -775,3 +775,23 @@
  .wf-admin-clock strong{font-size:14px!important;}
  .wf-notice-toggle{width:44px!important;height:44px!important;flex-basis:44px!important;}
 }
+
+
+/* Manual color names: always show the complete name, including long multi-word shades. */
+.wf-bulk-color-options>.wf-bulk-color-option{
+  min-height:46px!important;
+  height:auto!important;
+  overflow:visible!important;
+  align-items:center!important;
+}
+.wf-bulk-color-options>.wf-bulk-color-option span{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  text-overflow:unset!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  line-height:1.35!important;
+}
