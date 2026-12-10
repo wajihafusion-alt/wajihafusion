@@ -376,5 +376,5 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    if(dateEl)dateEl.textContent=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Dubai',weekday:'short',day:'2-digit',month:'short',year:'numeric'}).format(now);
  }
  wfUpdateAdminClock();setInterval(wfUpdateAdminClock,1000);
- $('#productSearch').addEventListener('input',renderAdminProducts);adminCheck();
+ $('#productSearch')?.addEventListener('input',renderAdminProducts);adminCheck();
 })();
