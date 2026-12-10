@@ -9,16 +9,43 @@
    authDiagnostic('Checking saved Admin session…');
    if(window.location.hash.includes('type=recovery')){$('#dashboard').classList.add('hidden');$('#loginPanel').classList.add('hidden');$('#adminResetPanel').classList.remove('hidden');return}
    if(!db){showLogin('Admin connection failed: Supabase config or library did not load. Refresh the page and try again.');return}
-   const {data:{session},error:sessionError}=await db.auth.getSession();
+   const {data:sessionData,error:sessionError}=await db.auth.getSession();
    if(sessionError){console.error('Admin session restore failed:',sessionError);showLogin('Session restore failed: '+(sessionError.message||'Unknown Supabase Auth error'));return}
-   if(!session){showLogin('Saved Admin session not found. Please sign in again. If this repeats after Refresh, report this message.');return}
+   const session=sessionData?.session;
+   if(!session){showLogin('Saved Admin session not found. Please sign in again.');return}
    authDiagnostic('Saved session found. Checking Admin permission…');
-   const {data,error}=await db.rpc('is_admin');
+   let permissionResult;
+   try{
+    permissionResult=await Promise.race([
+     db.rpc('is_admin'),
+     new Promise((_,reject)=>setTimeout(()=>reject(new Error('Admin permission check timed out after 12 seconds.')),12000))
+    ]);
+   }catch(permissionTimeout){
+    console.error('Admin permission check did not finish:',permissionTimeout);
+    showLogin('Admin permission check did not finish: '+(permissionTimeout?.message||'Please try again.'));
+    return;
+   }
+   const {data,error}=permissionResult||{};
    if(error){console.error('Admin verification failed:',error);showLogin('Admin permission check failed: '+(error.message||'Please contact support.'));return}
-   if(!data){await db.auth.signOut();showLogin('Session restored, but this account is not an authorized admin.');return}
-   $('#loginPanel').classList.add('hidden');$('#dashboard').classList.remove('hidden');
-   await refresh();await startOrderNotifications();await loadDashboard();
-  }catch(err){console.error('Admin check failed:',err);showLogin('Admin check failed: '+(err?.message||'Unknown error'))}
+   if(data!==true){showLogin('Session restored, but this account is not an authorized admin.');return}
+   // Authentication and authorization succeeded. Do not send the user back to
+   // Login if a secondary dashboard data request or notification setup fails.
+   $('#loginPanel').classList.add('hidden');
+   $('#adminResetPanel')?.classList.add('hidden');
+   $('#dashboard').classList.remove('hidden');
+   authDiagnostic('');
+   try{
+    await refresh();
+    await startOrderNotifications();
+    await loadDashboard();
+   }catch(loadError){
+    console.error('Admin dashboard data load failed:',loadError);
+    notify('Dashboard opened, but some data could not load. Please refresh.');
+   }
+  }catch(err){
+   console.error('Admin check failed:',err);
+   showLogin('Admin check failed: '+(err?.message||'Unknown error'));
+  }
  }
  function showLogin(msg=''){$('#dashboard').classList.add('hidden');$('#adminResetPanel')?.classList.add('hidden');$('#loginPanel').classList.remove('hidden');$('#loginError').textContent=msg}
  $('#adminForgotPassword')?.addEventListener('click',async()=>{const email=$('#email').value.trim(),msg=$('#loginError'),btn=$('#adminForgotPassword');if(!email){msg.textContent='আগে আপনার Admin email লিখুন।';$('#email').focus();return}btn.disabled=true;msg.textContent='Recovery email পাঠানো হচ্ছে…';try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;msg.textContent='Password reset link আপনার ইমেইলে পাঠানো হয়েছে।';}catch(err){msg.textContent=err.message||'Recovery email পাঠানো যায়নি।'}finally{btn.disabled=false}});
