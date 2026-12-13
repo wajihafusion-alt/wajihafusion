@@ -1845,3 +1845,5 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
     scroll-snap-align:start;
   }
 }
+
+.wf-color-status{margin:7px 0 0;color:#b4233a;font-size:13px;font-weight:600;min-height:0}.wf-color-status:empty{display:none}
