@@ -51,7 +51,7 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .product-info{background:#fff;border:1px solid #efedf5;border-top:0;border-radius:0 0 12px 12px;padding:13px 14px 16px}
 .product-card{border-radius:12px;overflow:hidden;background:#fff;border:1px solid #efedf5;box-shadow:0 5px 20px rgba(42,40,76,.045)}
 @media(max-width:900px){.category-nav{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.category-nav::-webkit-scrollbar{display:none}}
-@media(max-width:650px){.category-nav{gap:7px}.category-pill{padding:8px 12px!important;font-size:10px!important}.category-pill .category-emoji{font-size:14px}.wishlist-header{padding:7px 9px}.wishlist-heart{width:34px;height:34px;font-size:22px}.discount-badge{top:9px;left:9px;padding:6px 9px;font-size:10px}.product-info{padding:10px 10px 13px}.quick-view{opacity:1}}
+@media(max-width:650px){.category-nav{gap:7px}.category-pill{padding:8px 12px!important;font-size:10px!important}.category-pill .category-emoji{font-size:14px}.wishlist-header{padding:7px 9px}.wishlist-heart{width:34px;height:34px;font-size:22px}.discount-badge{top:42px;left:9px;padding:6px 9px;font-size:10px}.product-info{padding:10px 10px 13px}.quick-view{opacity:1}}
 
 
 /* Place the category selector immediately beneath the hero banner */
