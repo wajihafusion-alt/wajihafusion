@@ -1850,6 +1850,9 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 
 
 /* Wajiha Fusion NEW arrival badge */
-.modal-product .wf-modal-new-badge{display:inline-flex;align-items:center;justify-content:center;margin:3px 0 8px;padding:7px 11px;border:1px solid #b9a8e5;border-radius:7px;background:linear-gradient(135deg,#8d78c5,#56358f);color:#fff;font:800 9px/1 'Manrope',sans-serif;letter-spacing:.16em;box-shadow:0 3px 10px #56358f33}
+.modal-product .wf-modal-new-badge{display:inline-flex;align-items:center;justify-content:center;margin:3px 0 8px;padding:7px 11px;border:1px solid #b9a8e5;border-radius:7px;background:linear-gradient(135deg,#8d78c5,#56358f);color:#fff;font:800 9px/1 'Manrope',sans-serif;letter-spacing:.16em;box-shadow:0 3px 10px #56358f33;animation:wfNewBadgePulse 2.4s ease-in-out infinite}
 
-.product-image .new-arrival-badge{position:absolute;top:12px;left:13px;z-index:2;display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border:1px solid #b9a8e5;border-radius:7px;background:linear-gradient(135deg,#8d78c5,#56358f);color:#fff;font:800 9px/1 'Manrope',sans-serif;letter-spacing:.16em;box-shadow:0 3px 10px #56358f33}
+.product-image .new-arrival-badge{position:absolute;top:12px;left:13px;z-index:2;display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border:1px solid #b9a8e5;border-radius:7px;background:linear-gradient(135deg,#8d78c5,#56358f);color:#fff;font:800 9px/1 'Manrope',sans-serif;letter-spacing:.16em;box-shadow:0 3px 10px #56358f33;animation:wfNewBadgePulse 2.4s ease-in-out infinite}
+
+@keyframes wfNewBadgePulse{0%,100%{transform:translateY(0);box-shadow:0 3px 10px #56358f33;filter:brightness(1)}50%{transform:translateY(-2px);box-shadow:0 5px 15px #8d78c566;filter:brightness(1.12)}}
+@media(prefers-reduced-motion:reduce){.product-image .new-arrival-badge,.modal-product .wf-modal-new-badge{animation:none}}
