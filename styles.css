@@ -1681,17 +1681,27 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 @media(max-width:380px){.wf-category-card{flex-basis:31%;max-width:102px}.wf-category-heading h2{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.wf-category-card,.wf-category-image img{transition:none}}
 
-/* Mobile: keep all five shop categories visible in one row */
+/* Mobile: preserve the current five-across category view; swipe sideways for more */
 @media(max-width:760px){
   .wf-category-grid{
-    display:grid!important;
-    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    display:flex!important;
+    flex-wrap:nowrap!important;
     gap:6px!important;
-    overflow:visible!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
     padding:2px 0 5px!important;
-    scroll-snap-type:none!important;
+    scroll-snap-type:x mandatory!important;
+    scroll-behavior:smooth;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
   }
-  .wf-category-card{min-width:0!important;max-width:none!important;flex:none!important}
+  .wf-category-grid::-webkit-scrollbar{display:none}
+  .wf-category-card{
+    flex:0 0 calc((100% - 24px)/5)!important;
+    min-width:0!important;
+    max-width:none!important;
+    scroll-snap-align:start;
+  }
   .wf-category-image{width:100%;aspect-ratio:1/1;border-radius:6px}
   .wf-category-card-title{
     margin:6px 0 0!important;
@@ -1704,6 +1714,7 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 }
 @media(max-width:360px){
   .wf-category-grid{gap:4px!important}
+  .wf-category-card{flex-basis:calc((100% - 16px)/5)!important}
   .wf-category-card-title{font-size:8px!important}
 }
 
