@@ -1877,3 +1877,6 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
   .product-image .new-arrival-badge{top:12px;left:9px}
   .product-image .discount-badge{top:42px;left:9px}
 }
+
+/* Custom product badge text stays compact */
+.product-image .new-arrival-badge{max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
