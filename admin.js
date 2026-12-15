@@ -126,6 +126,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    }
    products=all;
    renderAdminProducts();
+   wfBadgeControlRender();
    wfMarketingPopulateProducts();
   }catch(error){
    if(host)host.textContent='Products load failed: '+(error.message||'Unknown error');
