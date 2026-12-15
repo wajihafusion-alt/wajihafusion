@@ -1880,3 +1880,8 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 
 /* Custom product badge text stays compact */
 .product-image .new-arrival-badge{max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+
+/* Move the discount badge to the first position when no custom/new badge is present */
+.product-image .discount-badge.discount-badge-top{top:12px}
+@media(max-width:650px){.product-image .discount-badge.discount-badge-top{top:12px;left:9px}}
