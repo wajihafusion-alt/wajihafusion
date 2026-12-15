@@ -1856,3 +1856,24 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 
 @keyframes wfNewBadgePulse{0%,100%{transform:translateY(0);box-shadow:0 3px 10px #56358f33;filter:brightness(1)}50%{transform:translateY(-2px);box-shadow:0 5px 15px #8d78c566;filter:brightness(1.12)}}
 @media(prefers-reduced-motion:reduce){.product-image .new-arrival-badge,.modal-product .wf-modal-new-badge{animation:none}}
+
+
+/* Keep NEW and discount badges the same size */
+.product-image .new-arrival-badge,
+.product-image .discount-badge{
+  box-sizing:border-box;
+  width:76px;
+  height:28px;
+  min-height:28px;
+  padding:0 6px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font:800 10px/1 'Manrope',sans-serif;
+  letter-spacing:.06em;
+}
+.product-image .discount-badge{top:42px}
+@media(max-width:650px){
+  .product-image .new-arrival-badge{top:12px;left:9px}
+  .product-image .discount-badge{top:42px;left:9px}
+}
