@@ -186,6 +186,57 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  function wfProductCategoryId(p){if(p.category_id!==undefined&&p.category_id!==null&&p.category_id!=='')return String(p.category_id);const name=String(p.category||'').trim().toLowerCase();return String(cats.find(c=>String(c.name||'').trim().toLowerCase()===name)?.id||'')}
  function wfRenderProductCategoryFilter(){const select=$('#wfProductCategoryFilter');if(!select)return;const counts=new Map();let uncategorized=0;for(const p of products){const id=wfProductCategoryId(p);if(id)counts.set(id,(counts.get(id)||0)+1);else uncategorized++}const options=[['all','All Products',products.length],...cats.filter(c=>c.is_active!==false).map(c=>[String(c.id),c.name||'Category',counts.get(String(c.id))||0])];if(uncategorized)options.push(['uncategorized','No Category',uncategorized]);select.innerHTML=options.map(([id,name,count])=>'<option value="'+esc(id)+'">'+esc(name)+' ('+count+')</option>').join('');if(!options.some(x=>x[0]===productCategoryFilter))productCategoryFilter='all';select.value=productCategoryFilter}
  function renderAdminProducts(){const list=$('#adminProductList');const mode=list?.dataset.viewMode||'grid';list?.classList.toggle('wf-products-list-view',mode==='list');wfRenderProductCategoryFilter();const shown=products.filter(p=>productCategoryFilter==='all'||(productCategoryFilter==='uncategorized'?!wfProductCategoryId(p):wfProductCategoryId(p)===productCategoryFilter));$('#adminProductList').innerHTML=shown.map(p=>{const image=(p.product_images||[])[0]||p.image_url||'https://placehold.co/300x360/171717/c8a45d?text=WF',photos=Array.isArray(p.product_images)?p.product_images.length:(p.image_url?1:0);return `<article class="wf-admin-product-card" data-open-product="${esc(p.id)}" tabindex="0" role="button" aria-label="View all details for ${esc(p.name||'Product')}"><div class="wf-admin-product-image-wrap"><img class="wf-admin-product-image" src="${esc(image)}" alt="${esc(p.name||'Product')}" loading="lazy"><span class="wf-admin-product-photo-count">▧ ${photos} photos</span><label class="wf-bulk-product-check" title="Select product for bulk colors" onclick="event.stopPropagation()"><input type="checkbox" data-bulk-product="${esc(p.id)}" ${wfBulkColorSelected.has(String(p.id))?'checked':''}></label></div><div class="wf-admin-product-copy"><strong>${esc(p.name||'Product')}</strong><small>Code: ${esc(p.product_code||'No code')}</small><div class="wf-admin-product-meta"><b>${money(p.special_price||p.regular_price)}</b><span>${(p.colors||[]).length} colors · ${(p.sizes||[]).length} sizes</span></div><span class="wf-admin-product-status">${p.is_active?'Active':'Hidden'}</span><div class="row-actions"><button type="button" data-edit="${esc(p.id)}">EDIT / VIEW ALL</button><button type="button" class="product-delete-text" data-delete="${esc(p.id)}" title="Delete product" aria-label="Delete product">DELETE</button></div></div></article>`}).join('')||'<p class="muted">এই Category-তে কোনো Product নেই।</p>';$('#adminProductList').querySelectorAll('[data-open-product]').forEach(card=>{const open=()=>editProduct(card.dataset.openProduct);card.addEventListener('click',e=>{if(e.target.closest('button,label,input'))return;open()});card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});$('#adminProductList').querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',()=>editProduct(btn.dataset.edit)));$('#adminProductList').querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteProduct(btn.dataset.delete)));$('#adminProductList').querySelectorAll('[data-bulk-product]').forEach(input=>input.addEventListener('change',()=>{const id=String(input.dataset.bulkProduct);if(input.checked)wfBulkColorSelected.add(id);else wfBulkColorSelected.delete(id);wfBulkColorCount()}));wfBulkColorCount()}
+
+  // Bulk price update is intentionally limited to one exact Product Name + Category group at a time.
+  const wfBulkPriceSelected=new Set();let wfBulkPriceGroupKey='';
+  const wfBulkPriceKey=p=>String(p.name||'').trim().toLocaleLowerCase()+'::'+wfProductCategoryId(p);
+  const wfBulkPriceCategoryName=p=>cats.find(x=>String(x.id)===wfProductCategoryId(p))?.name||p.category||'No Category';
+  function wfBulkPriceStatus(message,error=false){const el=$('#wfBulkPriceStatus');if(el){el.textContent=message;el.classList.toggle('error',error)}}
+  function wfBulkPriceRender(){
+    const host=$('#wfBulkPriceList');if(!host)return;
+    const cat=$('#wfBulkPriceCategory')?.value||'all',q=String($('#wfBulkPriceSearch')?.value||'').trim().toLowerCase();
+    const categorySelect=$('#wfBulkPriceCategory');
+    if(categorySelect&&categorySelect.options.length<=1){categorySelect.innerHTML='<option value="all">All Categories</option>'+cats.filter(x=>x.is_active!==false).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name||'Category')+'</option>').join('')+'<option value="uncategorized">No Category</option>'}
+    const rows=products.filter(p=>(cat==='all'||(cat==='uncategorized'?!wfProductCategoryId(p):wfProductCategoryId(p)===cat))&&(!q||String(p.name||'').toLowerCase().includes(q)||String(p.product_code||'').toLowerCase().includes(q)));
+    host.innerHTML=rows.map(p=>'<label class="wf-badge-product-row"><input type="checkbox" data-bulk-price-product="'+esc(p.id)+'" '+(wfBulkPriceSelected.has(String(p.id))?'checked':'')+'><span><strong>'+esc(p.name||'Unnamed Product')+'</strong><small>'+esc(wfBulkPriceCategoryName(p))+' · '+esc(p.product_code||'No code')+' · Regular ৳'+esc(p.regular_price??'—')+' · Offer ৳'+esc(p.special_price??'—')+'</small></span></label>').join('')||'<p class="muted">কোনো Product পাওয়া যায়নি।</p>';
+    const count=$('#wfBulkPriceCount');if(count)count.textContent=wfBulkPriceSelected.size+' products selected';
+    host.querySelectorAll('[data-bulk-price-product]').forEach(input=>input.addEventListener('change',()=>{
+      const id=String(input.dataset.bulkPriceProduct),p=products.find(x=>String(x.id)===id);if(!p)return;
+      const key=wfBulkPriceKey(p);
+      if(input.checked){if(wfBulkPriceGroupKey&&wfBulkPriceGroupKey!==key){input.checked=false;wfBulkPriceStatus('একসঙ্গে শুধু একই Product Name ও Category-এর Product নির্বাচন করা যাবে।',true);return}wfBulkPriceGroupKey=key;wfBulkPriceSelected.add(id)}
+      else{wfBulkPriceSelected.delete(id);if(!wfBulkPriceSelected.size)wfBulkPriceGroupKey=''}
+      const n=$('#wfBulkPriceCount');if(n)n.textContent=wfBulkPriceSelected.size+' products selected';
+    }));
+  }
+  $('#wfBulkPriceSearch')?.addEventListener('input',wfBulkPriceRender);
+  $('#wfBulkPriceCategory')?.addEventListener('change',wfBulkPriceRender);
+  $('#wfBulkPriceSelectVisible')?.addEventListener('click',()=>{
+    const cat=$('#wfBulkPriceCategory')?.value||'all',q=String($('#wfBulkPriceSearch')?.value||'').trim().toLowerCase();
+    const first=products.find(p=>(cat==='all'||(cat==='uncategorized'?!wfProductCategoryId(p):wfProductCategoryId(p)===cat))&&(!q||String(p.name||'').toLowerCase().includes(q)||String(p.product_code||'').toLowerCase().includes(q)));
+    if(!first){wfBulkPriceStatus('কোনো Product পাওয়া যায়নি।',true);return}
+    const key=wfBulkPriceGroupKey||wfBulkPriceKey(first);wfBulkPriceGroupKey=key;
+    products.filter(p=>wfBulkPriceKey(p)===key).forEach(p=>wfBulkPriceSelected.add(String(p.id)));
+    wfBulkPriceRender();wfBulkPriceStatus('একই নাম ও Category-এর '+wfBulkPriceSelected.size+'টি Product নির্বাচিত হয়েছে।');
+  });
+  $('#wfBulkPriceClear')?.addEventListener('click',()=>{wfBulkPriceSelected.clear();wfBulkPriceGroupKey='';wfBulkPriceRender();wfBulkPriceStatus('Selection cleared.')});
+  $('#wfBulkPriceApply')?.addEventListener('click',async()=>{
+    const targets=products.filter(p=>wfBulkPriceSelected.has(String(p.id))),regularRaw=$('#wfBulkRegularPrice')?.value.trim()||'',offerRaw=$('#wfBulkOfferPrice')?.value.trim()||'';
+    if(!targets.length)return wfBulkPriceStatus('আগে একই নাম ও Category-এর Product নির্বাচন করুন।',true);
+    if(regularRaw===''&&offerRaw==='')return wfBulkPriceStatus('Regular Price অথবা Offer Price—অন্তত একটি লিখুন।',true);
+    const regular=regularRaw===''?null:Number(regularRaw),offer=offerRaw===''?null:Number(offerRaw);
+    if((regular!==null&&(!Number.isFinite(regular)||regular<0))||(offer!==null&&(!Number.isFinite(offer)||offer<0)))return wfBulkPriceStatus('সঠিক Price লিখুন।',true);
+    if(regular!==null&&offer!==null&&offer>0&&offer>=regular)return wfBulkPriceStatus('Offer Price, Regular Price-এর চেয়ে কম হতে হবে।',true);
+    const group=targets[0].name+' · '+wfBulkPriceCategoryName(targets[0]);
+    if(!confirm(group+' — '+targets.length+'টি Product-এর '+(regular!==null?'Regular ৳'+regular+' ':'')+(offer!==null?'Offer ৳'+(offer||'Remove'):'')+' আপডেট করবেন?'))return;
+    const btn=$('#wfBulkPriceApply');btn.disabled=true;let done=0;const failed=[];
+    try{for(const p of targets){const patch={updated_at:new Date().toISOString()};if(regular!==null)patch.regular_price=regular;if(offer!==null)patch.special_price=offer===0?null:offer;const {error}=await db.from('products').update(patch).eq('id',p.id);if(error)failed.push((p.product_code||p.name)+': '+error.message);else{if(regular!==null)p.regular_price=regular;if(offer!==null)p.special_price=offer===0?null:offer;done++}wfBulkPriceStatus('Updating '+(done+failed.length)+'/'+targets.length+'...')}
+      if(failed.length)wfBulkPriceStatus(done+'টি Update হয়েছে, '+failed.length+'টি হয়নি: '+failed.slice(0,3).join(' | '),true);
+      else{wfBulkPriceStatus('সফল! '+done+'টি Product-এর Price Update হয়েছে।');notify(done+' products prices updated');wfBulkPriceSelected.clear();wfBulkPriceGroupKey='';$('#wfBulkRegularPrice').value='';$('#wfBulkOfferPrice').value=''}
+      wfBulkPriceRender();renderAdminProducts();
+    }catch(err){wfBulkPriceStatus('Update হয়নি: '+(err.message||err),true)}finally{btn.disabled=false}
+  });
+  wfBulkPriceRender();
+
  $('#wfProductCategoryFilter')?.addEventListener('change',e=>{productCategoryFilter=e.target.value;renderAdminProducts()});
  $('#wfProductsListView')?.addEventListener('click',()=>{const list=$('#adminProductList');list.dataset.viewMode='list';list.classList.add('wf-products-list-view');$('#wfProductsListView').classList.add('gold-btn');$('#wfProductsListView').classList.remove('outline-btn');$('#wfProductsListView').setAttribute('aria-pressed','true');$('#wfProductsGridView').classList.add('outline-btn');$('#wfProductsGridView').classList.remove('gold-btn');$('#wfProductsGridView').setAttribute('aria-pressed','false')});
  $('#wfProductsGridView')?.addEventListener('click',()=>{const list=$('#adminProductList');list.dataset.viewMode='grid';list.classList.remove('wf-products-list-view');$('#wfProductsGridView').classList.add('gold-btn');$('#wfProductsGridView').classList.remove('outline-btn');$('#wfProductsGridView').setAttribute('aria-pressed','true');$('#wfProductsListView').classList.add('outline-btn');$('#wfProductsListView').classList.remove('gold-btn');$('#wfProductsListView').setAttribute('aria-pressed','false')});
