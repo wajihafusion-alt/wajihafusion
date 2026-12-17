@@ -194,9 +194,17 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
   function wfBulkPriceStatus(message,error=false){const el=$('#wfBulkPriceStatus');if(el){el.textContent=message;el.classList.toggle('error',error)}}
   function wfBulkPriceRender(){
     const host=$('#wfBulkPriceList');if(!host)return;
-    const cat=$('#wfBulkPriceCategory')?.value||'all',q=String($('#wfBulkPriceSearch')?.value||'').trim().toLowerCase();
     const categorySelect=$('#wfBulkPriceCategory');
-    if(categorySelect&&categorySelect.options.length<=1){categorySelect.innerHTML='<option value="all">All Categories</option>'+cats.filter(x=>x.is_active!==false).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name||'Category')+'</option>').join('')+'<option value="uncategorized">No Category</option>'}
+    const previousCategory=categorySelect?.value||'all';
+    if(categorySelect){
+      const categoryOptions='<option value="all">All Categories</option>'+cats.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name||'Category')+'</option>').join('')+'<option value="uncategorized">No Category</option>';
+      if(categorySelect.dataset.categorySignature!==String(cats.map(x=>x.id+':'+x.name).join('|'))){
+        categorySelect.innerHTML=categoryOptions;
+        categorySelect.dataset.categorySignature=String(cats.map(x=>x.id+':'+x.name).join('|'));
+        if([...categorySelect.options].some(o=>o.value===previousCategory))categorySelect.value=previousCategory;
+      }
+    }
+    const cat=categorySelect?.value||'all',q=String($('#wfBulkPriceSearch')?.value||'').trim().toLowerCase();
     const rows=products.filter(p=>(cat==='all'||(cat==='uncategorized'?!wfProductCategoryId(p):wfProductCategoryId(p)===cat))&&(!q||String(p.name||'').toLowerCase().includes(q)||String(p.product_code||'').toLowerCase().includes(q)));
     host.innerHTML=rows.map(p=>'<label class="wf-badge-product-row"><input type="checkbox" data-bulk-price-product="'+esc(p.id)+'" '+(wfBulkPriceSelected.has(String(p.id))?'checked':'')+'><span><strong>'+esc(p.name||'Unnamed Product')+'</strong><small>'+esc(wfBulkPriceCategoryName(p))+' · '+esc(p.product_code||'No code')+' · Regular ৳'+esc(p.regular_price??'—')+' · Offer ৳'+esc(p.special_price??'—')+'</small></span></label>').join('')||'<p class="muted">কোনো Product পাওয়া যায়নি।</p>';
     const count=$('#wfBulkPriceCount');if(count)count.textContent=wfBulkPriceSelected.size+' products selected';
