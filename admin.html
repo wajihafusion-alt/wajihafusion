@@ -22,6 +22,7 @@
 <nav class="admin-side-nav">
 <button class="tab active" data-tab="products"><span>▦</span>Dashboard / Products</button>
 <button class="tab" data-tab="productStats"><span>▤</span>Product Statistics</button>
+<button class="tab" data-tab="wfVideoManager"><span>▶</span>Product Video Links</button>
 <button class="tab" data-tab="wfBulkPrice"><span>৳</span>Bulk Price Update</button>
 <button class="tab" data-tab="badgeControl"><span>🏷</span>Badge Control</button>
 <button class="tab" data-tab="bundles"><span>◇</span>Combo Discount</button>
@@ -48,7 +49,8 @@
  <div class="wf-mobile-more-menu hidden" id="wfMobileMoreMenu">
   <button type="button" class="tab" data-tab="products"><span>⬡</span>Products</button>
   <button type="button" class="tab" data-tab="productStats"><span>▤</span>Product Statistics</button>
-   <button type="button" class="tab" data-tab="wfBulkPrice"><span>৳</span>Bulk Price Update</button>
+   <button class="tab" data-tab="wfVideoManager"><span>▶</span>Product Video Links</button>
+<button type="button" class="tab" data-tab="wfBulkPrice"><span>৳</span>Bulk Price Update</button>
   <button type="button" class="tab" data-tab="badgeControl"><span>🏷</span>Badge Control</button>
   <button type="button" class="tab" data-tab="reviews"><span>★</span>Customer Reviews</button>
   <button type="button" class="tab" data-tab="banner"><span>▧</span>Homepage Banner</button>
@@ -93,6 +95,7 @@
 <small>যে Price field খালি রাখবেন, সেটি অপরিবর্তিত থাকবে। Offer Price মুছতে 0 লিখুন।</small>
 <div class="wf-bulk-apply-row"><button id="wfBulkPriceApply" type="button" class="gold-btn">UPDATE SELECTED PRICES</button><span id="wfBulkPriceStatus" class="status" aria-live="polite"></span></div>
 </div></section>
+<section id="wfVideoManagerTab" class="admin-card hidden"><div class="card-heading"><div><p class="eyebrow">PRODUCT MEDIA</p><h2>Product Video Links</h2><p class="muted">Product নির্বাচন করে YouTube Public বা Unlisted video link যোগ, পরিবর্তন বা সরাতে পারবেন।</p></div></div><div class="form-grid"><label>SEARCH PRODUCT<input id="wfVideoSearch" type="search" placeholder="Product name বা code লিখুন"></label><label>SELECT PRODUCT<select id="wfVideoProduct"><option value="">Select a product</option></select></label></div><div class="form-grid"><label>YouTube Video URL<input id="wfVideoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..."></label></div><div class="wf-bulk-apply-row"><button id="wfVideoSave" type="button" class="gold-btn">SAVE VIDEO LINK</button><button id="wfVideoRemove" type="button" class="outline-btn">REMOVE LINK</button></div><p id="wfVideoStatus" class="status" aria-live="polite"></p><div id="wfVideoProductList" class="wf-badge-product-list"></div></section>
 <section id="bundlesTab" class="admin-card hidden">
  <div class="card-heading"><div><p class="eyebrow">SPECIAL PRICING</p><h2>Combo Discount</h2><p class="muted">একসঙ্গে নির্দিষ্ট পণ্য কিনলে Combo Price প্রযোজ্য হবে।</p></div><button id="newBundleBtn" class="gold-btn" type="button">+ CREATE COMBO</button></div>
  <form id="bundleForm" class="admin-form hidden"><input id="bundleId" type="hidden">
