@@ -5,7 +5,7 @@
 -- Its value MUST exactly match the Cloudflare Worker secret PUSH_WEBHOOK_SECRET
 -- on the wajihafusion-admin-push Worker. Do not commit either secret to Git.
 
-create extension if not exists pg_net with schema extensions;
+create extension if not exists pg_net;
 
 create table if not exists public.wf_customer_signup_events (
   id uuid primary key default gen_random_uuid(),
@@ -26,7 +26,7 @@ create or replace function public.wf_send_admin_push_event()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, extensions, vault
+set search_path = public, net, vault
 as $$
 declare
   v_secret text;
