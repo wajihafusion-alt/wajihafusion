@@ -372,8 +372,8 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
       await fetch(wfPushUrl+'/api/push/send-admin',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({title,body,tag})});
     }catch(error){console.warn('Admin push send failed:',error)}
   }
-  async function wfEnablePush(){
-    const btn=$('#wfEnablePush');
+  async function wfEnablePush(event){
+    const btn=event?.currentTarget||$('#wfEnablePush');
     if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){notify('এই ডিভাইসে Web Push সমর্থিত নয়');return}
     try{
       btn.disabled=true;btn.textContent='PLEASE WAIT…';
@@ -395,7 +395,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
     }catch(error){console.error('Admin Push setup failed:',error);notify(error.message||'Push চালু করা যায়নি');}
     finally{btn.disabled=false;if(btn.textContent==='PLEASE WAIT…')btn.textContent='ENABLE NOTIFICATIONS'}
   }
-  $('#wfEnablePush')?.addEventListener('click',wfEnablePush);
+  document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop').forEach(btn=>btn.addEventListener('click',wfEnablePush));
 
   // Premium notification center
  const WF_NOTICE_KEY='wf_admin_notifications_v1';let wfNotices=[],wfSeen={orders:new Set(),reviews:new Set(),messages:new Set(),registrations:new Set()},wfTimer=null;
