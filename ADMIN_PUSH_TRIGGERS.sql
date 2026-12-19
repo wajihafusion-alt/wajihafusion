@@ -1,5 +1,5 @@
 -- Wajiha Fusion Admin PWA server-side Web Push triggers.
--- Before running, create a Supabase Vault secret named wf_push_webhook_secret.
+-- Before running, create a Supabase Vault secret named wf_admin_push_webhook_secret.
 -- Its value must exactly match PUSH_WEBHOOK_SECRET on Cloudflare Worker wajihafusion-admin-push.
 -- Sends push for new customer_orders, product_reviews and customer messages in wf_help_messages.
 
@@ -18,11 +18,11 @@ declare
 begin
   select decrypted_secret into v_secret
   from vault.decrypted_secrets
-  where name = 'wf_push_webhook_secret'
+  where name = 'wf_admin_push_webhook_secret'
   limit 1;
 
   if v_secret is null or length(v_secret) = 0 then
-    raise warning 'Admin push skipped: Vault secret wf_push_webhook_secret is missing.';
+    raise warning 'Admin push skipped: Vault secret wf_admin_push_webhook_secret is missing.';
     return new;
   end if;
 
