@@ -386,8 +386,18 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
       if(!keyResponse.ok)throw new Error('Push server পাওয়া যায়নি');
       const {publicKey}=await keyResponse.json();
       if(!publicKey)throw new Error('Push key পাওয়া যায়নি');
+      const expectedKey=wfB64ToBytes(publicKey);
       let subscription=await registration.pushManager.getSubscription();
-      if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:wfB64ToBytes(publicKey)});
+      if(subscription){
+        const existingKey=subscription.options?.applicationServerKey;
+        const existingBytes=existingKey?new Uint8Array(existingKey):null;
+        const keyMatches=!!existingBytes&&existingBytes.length===expectedKey.length&&existingBytes.every((byte,index)=>byte===expectedKey[index]);
+        if(!keyMatches){
+          await subscription.unsubscribe();
+          subscription=null;
+        }
+      }
+      if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:expectedKey});
       const response=await fetch(wfPushUrl+'/api/push/subscribe',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify(subscription.toJSON())});
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||'Subscription save হয়নি');
