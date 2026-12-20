@@ -834,3 +834,18 @@
 #badgeControlStatus{font-size:11px;line-height:1.5}
 @media(max-width:700px){#badgeControlTab{padding:16px 12px;border-radius:17px}#badgeControlTab .card-heading{gap:10px;margin-bottom:14px}#badgeControlTab .card-heading h2{font-size:22px}.wf-badge-control{padding:12px;gap:10px;border-radius:14px}.wf-badge-product-list{max-height:420px;gap:7px}.wf-badge-product-row{padding:12px 10px!important;gap:10px!important;border-radius:11px}.wf-badge-product-copy>strong{font-size:12px}.wf-badge-product-meta{gap:5px 6px}.wf-badge-select-all{font-size:11px!important}#badgeNameSave{width:100%;min-height:48px}.wf-badge-control .form-actions{align-items:stretch}.wf-badge-control .form-actions .status{width:100%}}
 @media(prefers-reduced-motion:reduce){.wf-badge-product-row,#badgeProductSearch,#badgeNameInput{transition:none}}
+
+/* AI Color Detection */
+.wf-ai-color-tool{border-color:rgba(212,175,55,.28)}
+.wf-ai-pill{font-size:10px;letter-spacing:.12em;color:#e1c184;border:1px solid #66532e;border-radius:30px;padding:8px 12px}
+.wf-ai-upload,.wf-ai-assign{display:grid;gap:10px;padding:18px;margin:18px 0;background:#101010;border:1px solid #39352e;border-radius:12px}
+.wf-ai-upload label,.wf-ai-assign label{font-size:11px;letter-spacing:.08em;color:#e1c184}
+.wf-ai-upload input{color:#eee}.wf-ai-upload small,.wf-ai-assign small{font-size:11px;color:var(--muted)}
+.wf-ai-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.wf-ai-results{display:grid;gap:12px;margin:18px 0}
+.wf-ai-result{padding:15px;background:#101010;border:1px solid #39352e;border-radius:10px}
+.wf-ai-result>strong{font-size:12px;display:block;margin-bottom:12px}
+.wf-ai-swatches{display:flex;gap:10px;flex-wrap:wrap}
+.wf-ai-swatch{display:flex;align-items:center;gap:6px;background:#1a1a1a;padding:6px;border-radius:8px}
+.wf-ai-swatch i{width:24px;height:24px;border-radius:50%;border:1px solid #777;display:block}
+.wf-ai-swatch input{width:112px;max-width:32vw;background:transparent;color:#eee;border:0;border-bottom:1px solid #66532e;padding:5px;font-size:11px}
