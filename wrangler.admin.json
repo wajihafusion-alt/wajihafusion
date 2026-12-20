@@ -1,0 +1,16 @@
+{
+  "name": "wajihafusion-admin",
+  "compatibility_date": "2026-11-19",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/product/*",
+      "/category/*",
+      "/sitemap.xml",
+      "/my-orders.js"
+    ]
+  },
+  "main": "admin-worker.js"
+}
