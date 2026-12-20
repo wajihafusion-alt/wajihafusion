@@ -406,6 +406,19 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
     finally{btn.disabled=false;if(btn.textContent==='PLEASE WAIT…')btn.textContent='ENABLE NOTIFICATIONS'}
   }
   document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop').forEach(btn=>btn.addEventListener('click',wfEnablePush));
+  // Restore the persistent button state after the Admin PWA is reopened.
+  async function wfRestorePushButtonState(){
+    const buttons=[...document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop')];
+    if(!buttons.length)return;
+    const setState=(enabled)=>buttons.forEach(btn=>{btn.textContent=enabled?'NOTIFICATIONS ENABLED':'ENABLE NOTIFICATIONS';btn.setAttribute('aria-pressed',String(enabled));});
+    if(!('Notification'in window)||Notification.permission!=='granted'||!('serviceWorker'in navigator)||!('PushManager'in window)){setState(false);return;}
+    try{
+      const registration=await navigator.serviceWorker.ready;
+      const subscription=await registration.pushManager.getSubscription();
+      setState(!!subscription);
+    }catch(error){console.warn('Could not restore admin push state:',error);setState(false);}
+  }
+  wfRestorePushButtonState();
 
   // Premium notification center
  const WF_NOTICE_KEY='wf_admin_notifications_v1';let wfNotices=[],wfSeen={orders:new Set(),reviews:new Set(),messages:new Set(),registrations:new Set()},wfTimer=null;
