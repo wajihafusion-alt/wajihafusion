@@ -376,44 +376,50 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
   const wfFirebaseVapidKey="BObhtdrI4iy4pp13M4bYdylNZ2URvl0Z1vpkqDpvbInKhhnvJ7WipZvy7WNS__7Etoqo6hxGglotr-KzE6lHYtk";
   async function wfEnablePush(event){
     const buttons=[...document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop')];
-    const btn=event?.currentTarget||buttons[0];
-    if(!('serviceWorker'in navigator)||!('Notification'in window)||!window.firebase){notify('Firebase Notification library load হয়নি। Refresh করুন।');return}
+    const setState=enabled=>buttons.forEach(b=>{b.textContent=enabled?'NOTIFICATIONS ON':'NOTIFICATIONS OFF';b.setAttribute('aria-pressed',String(enabled));b.classList.toggle('wf-push-on',enabled)});
     try{
       buttons.forEach(b=>{b.disabled=true;b.textContent='PLEASE WAIT…'});
-      const permission=await Notification.requestPermission();
-      if(permission!=='granted')throw new Error('Notification permission দেওয়া হয়নি');
       const {data:{session}}=await db.auth.getSession();
       if(!session)throw new Error('আবার Admin Login করুন');
+      if(!('serviceWorker'in navigator)||!('Notification'in window)||!window.firebase)throw new Error('Firebase Notification library load হয়নি। Refresh করুন।');
       if(!firebase.apps.length)firebase.initializeApp(wfFirebaseConfig);
       const messaging=firebase.messaging();
       const registration=await navigator.serviceWorker.ready;
+      const statusRes=await fetch(wfPushUrl+'/api/push/fcm-status',{headers:{authorization:'Bearer '+session.access_token}});
+      const status=await statusRes.json().catch(()=>({}));
+      if(!statusRes.ok)throw new Error(status.error||'Notification status check failed');
+      if(status.enabled){
+        const token=await messaging.getToken({vapidKey:wfFirebaseVapidKey,serviceWorkerRegistration:registration});
+        if(token){
+          const off=await fetch(wfPushUrl+'/api/push/fcm-unsubscribe',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({token})});
+          const offData=await off.json().catch(()=>({}));
+          if(!off.ok)throw new Error(offData.error||'Notification বন্ধ করা যায়নি');
+          await messaging.deleteToken().catch(()=>{});
+        }
+        setState(false);notify('Admin Push Notification বন্ধ করা হয়েছে');return;
+      }
+      const permission=await Notification.requestPermission();
+      if(permission!=='granted')throw new Error('Notification permission দেওয়া হয়নি');
       const token=await messaging.getToken({vapidKey:wfFirebaseVapidKey,serviceWorkerRegistration:registration});
       if(!token)throw new Error('Firebase token পাওয়া যায়নি।');
-      const response=await fetch(wfPushUrl+'/api/push/fcm-subscribe',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({token})});
+      const response=await fetch(wfPushUrl+'/api/push/fcm-subscribe',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({token})});
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.error||'FCM token save হয়নি');
-      buttons.forEach(b=>{b.textContent='NOTIFICATIONS ENABLED';b.setAttribute('aria-pressed','true')});
-      notify('Android Push Notification চালু হয়েছে');
-    }catch(error){console.error('Firebase Admin Push setup failed:',error);notify(error.message||'Push চালু করা যায়নি');buttons.forEach(b=>b.textContent='ENABLE NOTIFICATIONS')}
+      setState(true);notify('Android Push Notification চালু হয়েছে');
+    }catch(error){console.error('Firebase Admin Push setup failed:',error);notify(error.message||'Push চালু করা যায়নি');setState(false)}
     finally{buttons.forEach(b=>b.disabled=false)}
   }
   document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop').forEach(btn=>btn.addEventListener('click',wfEnablePush));
   async function wfRestorePushButtonState(){
     const buttons=[...document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop')];if(!buttons.length)return;
-    const setState=enabled=>buttons.forEach(btn=>{btn.textContent=enabled?'NOTIFICATIONS ENABLED':'ENABLE NOTIFICATIONS';btn.setAttribute('aria-pressed',String(enabled))});
-    if(!('Notification'in window)||Notification.permission!=='granted'||!('serviceWorker'in navigator)||!window.firebase){setState(false);return}
+    const setState=enabled=>buttons.forEach(btn=>{btn.textContent=enabled?'NOTIFICATIONS ON':'NOTIFICATIONS OFF';btn.setAttribute('aria-pressed',String(enabled));btn.classList.toggle('wf-push-on',enabled)});
     try{
-      const {data:{session}}=await db.auth.getSession();
-      if(!session){setState(false);return}
-      if(!firebase.apps.length)firebase.initializeApp(wfFirebaseConfig);
-      const registration=await navigator.serviceWorker.ready;
-      const token=await firebase.messaging().getToken({vapidKey:wfFirebaseVapidKey,serviceWorkerRegistration:registration});
-      if(!token){setState(false);return}
-      const response=await fetch(wfPushUrl+'/api/push/fcm-subscribe',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({token})});
+      const {data:{session}}=await db.auth.getSession();if(!session){setState(false);return}
+      const response=await fetch(wfPushUrl+'/api/push/fcm-status',{headers:{authorization:'Bearer '+session.access_token}});
       const result=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(result.error||'FCM token save হয়নি');
-      setState(true);
-    }catch(e){console.warn('Firebase push state restore/save failed:',e);setState(false);notify(e.message||'Push token Save হয়নি')}
+      if(!response.ok)throw new Error(result.error||'Notification status check failed');
+      setState(!!result.enabled);
+    }catch(e){console.warn('Firebase push state check failed:',e);setState(false)}
   }
   wfRestorePushButtonState();
 
