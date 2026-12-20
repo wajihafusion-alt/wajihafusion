@@ -76,7 +76,7 @@
  $('#wfVideoSave')?.addEventListener('click',async()=>{const id=$('#wfVideoProduct').value,url=$('#wfVideoUrl').value.trim(),btn=$('#wfVideoSave');if(!id)return $('#wfVideoStatus').textContent='আগে Product নির্বাচন করুন।';if(!/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(url))return $('#wfVideoStatus').textContent='সঠিক YouTube URL দিন।';btn.disabled=true;try{const {error}=await db.from('products').update({youtube_video_url:url,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;const p=products.find(x=>String(x.id)===id);if(p)p.youtube_video_url=url;$('#wfVideoStatus').textContent='Video link saved successfully.';wfVideoRender();notify('Product video link saved')}catch(e){$('#wfVideoStatus').textContent='Save হয়নি: '+(e.message||e)}finally{btn.disabled=false}});
  $('#wfVideoRemove')?.addEventListener('click',async()=>{const id=$('#wfVideoProduct').value,btn=$('#wfVideoRemove');if(!id)return $('#wfVideoStatus').textContent='আগে Product নির্বাচন করুন।';if(!confirm('এই Product-এর video link মুছে ফেলবেন?'))return;btn.disabled=true;try{const {error}=await db.from('products').update({youtube_video_url:null,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;const p=products.find(x=>String(x.id)===id);if(p)p.youtube_video_url=null;$('#wfVideoUrl').value='';$('#wfVideoStatus').textContent='Video link removed.';wfVideoRender();notify('Video link removed')}catch(e){$('#wfVideoStatus').textContent='Remove হয়নি: '+(e.message||e)}finally{btn.disabled=false}});
 
- function wfActivateAdminTab(tab,addHistory=false){if(!tab)return;if(addHistory)history.pushState({...history.state,wfAdminTab:tab},'',location.pathname+location.search+'#'+tab);document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));['dashboard','products','productStats','badgeControl','wfBulkPrice','wfVideoManager','bundles','categories','banner','orders','supplier','reviews','referrals','marketingStudio'].forEach(k=>$('#'+k+'Tab')?.classList.toggle('hidden',k!==tab));if(tab==='dashboard')loadDashboard();if(tab==='productStats')loadProductStats();if(tab==='wfVideoManager')wfVideoRender();if(tab==='bundles')loadBundles();if(tab==='reviews')loadAdminReviews();if(tab==='referrals')loadReferralOverview();if(tab==='orders'){unseenOrders=0;updateOrderBadges();loadOrders()}}
+ function wfActivateAdminTab(tab,addHistory=false){if(!tab)return;if(addHistory)history.pushState({...history.state,wfAdminTab:tab},'',location.pathname+location.search+'#'+tab);document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));['dashboard','products','productStats','badgeControl','wfBulkPrice','wfVideoManager','bundles','categories','banner','orders','supplier','reviews','referrals','marketingStudio','aiColorDetection'].forEach(k=>$('#'+k+'Tab')?.classList.toggle('hidden',k!==tab));if(tab==='dashboard')loadDashboard();if(tab==='productStats')loadProductStats();if(tab==='wfVideoManager')wfVideoRender();if(tab==='bundles')loadBundles();if(tab==='reviews')loadAdminReviews();if(tab==='referrals')loadReferralOverview();if(tab==='orders'){unseenOrders=0;updateOrderBadges();loadOrders()}}
  window.addEventListener('popstate',()=>{const tab=history.state?.wfAdminTab||'dashboard';wfActivateAdminTab(tab,false)});
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{wfActivateAdminTab(b.dataset.tab,true)}));
  async function loadDashboard(){
@@ -154,7 +154,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    products=all;
    renderAdminProducts();
    wfBadgeControlRender();
-   wfMarketingPopulateProducts();
+   wfMarketingPopulateProducts();\n   wfAiPopulateProducts();
   }catch(error){
    if(host)host.textContent='Products load failed: '+(error.message||'Unknown error');
    console.error('Admin products load failed:',error);
@@ -449,6 +449,29 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  }
  $('#msRefreshSaved')?.addEventListener('click',wfMarketingRenderSaved);
  wfMarketingRenderSaved();
+
+
+ // AI Color Detection: browser-side image sampling. This does not upload images.
+ const wfAiColorPalette=[
+  ['Black',[20,20,20]],['Charcoal',[65,65,65]],['Grey',[128,128,128]],['Silver',[190,190,190]],['White',[245,245,240]],
+  ['Navy Blue',[25,42,86]],['Royal Blue',[45,75,180]],['Sky Blue',[100,180,225]],['Turquoise',[55,190,180]],['Teal',[25,125,125]],
+  ['Green',[40,125,65]],['Olive Green',[105,115,45]],['Mint Green',[155,220,185]],['Yellow',[240,210,55]],['Mustard Yellow',[195,150,35]],
+  ['Orange',[225,125,35]],['Peach',[240,175,145]],['Red',[190,35,45]],['Maroon',[110,25,50]],['Wine',[105,25,65]],
+  ['Pink',[225,135,165]],['Baby Pink',[245,195,205]],['Magenta',[185,45,135]],['Purple',[115,65,155]],['Lavender',[185,155,210]],
+  ['Beige',[215,195,160]],['Cream',[240,230,205]],['Champagne Gold',[195,170,115]],['Brown',[115,75,45]]
+ ];
+ let wfAiDetected=[];
+ function wfAiColorName(rgb){let best=null,score=Infinity;for(const [name,c] of wfAiColorPalette){const d=(rgb[0]-c[0])**2+(rgb[1]-c[1])**2+(rgb[2]-c[2])**2;if(d<score){score=d;best=name}}return best}
+ function wfAiExtract(file){
+  return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{try{const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});canvas.width=100;canvas.height=Math.max(1,Math.round(100*img.height/img.width));ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=ctx.getImageData(0,0,canvas.width,canvas.height).data,bins=new Map();for(let i=0;i<data.length;i+=16){const r=data[i],g=data[i+1],b=data[i+2],a=data[i+3];if(a<180)continue;const max=Math.max(r,g,b),min=Math.min(r,g,b);if(max-min<12&&max>238)continue;const key=[Math.round(r/32)*32,Math.round(g/32)*32,Math.round(b/32)*32].join(',');bins.set(key,(bins.get(key)||0)+1)}const top=[...bins.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12),unique=[];for(const [key,count] of top){const rgb=key.split(',').map(Number),name=wfAiColorName(rgb);if(!unique.some(x=>x.name===name))unique.push({name,rgb,count})}resolve({file:file.name,colors:unique.slice(0,5)})}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('ছবিটি পড়া যায়নি'))};img.src=url})
+ }
+ function wfAiRender(){const host=$('#wfAiColorResults');if(!host)return;if(!wfAiDetected.length){host.innerHTML='<p class="muted">ছবি Upload করে Detect চাপুন।</p>';return}host.innerHTML=wfAiDetected.map((item,i)=>'<article class="wf-ai-result"><strong>'+esc(item.file)+'</strong><div class="wf-ai-swatches">'+item.colors.map((c,k)=>'<label class="wf-ai-swatch"><i style="background:rgb('+c.rgb.join(',')+')"></i><input type="text" maxlength="24" value="'+esc(c.name)+'" data-ai-color="'+i+':'+k+'"></label>').join('')+'</div></article>').join('')}
+ async function wfAiDetect(bulk){const files=[...($('#wfAiColorFiles')?.files||[])];if(!files.length){$('#wfAiColorStatus').textContent='আগে Product Image নির্বাচন করুন।';return}const selected=bulk?files:files.slice(0,1);$('#wfAiColorStatus').textContent='ছবি বিশ্লেষণ হচ্ছে…';try{wfAiDetected=await Promise.all(selected.map(wfAiExtract));wfAiRender();$('#wfAiColorStatus').textContent=wfAiDetected.length+'টি ছবির রং শনাক্ত হয়েছে।'}catch(e){$('#wfAiColorStatus').textContent='Detection হয়নি: '+(e.message||e)}}
+ $('#wfAiDetectSingle')?.addEventListener('click',()=>wfAiDetect(false));
+ $('#wfAiDetectBulk')?.addEventListener('click',()=>wfAiDetect(true));
+ function wfAiPopulateProducts(){const s=$('#wfAiColorProduct');if(!s)return;const prev=s.value;s.innerHTML='<option value="">Select a product</option>'+products.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name||'Product')+(p.product_code?' · '+esc(p.product_code):'')+'</option>').join('');if(prev)s.value=prev}
+ $('#wfAiApplyColors')?.addEventListener('click',async()=>{const id=$('#wfAiColorProduct')?.value;if(!id)return notify('আগে একটি Product নির্বাচন করুন।');const fields=[...document.querySelectorAll('[data-ai-color]')],names=[...new Set(fields.map(x=>x.value.trim()).filter(Boolean))];if(!names.length)return notify('কোনো Color পাওয়া যায়নি।');const p=products.find(x=>String(x.id)===String(id));if(!p)return notify('Product পাওয়া যায়নি।');const existing=Array.isArray(p.colors)?p.colors:String(p.colors||'').split(',').map(x=>x.trim()).filter(Boolean),merged=[...new Set([...existing,...names])];const {error}=await db.from('products').update({colors:merged}).eq('id',id);if(error){notify('Color Save হয়নি: '+error.message);return}p.colors=merged;notify('Product-এর Color Save হয়েছে');});
+ wfAiPopulateProducts();
 
  // Premium Dubai clock: 12-hour format with AM/PM
  function wfUpdateAdminClock(){
