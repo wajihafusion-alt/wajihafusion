@@ -358,77 +358,16 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  $('#refreshReviewsBtn').addEventListener('click',loadAdminReviews);
  $('#orderSearch').addEventListener('input',renderOrders);
  $('#refreshOrdersBtn').addEventListener('click',loadOrders);  function updateOrderBadges(){document.querySelectorAll('.orders-tab-badge').forEach(b=>{b.textContent=String(unseenOrders);b.classList.toggle('hidden',unseenOrders===0)})}
-  async function pollNewOrders(initial=false){try{const {data,error}=await db.from('customer_orders').select('id,order_number,customer_name').order('created_at',{ascending:false}).limit(100);if(error){console.error('Order notification check failed:',error);if(!initial)notify('অর্ডার নোটিফিকেশন সমস্যা: '+error.message);return}const rows=data||[];if(initial){knownOrderIds=new Set(rows.map(o=>String(o.id)));return}const fresh=rows.filter(o=>!knownOrderIds.has(String(o.id)));rows.forEach(o=>knownOrderIds.add(String(o.id)));if(fresh.length){unseenOrders+=fresh.length;updateOrderBadges();const names=fresh.map(o=>o.order_number||o.customer_name||'New order').join(', ');notify('🔔 নতুন অর্ডার এসেছে: '+names);if('Notification'in window&&Notification.permission==='granted'){fresh.forEach(o=>{try{new Notification('Wajiha Fusion — নতুন অর্ডার',{body:(o.order_number||'Order')+' · '+(o.customer_name||'Customer')})}catch(e){console.warn(e)}})}if(!$('#ordersTab').classList.contains('hidden'))await loadOrders()}}catch(e){console.error('Order notification polling error:',e);if(!initial)notify('নোটিফিকেশন চেক করা যাচ্ছে না')}}
+  async function pollNewOrders(initial=false){try{const {data,error}=await db.from('customer_orders').select('id,order_number,customer_name').order('created_at',{ascending:false}).limit(100);if(error){console.error('Order notification check failed:',error);if(!initial)notify('অর্ডার নোটিফিকেশন সমস্যা: '+error.message);return}const rows=data||[];if(initial){knownOrderIds=new Set(rows.map(o=>String(o.id)));return}const fresh=rows.filter(o=>!knownOrderIds.has(String(o.id)));rows.forEach(o=>knownOrderIds.add(String(o.id)));if(fresh.length){unseenOrders+=fresh.length;updateOrderBadges();const names=fresh.map(o=>o.order_number||o.customer_name||'New order').join(', ');notify('🔔 নতুন অর্ডার এসেছে: '+names);if(!$('#ordersTab').classList.contains('hidden'))await loadOrders()}}catch(e){console.error('Order notification polling error:',e);if(!initial)notify('নোটিফিকেশন চেক করা যাচ্ছে না')}}
   async function startOrderNotifications(){if(orderPollTimer)clearInterval(orderPollTimer);knownOrderIds=new Set();await pollNewOrders(true);orderPollTimer=setInterval(()=>pollNewOrders(false),10000);}
 
-
-   // Admin PWA Web Push subscription
-  const wfPushUrl=cfg.adminPushUrl;
-  function wfB64ToBytes(value){const pad='='.repeat((4-value.length%4)%4);const raw=atob(value.replace(/-/g,'+').replace(/_/g,'/')+pad);return Uint8Array.from(raw,c=>c.charCodeAt(0))}
-  async function wfSendAdminPush(title,body,tag){
-    try{
-      const {data:{session}}=await db.auth.getSession();
-      if(!session)return;
-      await fetch(wfPushUrl+'/api/push/send-admin',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({title,body,tag})});
-    }catch(error){console.warn('Admin push send failed:',error)}
-  }
-  const wfFirebaseConfig={apiKey:"AIzaSyBH7G4S7KpI5b-0RN7lLVcBxmMX1fg_Mmg",authDomain:"wajiha-fusion-8f325.firebaseapp.com",projectId:"wajiha-fusion-8f325",storageBucket:"wajiha-fusion-8f325.firebasestorage.app",messagingSenderId:"615401040029",appId:"1:615401040029:web:bf39f433a5407e11158c74"};
-  const wfFirebaseVapidKey="BObhtdrI4iy4pp13M4bYdylNZ2URvl0Z1vpkqDpvbInKhhnvJ7WipZvy7WNS__7Etoqo6hxGglotr-KzE6lHYtk";
-  async function wfEnablePush(event){
-    const buttons=[...document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop')];
-    const setState=enabled=>buttons.forEach(b=>{b.textContent=enabled?'NOTIFICATIONS ON':'NOTIFICATIONS OFF';b.setAttribute('aria-pressed',String(enabled));b.classList.toggle('wf-push-on',enabled)});
-    try{
-      buttons.forEach(b=>{b.disabled=true;b.textContent='PLEASE WAIT…'});
-      const {data:{session}}=await db.auth.getSession();
-      if(!session)throw new Error('আবার Admin Login করুন');
-      if(!('serviceWorker'in navigator)||!('Notification'in window)||!window.firebase)throw new Error('Firebase Notification library load হয়নি। Refresh করুন।');
-      if(!firebase.apps.length)firebase.initializeApp(wfFirebaseConfig);
-      const messaging=firebase.messaging();
-      const registration=await navigator.serviceWorker.ready;
-      const statusRes=await fetch(wfPushUrl+'/api/push/fcm-status',{headers:{authorization:'Bearer '+session.access_token}});
-      const status=await statusRes.json().catch(()=>({}));
-      if(!statusRes.ok)throw new Error(status.error||'Notification status check failed');
-      if(status.enabled){
-        const token=await messaging.getToken({vapidKey:wfFirebaseVapidKey,serviceWorkerRegistration:registration});
-        if(token){
-          const off=await fetch(wfPushUrl+'/api/push/fcm-unsubscribe',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({token})});
-          const offData=await off.json().catch(()=>({}));
-          if(!off.ok)throw new Error(offData.error||'Notification বন্ধ করা যায়নি');
-          await messaging.deleteToken().catch(()=>{});
-        }
-        setState(false);notify('Admin Push Notification বন্ধ করা হয়েছে');return;
-      }
-      const permission=await Notification.requestPermission();
-      if(permission!=='granted')throw new Error('Notification permission দেওয়া হয়নি');
-      const token=await messaging.getToken({vapidKey:wfFirebaseVapidKey,serviceWorkerRegistration:registration});
-      if(!token)throw new Error('Firebase token পাওয়া যায়নি।');
-      const response=await fetch(wfPushUrl+'/api/push/fcm-subscribe',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({token})});
-      const result=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(result.error||'FCM token save হয়নি');
-      setState(true);notify('Android Push Notification চালু হয়েছে');
-    }catch(error){console.error('Firebase Admin Push setup failed:',error);notify(error.message||'Push চালু করা যায়নি');setState(false)}
-    finally{buttons.forEach(b=>b.disabled=false)}
-  }
-  document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop').forEach(btn=>btn.addEventListener('click',wfEnablePush));
-  async function wfRestorePushButtonState(){
-    const buttons=[...document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop')];if(!buttons.length)return;
-    const setState=enabled=>buttons.forEach(btn=>{btn.textContent=enabled?'NOTIFICATIONS ON':'NOTIFICATIONS OFF';btn.setAttribute('aria-pressed',String(enabled));btn.classList.toggle('wf-push-on',enabled)});
-    try{
-      const {data:{session}}=await db.auth.getSession();if(!session){setState(false);return}
-      const response=await fetch(wfPushUrl+'/api/push/fcm-status',{headers:{authorization:'Bearer '+session.access_token}});
-      const result=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(result.error||'Notification status check failed');
-      setState(!!result.enabled);
-    }catch(e){console.warn('Firebase push state check failed:',e);setState(false)}
-  }
-  wfRestorePushButtonState();
 
   // Premium notification center
  const WF_NOTICE_KEY='wf_admin_notifications_v1';let wfNotices=[],wfSeen={orders:new Set(),reviews:new Set(),messages:new Set(),registrations:new Set()},wfTimer=null;
  const wfLoadNotices=()=>{try{const x=JSON.parse(localStorage.getItem(WF_NOTICE_KEY)||'[]');return Array.isArray(x)?x:[]}catch{return []}};
  function wfSaveNotices(){try{localStorage.setItem(WF_NOTICE_KEY,JSON.stringify(wfNotices.slice(0,100)))}catch(e){console.warn(e)}}
  function wfRenderNotices(){const n=wfNotices.filter(x=>!x.read).length,b=$('#wfNoticeBadge'),list=$('#wfNoticeList');if(b){b.textContent=n>99?'99+':String(n);b.classList.toggle('hidden',!n)}if(!list)return;list.innerHTML=wfNotices.length?wfNotices.slice(0,50).map(x=>'<button type="button" class="wf-notice-item '+(x.read?'is-read':'is-unread')+'" data-notice-id="'+esc(x.id)+'"><span class="wf-notice-symbol">'+(x.type==='order'?'▣':(x.type==='customer'||x.type==='registration')?'♙':x.type==='review'?'★':'✉')+'</span><span class="wf-notice-copy"><strong>'+esc(x.title)+'</strong><small>'+esc(x.body)+'</small><time>'+esc(new Date(x.created_at).toLocaleString())+'</time></span><i class="wf-notice-dot"></i></button>').join(''):'<p class="wf-notice-empty">No notifications yet</p>';list.querySelectorAll('[data-notice-id]').forEach(x=>x.onclick=()=>wfOpenNotice(x.dataset.noticeId))}
- function wfAddNotice(x){if(wfNotices.some(n=>n.id===x.id))return;wfNotices.unshift({...x,read:false,created_at:x.created_at||new Date().toISOString()});wfNotices=wfNotices.slice(0,100);wfSaveNotices();wfRenderNotices();const t=$('#adminToast');if(t){t.textContent='🔔 '+x.title;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}wfSendAdminPush('Wajiha Fusion — '+x.title,x.body,'wf-'+x.type+'-'+String(x.target||x.id));if(!['order','customer','registration'].includes(x.type)&&'Notification'in window&&Notification.permission==='granted'){try{new Notification('Wajiha Fusion — '+x.title,{body:x.body})}catch(e){console.warn(e)}}}
+ function wfAddNotice(x){if(wfNotices.some(n=>n.id===x.id))return;wfNotices.unshift({...x,read:false,created_at:x.created_at||new Date().toISOString()});wfNotices=wfNotices.slice(0,100);wfSaveNotices();wfRenderNotices();const t=$('#adminToast');if(t){t.textContent='🔔 '+x.title;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}wfSendAdminPush('Wajiha Fusion — '+x.title,x.body,'wf-'+x.type+'-'+String(x.target||x.id));}
  function wfOpenNotice(id){const n=wfNotices.find(x=>x.id===id);if(!n)return;n.read=true;wfSaveNotices();wfRenderNotices();$('#wfNoticePanel')?.classList.add('hidden');const tab=n.type==='registration'?'dashboard':n.type==='order'||n.type==='customer'?'orders':n.type==='review'?'reviews':'faqhelp';document.querySelector('[data-tab="'+tab+'"]')?.click();setTimeout(()=>{const sel=n.type==='order'?'[data-order-invoice="'+CSS.escape(String(n.target))+'"]':n.type==='review'?'[data-review-save="'+CSS.escape(String(n.target))+'"]':n.type==='message'?'[data-thread="'+CSS.escape(String(n.target))+'"]':null;const el=sel?document.querySelector(sel):null;if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('wf-notice-highlight');setTimeout(()=>el.classList.remove('wf-notice-highlight'),2000)}},500)}
  async function wfPollNotices(initial=false){
   try{
