@@ -81,10 +81,10 @@
 </section>
 <section id="aiColorDetectionTab" class="admin-card hidden wf-ai-color-tool">
  <div class="card-heading"><div><p class="eyebrow">SMART PRODUCT TOOL</p><h2>AI Color Detection</h2><p class="muted">Product image থেকে প্রধান রং শনাক্ত করে ছোট, পরিষ্কার নাম সাজেস্ট করবে।</p></div><span class="wf-ai-pill">COLOR SCANNER</span></div>
- <div class="wf-ai-upload"><label for="wfAiColorFiles">UPLOAD PRODUCT IMAGE(S)</label><input id="wfAiColorFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple><small>একটি ছবি দিয়ে Single Detection, একাধিক ছবি দিয়ে Bulk Detection।</small></div>
+ <div class="wf-ai-assign"><label for="wfAiColorProduct">SELECT PRODUCT</label><select id="wfAiColorProduct"><option value="">Select a product</option></select><div id="wfAiProductPreview" class="wf-ai-product-preview"><span class="muted">Product নির্বাচন করলে তার ছবি এখানে দেখা যাবে।</span></div><small>Products-এ আগে থেকে থাকা ছবিই ব্যবহার হবে। আলাদা করে Upload বা Import করতে হবে না।</small></div>
  <div class="wf-ai-actions"><button id="wfAiDetectSingle" class="gold-btn" type="button">DETECT SINGLE</button><button id="wfAiDetectBulk" class="outline-btn" type="button">DETECT BULK</button><span id="wfAiColorStatus" class="status" aria-live="polite"></span></div>
  <div id="wfAiColorResults" class="wf-ai-results"></div>
- <div class="wf-ai-assign"><label for="wfAiColorProduct">ASSIGN DETECTED COLORS TO PRODUCT</label><select id="wfAiColorProduct"><option value="">Select a product</option></select><button id="wfAiApplyColors" class="gold-btn" type="button">SAVE COLORS TO PRODUCT</button><small>সেভ করার আগে নামগুলো edit করতে পারবেন। Bulk Detection-এ প্রতিটি ছবির রং আলাদাভাবে দেখাবে; Save করার সময় নির্বাচিত Product-এ যোগ হবে।</small></div>
+ <div class="wf-ai-assign"><label>DETECTED COLORS</label><button id="wfAiApplyColors" class="gold-btn" type="button">SAVE COLORS TO PRODUCT</button><small>রঙের নাম Save করার আগে edit করতে পারবেন। Bulk Detection নির্বাচিত Product-এর সব সংরক্ষিত ছবি scan করবে।</small></div>
 </section>
 <section id="productStatsTab" class="admin-card hidden">
  <div class="card-heading"><div><p class="eyebrow">STORE INVENTORY</p><h2>Product Statistics</h2><p class="muted">Supabase থেকে live product count</p></div><button id="refreshProductStatsBtn" class="outline-btn" type="button">↻ REFRESH</button></div>
