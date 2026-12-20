@@ -45,8 +45,8 @@ async function sendTelegram(env,payload){
  const record=payload.record||payload.new||payload;
  const type=String(payload.type||payload.table||"order").toLowerCase();
  let title="🔔 Wajiha Fusion — নতুন আপডেট",lines=[];
- if(type.includes("order")||record.order_number||record.customer_name){title="🛍️ Wajiha Fusion — নতুন অর্ডার";lines=["Order: "+(record.order_number||record.id||"New"),"Customer: "+(record.customer_name||"N/A"),"Phone: "+(record.customer_phone||"N/A"),"Total: "+(record.total_amount??record.total??"N/A"),"Status: "+(record.status||"New")];}
- else if(type.includes("review")){title="⭐ Wajiha Fusion — নতুন Review";lines=["Customer: "+(record.reviewer_name||"Customer"),"Review: "+String(record.review||"").slice(0,500)];}
+ if(type.includes("review")){title="⭐ Wajiha Fusion — নতুন Review";lines=["Customer: "+(record.reviewer_name||"Customer"),"Order: "+(record.order_number||"N/A"),"Rating: "+(record.rating?("⭐".repeat(Math.max(1,Math.min(5,Number(record.rating))))):"N/A"),"Review: "+String(record.review||"").slice(0,500)];}
+ else if(type.includes("order")||record.order_number||record.customer_name){title="🛍️ Wajiha Fusion — নতুন অর্ডার";lines=["Order: "+(record.order_number||record.id||"New"),"Customer: "+(record.customer_name||"N/A"),"Phone: "+(record.customer_phone||"N/A"),"Total: "+(record.total_amount??record.total??"N/A"),"Status: "+(record.status||"New")];}
  else if(type.includes("signup")||type.includes("customer")){title="👤 Wajiha Fusion — নতুন Customer";lines=["Customer ID: "+(record.user_id||record.id||"N/A")];}
  else if(type.includes("message")||type.includes("help")){title="✉️ Wajiha Fusion — নতুন FAQ Message";lines=["Message: "+String(record.message||"").slice(0,500)];}
  else {lines=[String(payload.message||"Telegram test successful").slice(0,800)];}
