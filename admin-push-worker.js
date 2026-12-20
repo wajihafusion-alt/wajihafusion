@@ -48,7 +48,7 @@ async function telegramApi(env,method,body){
 async function telegramWebhookSecret(env){
  if(!env.PUSH_WEBHOOK_SECRET)throw new Error("Push webhook secret is not configured");
  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(env.PUSH_WEBHOOK_SECRET));
- return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+ return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
 }
 async function ensureTelegramWebhook(env){
  const secret=await telegramWebhookSecret(env);
