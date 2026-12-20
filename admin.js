@@ -402,7 +402,18 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
     const buttons=[...document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop')];if(!buttons.length)return;
     const setState=enabled=>buttons.forEach(btn=>{btn.textContent=enabled?'NOTIFICATIONS ENABLED':'ENABLE NOTIFICATIONS';btn.setAttribute('aria-pressed',String(enabled))});
     if(!('Notification'in window)||Notification.permission!=='granted'||!('serviceWorker'in navigator)||!window.firebase){setState(false);return}
-    try{if(!firebase.apps.length)firebase.initializeApp(wfFirebaseConfig);const registration=await navigator.serviceWorker.ready;const token=await firebase.messaging().getToken({vapidKey:wfFirebaseVapidKey,serviceWorkerRegistration:registration});setState(!!token)}catch(e){console.warn('Firebase push state restore failed:',e);setState(false)}
+    try{
+      const {data:{session}}=await db.auth.getSession();
+      if(!session){setState(false);return}
+      if(!firebase.apps.length)firebase.initializeApp(wfFirebaseConfig);
+      const registration=await navigator.serviceWorker.ready;
+      const token=await firebase.messaging().getToken({vapidKey:wfFirebaseVapidKey,serviceWorkerRegistration:registration});
+      if(!token){setState(false);return}
+      const response=await fetch(wfPushUrl+'/api/push/fcm-subscribe',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({token})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||'FCM token save হয়নি');
+      setState(true);
+    }catch(e){console.warn('Firebase push state restore/save failed:',e);setState(false);notify(e.message||'Push token Save হয়নি')}
   }
   wfRestorePushButtonState();
 
