@@ -849,3 +849,20 @@
 .wf-ai-swatch{display:flex;align-items:center;gap:6px;background:#1a1a1a;padding:6px;border-radius:8px}
 .wf-ai-swatch i{width:24px;height:24px;border-radius:50%;border:1px solid #777;display:block}
 .wf-ai-swatch input{width:112px;max-width:32vw;background:transparent;color:#eee;border:0;border-bottom:1px solid #66532e;padding:5px;font-size:11px}
+
+/* AI Color Detection mobile layout and saved-product image preview */
+.wf-ai-color-tool,.wf-ai-color-tool *{box-sizing:border-box;min-width:0}
+.wf-ai-color-tool{width:100%;max-width:100%;overflow:hidden}
+.wf-ai-color-tool .card-heading{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.wf-ai-color-tool .card-heading>div{flex:1 1 220px}
+.wf-ai-product-preview{display:flex;gap:9px;flex-wrap:wrap;max-width:100%;overflow:hidden}
+.wf-ai-product-preview img{width:clamp(58px,18vw,92px);height:clamp(72px,23vw,112px);object-fit:cover;border-radius:9px;border:1px solid #66532e}
+.wf-ai-color-tool .wf-ai-assign select,.wf-ai-color-tool button{width:100%;max-width:100%;min-height:46px}
+.wf-ai-color-tool .wf-ai-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wf-ai-color-tool .wf-ai-actions .status{grid-column:1/-1;overflow-wrap:anywhere}
+.wf-ai-color-tool .wf-ai-result,.wf-ai-color-tool .wf-ai-assign{width:100%;max-width:100%;overflow:hidden}
+.wf-ai-color-tool .wf-ai-swatches{max-width:100%}
+.wf-ai-color-tool .wf-ai-swatch{max-width:100%;flex:1 1 125px}
+.wf-ai-color-tool .wf-ai-swatch input{width:100%;min-width:0;max-width:100%}
+.wf-ai-color-tool small,.wf-ai-color-tool .muted,.wf-ai-color-tool .status{overflow-wrap:anywhere}
+@media(max-width:600px){.wf-ai-color-tool{padding:14px!important}.wf-ai-color-tool .wf-ai-assign{padding:14px;margin:12px 0}.wf-ai-color-tool .wf-ai-actions{grid-template-columns:1fr}.wf-ai-color-tool .wf-ai-actions button{width:100%}.wf-ai-color-tool .wf-ai-swatch{flex-basis:100%}.wf-ai-color-tool .wf-ai-swatch input{font-size:13px}}
