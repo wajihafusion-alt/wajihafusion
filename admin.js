@@ -372,51 +372,37 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
       await fetch(wfPushUrl+'/api/push/send-admin',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({title,body,tag})});
     }catch(error){console.warn('Admin push send failed:',error)}
   }
+  const wfFirebaseConfig={apiKey:"AIzaSyBH7G4S7KpI5b-0RN7lLVcBxmMX1fg_Mmg",authDomain:"wajiha-fusion-8f325.firebaseapp.com",projectId:"wajiha-fusion-8f325",storageBucket:"wajiha-fusion-8f325.firebasestorage.app",messagingSenderId:"615401040029",appId:"1:615401040029:web:bf39f433a5407e11158c74"};
+  const wfFirebaseVapidKey="BObhtdrI4iy4pp13M4bYdylNZ2URvl0Z1vpkqDpvbInKhhnvJ7WipZvy7WNS__7Etoqo6hxGglotr-KzE6lHYtk";
   async function wfEnablePush(event){
-    const btn=event?.currentTarget||$('#wfEnablePush');
-    if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){notify('এই ডিভাইসে Web Push সমর্থিত নয়');return}
+    const buttons=[...document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop')];
+    const btn=event?.currentTarget||buttons[0];
+    if(!('serviceWorker'in navigator)||!('Notification'in window)||!window.firebase){notify('Firebase Notification library load হয়নি। Refresh করুন।');return}
     try{
-      btn.disabled=true;btn.textContent='PLEASE WAIT…';
+      buttons.forEach(b=>{b.disabled=true;b.textContent='PLEASE WAIT…'});
       const permission=await Notification.requestPermission();
-      if(permission!=='granted'){notify('Notification permission দেওয়া হয়নি');return}
+      if(permission!=='granted')throw new Error('Notification permission দেওয়া হয়নি');
       const {data:{session}}=await db.auth.getSession();
-      if(!session){notify('আবার Admin Login করুন');return}
+      if(!session)throw new Error('আবার Admin Login করুন');
+      if(!firebase.apps.length)firebase.initializeApp(wfFirebaseConfig);
+      const messaging=firebase.messaging();
       const registration=await navigator.serviceWorker.ready;
-      const keyResponse=await fetch(wfPushUrl+'/api/push/public-key');
-      if(!keyResponse.ok)throw new Error('Push server পাওয়া যায়নি');
-      const {publicKey}=await keyResponse.json();
-      if(!publicKey)throw new Error('Push key পাওয়া যায়নি');
-      const expectedKey=wfB64ToBytes(publicKey);
-      let subscription=await registration.pushManager.getSubscription();
-      if(subscription){
-        const existingKey=subscription.options?.applicationServerKey;
-        const existingBytes=existingKey?new Uint8Array(existingKey):null;
-        const keyMatches=!!existingBytes&&existingBytes.length===expectedKey.length&&existingBytes.every((byte,index)=>byte===expectedKey[index]);
-        if(!keyMatches){
-          await subscription.unsubscribe();
-          subscription=null;
-        }
-      }
-      if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:expectedKey});
-      const response=await fetch(wfPushUrl+'/api/push/subscribe',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify(subscription.toJSON())});
-      const result=await response.json();
-      if(!response.ok)throw new Error(result.error||'Subscription save হয়নি');
-      btn.textContent='NOTIFICATIONS ENABLED';notify('Admin Push Notification চালু হয়েছে');
-    }catch(error){console.error('Admin Push setup failed:',error);notify(error.message||'Push চালু করা যায়নি');}
-    finally{btn.disabled=false;if(btn.textContent==='PLEASE WAIT…')btn.textContent='ENABLE NOTIFICATIONS'}
+      const token=await messaging.getToken({vapidKey:wfFirebaseVapidKey,serviceWorkerRegistration:registration});
+      if(!token)throw new Error('Firebase token পাওয়া যায়নি।');
+      const response=await fetch(wfPushUrl+'/api/push/fcm-subscribe',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({token})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||'FCM token save হয়নি');
+      buttons.forEach(b=>{b.textContent='NOTIFICATIONS ENABLED';b.setAttribute('aria-pressed','true')});
+      notify('Android Push Notification চালু হয়েছে');
+    }catch(error){console.error('Firebase Admin Push setup failed:',error);notify(error.message||'Push চালু করা যায়নি');buttons.forEach(b=>b.textContent='ENABLE NOTIFICATIONS')}
+    finally{buttons.forEach(b=>b.disabled=false)}
   }
   document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop').forEach(btn=>btn.addEventListener('click',wfEnablePush));
-  // Restore the persistent button state after the Admin PWA is reopened.
   async function wfRestorePushButtonState(){
-    const buttons=[...document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop')];
-    if(!buttons.length)return;
-    const setState=(enabled)=>buttons.forEach(btn=>{btn.textContent=enabled?'NOTIFICATIONS ENABLED':'ENABLE NOTIFICATIONS';btn.setAttribute('aria-pressed',String(enabled));});
-    if(!('Notification'in window)||Notification.permission!=='granted'||!('serviceWorker'in navigator)||!('PushManager'in window)){setState(false);return;}
-    try{
-      const registration=await navigator.serviceWorker.ready;
-      const subscription=await registration.pushManager.getSubscription();
-      setState(!!subscription);
-    }catch(error){console.warn('Could not restore admin push state:',error);setState(false);}
+    const buttons=[...document.querySelectorAll('#wfEnablePush,#wfEnablePushDesktop')];if(!buttons.length)return;
+    const setState=enabled=>buttons.forEach(btn=>{btn.textContent=enabled?'NOTIFICATIONS ENABLED':'ENABLE NOTIFICATIONS';btn.setAttribute('aria-pressed',String(enabled))});
+    if(!('Notification'in window)||Notification.permission!=='granted'||!('serviceWorker'in navigator)||!window.firebase){setState(false);return}
+    try{if(!firebase.apps.length)firebase.initializeApp(wfFirebaseConfig);const registration=await navigator.serviceWorker.ready;const token=await firebase.messaging().getToken({vapidKey:wfFirebaseVapidKey,serviceWorkerRegistration:registration});setState(!!token)}catch(e){console.warn('Firebase push state restore failed:',e);setState(false)}
   }
   wfRestorePushButtonState();
 
