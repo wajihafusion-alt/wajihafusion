@@ -154,7 +154,8 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    products=all;
    renderAdminProducts();
    wfBadgeControlRender();
-   wfMarketingPopulateProducts();\n   wfAiPopulateProducts();
+   wfMarketingPopulateProducts();
+   wfAiPopulateProducts();
   }catch(error){
    if(host)host.textContent='Products load failed: '+(error.message||'Unknown error');
    console.error('Admin products load failed:',error);
