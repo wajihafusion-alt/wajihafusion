@@ -1942,3 +1942,9 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 
 /* Custom badge entered in Admin > Badge Management */
 .wf-storefront-product-badge{display:inline-flex;align-self:flex-start;align-items:center;max-width:100%;margin:0 0 2px;padding:5px 10px;border-radius:7px;background:#e8e7f7;color:#51427b;border:1px solid #d8d5ef;font-size:10px;font-weight:800;line-height:1.2;letter-spacing:.035em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Tighten the empty vertical space between product title and price */
+.product-info{gap:6px}
+.product-info h3{min-height:0!important;margin:0 0 2px!important}
+.product-info .product-price{margin:0!important}
+@media(max-width:650px){.product-info{gap:5px}.product-info h3{min-height:0!important;margin-bottom:2px!important}}
