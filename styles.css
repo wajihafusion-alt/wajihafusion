@@ -1939,3 +1939,6 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .product-add-cart{background:#e8e7f7!important;color:#51427b!important;border:1px solid #d8d5ef!important;box-shadow:0 3px 10px rgba(119,114,185,.10)}
 .product-add-cart:hover{background:#dedcf3!important}
 .product-add-cart:active{background:#d5d2ee!important}
+
+/* Custom badge entered in Admin > Badge Management */
+.wf-storefront-product-badge{display:inline-flex;align-self:flex-start;align-items:center;max-width:100%;margin:0 0 2px;padding:5px 10px;border-radius:7px;background:#e8e7f7;color:#51427b;border:1px solid #d8d5ef;font-size:10px;font-weight:800;line-height:1.2;letter-spacing:.035em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
