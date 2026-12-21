@@ -1968,3 +1968,20 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
  .product-card>.product-price{margin:10px 10px 0!important;gap:6px}
  .product-card>.product-add-cart{width:calc(100% - 20px);margin:10px 10px 10px!important;min-height:44px}
 }
+
+/* Product description: compact readable layout and lavender See More control */
+.wf-description-section{margin:18px 0 20px;padding:16px 16px 12px;border:1px solid #eeeaf8;border-radius:16px;background:#fff;box-shadow:0 4px 16px rgba(79,61,125,.045)}
+.wf-description-title{margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid #eeeaf5;color:#51427b;font-size:clamp(17px,4.5vw,21px);font-weight:750;line-height:1.3}
+.wf-description-section .product-description{color:#302d39;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.wf-description-section .product-description p{margin:0 0 9px}
+.wf-description-section .product-description ul,.wf-description-section .product-description ol{margin:8px 0 10px;padding-left:22px}
+.wf-description-section .product-description li{padding-left:2px;margin:0 0 5px;line-height:1.55}
+.wf-description-section .product-description h1,.wf-description-section .product-description h2,.wf-description-section .product-description h3,.wf-description-section .product-description h4{margin:12px 0 7px;line-height:1.35}
+.wf-description-section .product-description.wf-description-collapsed{max-height:230px;overflow:hidden;position:relative;mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 100%)}
+.wf-description-section .product-description.wf-description-expanded{max-height:none;overflow:visible;mask-image:none;-webkit-mask-image:none}
+.wf-description-toggle{display:flex;align-items:center;justify-content:center;gap:9px;min-width:142px;margin:10px auto 0;padding:9px 18px;border:1px solid #d8d5ef;border-radius:999px;background:#e8e7f7;color:#51427b;font-size:14px;font-weight:750;line-height:1.2;cursor:pointer;transition:background .2s,transform .2s}
+.wf-description-toggle span{font-size:19px;line-height:12px}
+.wf-description-toggle:hover{background:#dedcf3}
+.wf-description-toggle:active{transform:scale(.98)}
+.wf-description-toggle[hidden]{display:none!important}
+@media(max-width:650px){.wf-description-section{margin:14px 0 18px;padding:13px 13px 10px;border-radius:14px}.wf-description-section .product-description{font-size:13px;line-height:1.6}.wf-description-section .product-description.wf-description-collapsed{max-height:190px}.wf-description-title{margin-bottom:10px;padding-bottom:8px}}
