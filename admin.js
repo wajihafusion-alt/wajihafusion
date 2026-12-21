@@ -79,13 +79,13 @@
  function wfActivateAdminTab(tab,addHistory=false){if(!tab)return;if(addHistory)history.pushState({...history.state,wfAdminTab:tab},'',location.pathname+location.search+'#'+tab);document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));['dashboard','products','productStats','badgeControl','wfBulkPrice','wfVideoManager','bundles','categories','banner','orders','supplier','reviews','referrals','marketingStudio'].forEach(k=>$('#'+k+'Tab')?.classList.toggle('hidden',k!==tab));if(tab==='dashboard')loadDashboard();if(tab==='productStats')loadProductStats();if(tab==='wfVideoManager')wfVideoRender();if(tab==='bundles')loadBundles();if(tab==='reviews')loadAdminReviews();if(tab==='referrals')loadReferralOverview();if(tab==='orders'){unseenOrders=0;updateOrderBadges();loadOrders()}}
  window.addEventListener('popstate',()=>{const tab=history.state?.wfAdminTab||'dashboard';wfActivateAdminTab(tab,false)});
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{wfActivateAdminTab(b.dataset.tab,true)}));
- $('#wfColorEditNav')?.addEventListener('click',()=>{
+ document.querySelectorAll('[data-open-color-edit]').forEach(button=>button.addEventListener('click',()=>{
   const panel=$('#wfColorOnlyPanel');if(!panel)return;
   panel.classList.remove('hidden');
   const btn=$('#wfOpenColorOnly');if(btn)btn.textContent='CLOSE COLOR EDIT';
   wfColorOnlyRender();
   panel.scrollIntoView({behavior:'smooth',block:'start'});
- });
+ }));
  async function loadDashboard(){
  const host=$('#wfRecentOrders');if(!host)return;host.innerHTML='<p>Loading recent orders…</p>';
  const {data,error,count}=await db.from('customer_orders').select('*',{count:'exact'}).order('created_at',{ascending:false}).limit(200);
