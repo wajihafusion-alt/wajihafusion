@@ -2023,3 +2023,20 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 @media(max-width:650px){
  .product-card>h3{font-size:clamp(13px,3.6vw,16px)!important;line-height:1.3!important;font-weight:600!important}
 }
+
+
+/* Premium lavender Add to Cart button with a shopping cart icon */
+.product-card>.product-add-cart{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+ min-height:46px!important;padding:11px 14px!important;border:1px solid #d6c7f1!important;border-radius:15px!important;
+ background:linear-gradient(135deg,#f1ecff 0%,#e4d9fb 52%,#d8c8f3 100%)!important;color:#56358b!important;
+ font-family:'Manrope','Hind Siliguri',sans-serif!important;font-size:clamp(13px,3.7vw,15px)!important;
+ font-weight:800!important;letter-spacing:-.015em!important;line-height:1.15!important;
+ box-shadow:0 5px 14px rgba(104,72,158,.13),inset 0 1px 0 rgba(255,255,255,.9)!important;
+ transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important;
+}
+.product-card>.product-add-cart .wf-cart-button-icon{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.product-card>.product-add-cart:hover:not(:disabled){background:linear-gradient(135deg,#e9ddff 0%,#d7c4f4 55%,#cbb3ee 100%)!important;box-shadow:0 8px 18px rgba(104,72,158,.2),inset 0 1px 0 rgba(255,255,255,.95)!important;transform:translateY(-1px)}
+.product-card>.product-add-cart:active:not(:disabled){transform:scale(.985)}
+.product-card>.product-add-cart:disabled{opacity:.65;cursor:not-allowed}
+@media(max-width:650px){.product-card>.product-add-cart{min-height:43px!important;border-radius:13px!important;gap:7px!important;font-size:13px!important}.product-card>.product-add-cart .wf-cart-button-icon{width:17px;height:17px;flex-basis:17px}}
