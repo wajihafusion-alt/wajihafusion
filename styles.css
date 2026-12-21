@@ -1934,3 +1934,8 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .product-add-cart:disabled{opacity:.55;cursor:not-allowed}
 .product-image .card-dots,.product-image .quick-view,.product-image .new-arrival-badge,.product-image .discount-badge{display:none!important}
 @media(max-width:650px){.product-card{border-radius:15px}.product-info{gap:8px;padding:10px 10px 12px}.product-add-cart{min-height:42px;border-radius:12px}}
+
+/* Add to Cart button uses Wajiha Fusion's storefront lavender palette */
+.product-add-cart{background:#e8e7f7!important;color:#51427b!important;border:1px solid #d8d5ef!important;box-shadow:0 3px 10px rgba(119,114,185,.10)}
+.product-add-cart:hover{background:#dedcf3!important}
+.product-add-cart:active{background:#d5d2ee!important}
