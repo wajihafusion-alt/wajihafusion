@@ -1952,3 +1952,6 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 /* Custom badges with optional emoji, overlaid on the product image */
 .product-image{position:relative}
 .product-image .wf-badge-overlay{position:absolute;top:12px;left:12px;z-index:3;display:inline-flex;align-items:center;max-width:calc(100% - 76px);margin:0;padding:7px 11px;border-radius:9px;background:#e8e7f7;color:#51427b;border:1px solid #d8d5ef;box-shadow:0 3px 10px rgba(65,49,110,.12);font-size:11px;font-weight:800;line-height:1.2;letter-spacing:.025em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Make the percentage-off label clearly red */
+.product-info .product-price .product-discount{color:#e11d48!important;font-weight:800}
