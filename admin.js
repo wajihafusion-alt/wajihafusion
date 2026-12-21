@@ -222,6 +222,13 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
     return '<article class="wf-color-only-row" data-color-only-row="'+esc(p.id)+'"><img src="'+esc(img)+'" alt="'+esc(p.name||'Product')+'" loading="lazy"><div class="wf-color-only-copy"><strong>'+esc(p.name||'Unnamed Product')+'</strong><small>Code: '+esc(p.product_code||'No code')+'</small><div class="wf-color-only-current">Current: '+(colors?esc(colors):'No colors')+'</div><div class="wf-color-only-edit"><input type="text" data-color-only-input value="'+esc(colors)+'" placeholder="Black, Navy, Maroon" aria-label="Colors for '+esc(p.name||'product')+'"><button type="button" data-color-only-save="'+esc(p.id)+'">SAVE COLOR</button></div></div></article>';
    }).join('')||'<p class="muted">কোনো Product পাওয়া যায়নি।</p>';
   }
+  $('#wfOpenColorOnly')?.addEventListener('click',()=>{
+   const panel=$('#wfColorOnlyPanel');if(!panel)return;
+   panel.classList.toggle('hidden');
+   const open=!panel.classList.contains('hidden');
+   $('#wfOpenColorOnly').textContent=open?'CLOSE COLOR EDIT':'COLOR EDIT';
+   if(open){wfColorOnlyRender();$('#wfColorOnlySearch')?.focus();panel.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
   $('#wfColorOnlySearch')?.addEventListener('input',wfColorOnlyRender);
   $('#wfColorOnlyList')?.addEventListener('click',async e=>{
    const btn=e.target.closest('[data-color-only-save]');if(!btn)return;
