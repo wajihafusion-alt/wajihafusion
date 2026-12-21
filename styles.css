@@ -1985,3 +1985,35 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 .wf-description-toggle:active{transform:scale(.98)}
 .wf-description-toggle[hidden]{display:none!important}
 @media(max-width:650px){.wf-description-section{margin:14px 0 18px;padding:13px 13px 10px;border-radius:14px}.wf-description-section .product-description{font-size:13px;line-height:1.45}.wf-description-section .product-description.wf-description-collapsed{max-height:190px}.wf-description-title{margin-bottom:10px;padding-bottom:8px}}
+
+
+/* Premium editorial typography for storefront product cards */
+.product-card>h3,
+.product-info h3{
+  font-family:'Playfair Display','Noto Serif Bengali',Georgia,serif!important;
+  font-size:clamp(15px,4.05vw,19px)!important;
+  font-weight:600!important;
+  line-height:1.32!important;
+  letter-spacing:-.018em!important;
+  color:#302443!important;
+  text-wrap:pretty;
+}
+.product-card>.product-price,
+.product-info .product-price{
+  font-family:'Manrope','Hind Siliguri',sans-serif!important;
+  font-weight:800!important;
+  letter-spacing:-.025em;
+}
+.product-card>.product-price .old-price,
+.product-info .product-price .old-price{
+  font-family:'Manrope','Hind Siliguri',sans-serif!important;
+  font-weight:500!important;
+  letter-spacing:0;
+}
+@media(max-width:650px){
+  .product-card>h3,.product-info h3{
+    font-size:clamp(15px,4.1vw,18px)!important;
+    line-height:1.34!important;
+    letter-spacing:-.015em!important;
+  }
+}
