@@ -227,7 +227,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    const btn=e.target.closest('[data-color-only-save]');if(!btn)return;
    const id=String(btn.dataset.colorOnlySave),row=btn.closest('[data-color-only-row]'),input=row?.querySelector('[data-color-only-input]'),p=products.find(x=>String(x.id)===id);
    if(!p||!input)return;
-   const colors=[...new Map(input.value.split(/[，,;]+|\\r?\\n+/).map(x=>x.trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
+   const colors=[...new Map(input.value.split(/[，,;]+/).map(x=>x.trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
    btn.disabled=true;const status=$('#wfColorOnlyStatus');if(status)status.textContent='শুধু Color Save হচ্ছে...';
    try{
     const {error}=await db.from('products').update({colors}).eq('id',id);
