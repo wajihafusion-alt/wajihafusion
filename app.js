@@ -236,7 +236,7 @@ function setHero(i){if(!heroImages.length)return;heroIndex=(i+heroImages.length)
     // Preserve supplier line breaks and format compact bullet-separated descriptions.
     source=source.replace(/\r\n?/g,'\n').replace(/[ \t]*\n[ \t]*/g,'<br>');
     source=source.replace(/\s*•\s*/g,'<br>• ');
-    source=source.replace(/\s+(?=(?:✨\s*)?(?:জামা|ওড়না|ওড়না|পায়জামা|পায়জামা)\s*:)/gu,'<br><br>');
+    source=source.replace(/\s+(?=(?:✨\s*)?(?:জামা|ওড়না|ওড়না|পায়জামা|পায়জামা)\s*:)/gu,'<br>');
     source=source.replace(/\s+(?=🧕|👖|🌷|📏|👕|🧵|🔥|📌|✅|☀️|🌟)/gu,'<br>');
     source=source.replace(/\s+(?=(?:3-6\s*M|1-2Y|3-4Y|5-6Y|7-8Y|9-10Y|11-12Y|13-14Y)\s*=)/gi,'<br>');
     return '<section class="wf-description-section"><h3 class="wf-description-title">Description</h3><div class="product-description wf-description-collapsed">'+safeDescription(source)+'</div><button type="button" class="wf-description-toggle" aria-expanded="false">See More <span aria-hidden="true">⌄</span></button><button type="button" class="wf-modal-share" id="wfModalShare">↗ Share Product</button></section>';
