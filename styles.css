@@ -1955,3 +1955,16 @@ body{background:#fbfaff;color:#25243a;font-family:'Manrope','DM Sans',sans-serif
 
 /* Make the percentage-off label clearly red */
 .product-info .product-price .product-discount{color:#e11d48!important;font-weight:800}
+
+/* Product card spacing: compact title/price, clear gap before cart button */
+.product-card{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.product-card>h3{font-size:clamp(14px,3.8vw,19px)!important;line-height:1.28!important;font-weight:600!important;margin:12px 12px 0!important;min-height:0!important}
+.product-card>.product-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px;margin:12px 12px 0!important;line-height:1.25}
+.product-card>.product-price .old-price{margin-left:0}
+.product-card>.product-price .product-discount{color:#e11d48!important}
+.product-card>.product-add-cart{flex:0 0 auto;width:calc(100% - 24px);margin:12px 12px 12px!important;min-height:46px}
+@media(max-width:650px){
+ .product-card>h3{font-size:clamp(14px,4vw,18px)!important;line-height:1.28!important;margin:11px 10px 0!important}
+ .product-card>.product-price{margin:10px 10px 0!important;gap:6px}
+ .product-card>.product-add-cart{width:calc(100% - 20px);margin:10px 10px 10px!important;min-height:44px}
+}
