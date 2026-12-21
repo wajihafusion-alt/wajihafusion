@@ -21,7 +21,7 @@
 <p class="sidebar-caption">MAIN MENU</p>
 <nav class="admin-side-nav">
 <button class="tab active" data-tab="products"><span>▦</span>Dashboard / Products</button>
-<button class="tab" data-tab="aiColorDetection"><span>◉</span>AI Color Detection</button>
+<button id="wfColorEditNav" class="tab" data-tab="products"><span>✎</span>Color Edit</button>
 <button class="tab" data-tab="productStats"><span>▤</span>Product Statistics</button>
 <button class="tab" data-tab="wfVideoManager"><span>▶</span>Product Video Links</button>
 <button class="tab" data-tab="wfBulkPrice"><span>৳</span>Bulk Price Update</button>
@@ -78,16 +78,6 @@
   <button type="button" data-quick="banner"><b>◀</b>Write Announcement</button><button type="button" data-quick="referrals"><b>✚</b>Referral & Wallet</button><button type="button" data-quick="supplier"><b>◈</b>Supplier Products</button>
  </div></section>
  <section class="wf-recent-card"><div class="wf-section-head"><h3>🛒 &nbsp;Recent Orders</h3><button type="button" data-quick="orders">View All →</button></div><div id="wfRecentOrders" class="wf-recent-table"><p>Loading recent orders…</p></div></section>
-</section>
-<section id="aiColorDetectionTab" class="admin-card hidden wf-ai-color-tool">
- <div class="wf-ai-header"><div class="wf-ai-header-icon">◉</div><div><p class="eyebrow">SMART PRODUCT TOOL</p><h2>AI Color Detection</h2><p class="muted">ছবির পোশাকের অংশে ট্যাপ করুন—সেই জায়গার রং বিশ্লেষণ করে নাম দেখাবে।</p></div></div>
- <div class="wf-ai-product-select"><label for="wfAiColorProduct">SELECT PRODUCT</label><select id="wfAiColorProduct"><option value="">Select a product</option></select></div>
- <div id="wfAiProductPreview" class="wf-ai-product-preview"><span class="muted">Product নির্বাচন করলে তার ছবি এখানে দেখা যাবে।</span></div>
- <div class="wf-ai-detect-actions"><button id="wfAiDetectSingle" class="gold-btn" type="button">DETECT SINGLE</button><button id="wfAiDetectBulk" class="outline-btn" type="button">DETECT BULK</button></div>
- <p id="wfAiColorStatus" class="wf-ai-status" aria-live="polite"></p>
- <div class="wf-ai-detected-heading"><span>◉</span><strong>DETECTED COLORS</strong></div>
- <div id="wfAiColorResults" class="wf-ai-results"><p class="muted">Product নির্বাচন করে Detect চাপুন।</p></div>
- <div class="wf-ai-save"><button id="wfAiApplyColors" class="gold-btn" type="button">SAVE COLORS TO PRODUCT</button><small>Save করার আগে রঙের নাম edit করতে পারবেন। আলাদা Picture Upload বা Import প্রয়োজন নেই।</small></div>
 </section>
 <section id="productStatsTab" class="admin-card hidden">
  <div class="card-heading"><div><p class="eyebrow">STORE INVENTORY</p><h2>Product Statistics</h2><p class="muted">Supabase থেকে live product count</p></div><button id="refreshProductStatsBtn" class="outline-btn" type="button">↻ REFRESH</button></div>
