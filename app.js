@@ -233,9 +233,12 @@ function setHero(i){if(!heroImages.length)return;heroIndex=(i+heroImages.length)
   }
   function renderProductDescription(value){
     let source=String(value||'').replace(/সাদামন\s*শপ/g,'Wajiha Fusion');
-    // Supplier descriptions are sometimes stored as one long line; restore readable breaks.
+    // Preserve supplier line breaks and format compact bullet-separated descriptions.
+    source=source.replace(/\r\n?/g,'\n').replace(/[ \t]*\n[ \t]*/g,'<br>');
+    source=source.replace(/\s*•\s*/g,'<br>• ');
+    source=source.replace(/\s+(?=(?:✨\s*)?(?:জামা|ওড়না|ওড়না|পায়জামা|পায়জামা)\s*:)/gu,'<br><br>');
+    source=source.replace(/\s+(?=🧕|👖|🌷|📏|👕|🧵|🔥|📌|✅|☀️|🌟)/gu,'<br>');
     source=source.replace(/\s+(?=(?:3-6\s*M|1-2Y|3-4Y|5-6Y|7-8Y|9-10Y|11-12Y|13-14Y)\s*=)/gi,'<br>');
-    source=source.replace(/\s+(?=📏|👕|🧵|🔥|📌|✅|☀️|🌟)/gu,'<br>');
     return '<section class="wf-description-section"><h3 class="wf-description-title">Description</h3><div class="product-description wf-description-collapsed">'+safeDescription(source)+'</div><button type="button" class="wf-description-toggle" aria-expanded="false">See More <span aria-hidden="true">⌄</span></button><button type="button" class="wf-modal-share" id="wfModalShare">↗ Share Product</button></section>';
   }
   async function shareProduct(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const url=new URL(location.href);url.searchParams.set('product',String(p.id));const shareUrl=url.toString();const text=`${p.name} — ${money(p.special_price||p.regular_price)} | Wajiha Fusion`;try{if(navigator.share){await navigator.share({title:p.name,text,url:shareUrl})}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareUrl);toast('Product link copied')}else{const field=document.createElement('textarea');field.value=shareUrl;document.body.appendChild(field);field.select();document.execCommand('copy');field.remove();toast('Product link copied')}}catch(err){if(err?.name!=='AbortError')toast('Share করা যায়নি। আবার চেষ্টা করুন।')}}
