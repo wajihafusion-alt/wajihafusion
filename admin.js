@@ -163,7 +163,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    wfColorOnlyRender();
    wfBadgeControlRender();
    wfMarketingPopulateProducts();
-   wfAiPopulateProducts();
+   // AI Color Detection was removed; no AI product population call is needed.
   }catch(error){
    if(host)host.textContent='Products load failed: '+(error.message||'Unknown error');
    console.error('Admin products load failed:',error);
