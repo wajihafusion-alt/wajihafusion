@@ -226,7 +226,8 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    host.innerHTML=rows.map(p=>{
     const img=(Array.isArray(p.product_images)?p.product_images[0]:'')||p.image_url||'https://placehold.co/90x110/171717/c8a45d?text=WF';
     const colors=Array.isArray(p.colors)?p.colors.join(', '):'';
-    return '<article class="wf-color-only-row" data-color-only-row="'+esc(p.id)+'"><img src="'+esc(img)+'" alt="'+esc(p.name||'Product')+'" loading="lazy"><div class="wf-color-only-copy"><strong>'+esc(p.name||'Unnamed Product')+'</strong><small>Code: '+esc(p.product_code||'No code')+'</small><div class="wf-color-only-current">Current: '+(colors?esc(colors):'No colors')+'</div><div class="wf-color-only-edit"><input type="text" data-color-only-input value="'+esc(colors)+'" placeholder="Black, Navy, Maroon" aria-label="Colors for '+esc(p.name||'product')+'"><button type="button" data-color-only-save="'+esc(p.id)+'">SAVE COLOR</button></div></div></article>';
+    const noColor=!colors;
+    return '<article class="wf-color-only-row" data-color-only-row="'+esc(p.id)+'"><img src="'+esc(img)+'" alt="'+esc(p.name||'Product')+'" loading="lazy"><div class="wf-color-only-copy"><strong>'+esc(p.name||'Unnamed Product')+'</strong><small>Code: '+esc(p.product_code||'No code')+'</small><div class="wf-color-only-current">Current: '+(colors?esc(colors):'No Color')+'</div><div class="wf-color-only-options" role="group" aria-label="Product color mode"><button type="button" class="wf-color-only-option '+(!noColor?'active':'')+'" data-color-only-mode="color" aria-pressed="'+(!noColor)+'">COLOR</button><button type="button" class="wf-color-only-option '+(noColor?'active':'')+'" data-color-only-clear="'+esc(p.id)+'" aria-pressed="'+noColor+'">NO COLOR</button></div><div class="wf-color-only-edit"><input type="text" data-color-only-input value="'+esc(colors)+'" placeholder="Black, Navy, Maroon" aria-label="Colors for '+esc(p.name||'product')+'" '+(noColor?'disabled':'')+'><button type="button" data-color-only-save="'+esc(p.id)+'" '+(noColor?'disabled':'')+'>SAVE COLOR</button></div></div></article>';
    }).join('')||'<p class="muted">কোনো Product পাওয়া যায়নি।</p>';
   }
   $('#wfOpenColorOnly')?.addEventListener('click',()=>{
@@ -238,11 +239,36 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
   });
   $('#wfColorOnlySearch')?.addEventListener('input',wfColorOnlyRender);
   $('#wfColorOnlyList')?.addEventListener('click',async e=>{
+   const clearBtn=e.target.closest('[data-color-only-clear]');
+   if(clearBtn){
+    const id=String(clearBtn.dataset.colorOnlyClear),p=products.find(x=>String(x.id)===id);
+    if(!p)return;
+    clearBtn.disabled=true;const status=$('#wfColorOnlyStatus');if(status)status.textContent='No Color Save হচ্ছে...';
+    try{
+     const {error}=await db.from('products').update({colors:[]}).eq('id',id);
+     if(error)throw error;
+     p.colors=[];
+     if(status)status.textContent=(p.product_code||p.name)+' — No Color সেট হয়েছে।';
+     notify('Product No Color করা হয়েছে');
+     wfColorOnlyRender();renderAdminProducts();
+    }catch(err){if(status)status.textContent='No Color Save হয়নি: '+(err.message||err)}
+    finally{clearBtn.disabled=false}
+    return;
+   }
+   const modeBtn=e.target.closest('[data-color-only-mode="color"]');
+   if(modeBtn){
+    const row=modeBtn.closest('[data-color-only-row]'),input=row?.querySelector('[data-color-only-input]'),save=row?.querySelector('[data-color-only-save]');
+    if(input){input.disabled=false;input.focus()}if(save)save.disabled=false;
+    row?.querySelectorAll('[data-color-only-mode],[data-color-only-clear]').forEach(b=>{const active=b===modeBtn;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
+    return;
+   }
    const btn=e.target.closest('[data-color-only-save]');if(!btn)return;
    const id=String(btn.dataset.colorOnlySave),row=btn.closest('[data-color-only-row]'),input=row?.querySelector('[data-color-only-input]'),p=products.find(x=>String(x.id)===id);
    if(!p||!input)return;
    const colors=[...new Map(input.value.split(/[，,;]+/).map(x=>x.trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
-   btn.disabled=true;const status=$('#wfColorOnlyStatus');if(status)status.textContent='শুধু Color Save হচ্ছে...';
+   const status=$('#wfColorOnlyStatus');
+   if(!colors.length){if(status)status.textContent='Color খালি রাখতে চাইলে NO COLOR নির্বাচন করুন।';return}
+   btn.disabled=true;if(status)status.textContent='শুধু Color Save হচ্ছে...';
    try{
     const {error}=await db.from('products').update({colors}).eq('id',id);
     if(error)throw error;
