@@ -218,18 +218,26 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
 
  function wfProductCategoryId(p){if(p.category_id!==undefined&&p.category_id!==null&&p.category_id!=='')return String(p.category_id);const name=String(p.category||'').trim().toLowerCase();return String(cats.find(c=>String(c.name||'').trim().toLowerCase()===name)?.id||'')}
  function wfRenderProductCategoryFilter(){const select=$('#wfProductCategoryFilter');if(!select)return;const counts=new Map();let uncategorized=0;for(const p of products){const id=wfProductCategoryId(p);if(id)counts.set(id,(counts.get(id)||0)+1);else uncategorized++}const options=[['all','All Products',products.length],...cats.filter(c=>c.is_active!==false).map(c=>[String(c.id),c.name||'Category',counts.get(String(c.id))||0])];if(uncategorized)options.push(['uncategorized','No Category',uncategorized]);select.innerHTML=options.map(([id,name,count])=>'<option value="'+esc(id)+'">'+esc(name)+' ('+count+')</option>').join('');if(!options.some(x=>x[0]===productCategoryFilter))productCategoryFilter='all';select.value=productCategoryFilter}
+   let wfColorOnlyMode='color';
    function wfColorOnlyRender(){
-   const host=$('#wfColorOnlyList');if(!host)return;
-   const q=String($('#wfColorOnlySearch')?.value||'').trim().toLowerCase();
-   const rows=products.filter(p=>!q||String(p.name||'').toLowerCase().includes(q)||String(p.product_code||'').toLowerCase().includes(q));
-   const count=$('#wfColorOnlyCount');if(count)count.textContent=rows.length+' Products';
-   host.innerHTML=rows.map(p=>{
-    const img=(Array.isArray(p.product_images)?p.product_images[0]:'')||p.image_url||'https://placehold.co/90x110/171717/c8a45d?text=WF';
-    const colors=Array.isArray(p.colors)?p.colors.join(', '):'';
-    const noColor=!colors;
-    return '<article class="wf-color-only-row" data-color-only-row="'+esc(p.id)+'"><img src="'+esc(img)+'" alt="'+esc(p.name||'Product')+'" loading="lazy"><div class="wf-color-only-copy"><strong>'+esc(p.name||'Unnamed Product')+'</strong><small>Code: '+esc(p.product_code||'No code')+'</small><div class="wf-color-only-current">Current: '+(colors?esc(colors):'No Color')+'</div><div class="wf-color-only-options" role="group" aria-label="Product color mode"><button type="button" class="wf-color-only-option '+(!noColor?'active':'')+'" data-color-only-mode="color" aria-pressed="'+(!noColor)+'">COLOR</button><button type="button" class="wf-color-only-option '+(noColor?'active':'')+'" data-color-only-clear="'+esc(p.id)+'" aria-pressed="'+noColor+'">NO COLOR</button></div><div class="wf-color-only-edit"><input type="text" data-color-only-input value="'+esc(colors)+'" placeholder="Black, Navy, Maroon" aria-label="Colors for '+esc(p.name||'product')+'" '+(noColor?'disabled':'')+'><button type="button" data-color-only-save="'+esc(p.id)+'" '+(noColor?'disabled':'')+'>SAVE COLOR</button></div></div></article>';
-   }).join('')||'<p class="muted">কোনো Product পাওয়া যায়নি।</p>';
-  }
+    const host=$('#wfColorOnlyList');if(!host)return;
+    const q=String($('#wfColorOnlySearch')?.value||'').trim().toLowerCase();
+    const rows=products.filter(p=>{
+     const hasColor=Array.isArray(p.colors)&&p.colors.some(x=>String(x||'').trim());
+     return (wfColorOnlyMode==='color'?hasColor:!hasColor)&&(!q||String(p.name||'').toLowerCase().includes(q)||String(p.product_code||'').toLowerCase().includes(q));
+    });
+    const count=$('#wfColorOnlyCount');if(count)count.textContent=rows.length+' Products';
+    host.innerHTML=rows.map(p=>{
+     const img=(Array.isArray(p.product_images)?p.product_images[0]:'')||p.image_url||'https://placehold.co/90x110/171717/c8a45d?text=WF';
+     const colors=Array.isArray(p.colors)?p.colors.join(', '):'';
+     return '<article class="wf-color-only-row" data-color-only-row="'+esc(p.id)+'"><img src="'+esc(img)+'" alt="'+esc(p.name||'Product')+'" loading="lazy"><div class="wf-color-only-copy"><strong>'+esc(p.name||'Unnamed Product')+'</strong><small>Code: '+esc(p.product_code||'No code')+'</small><div class="wf-color-only-current">'+(colors?'Current: '+esc(colors):'No Color Added')+'</div><div class="wf-color-only-edit"><input type="text" data-color-only-input value="'+esc(colors)+'" placeholder="Black, Navy, Maroon" aria-label="Colors for '+esc(p.name||'product')+'"><button type="button" data-color-only-save="'+esc(p.id)+'">'+(colors?'UPDATE COLOR':'ADD COLOR')+'</button></div></div></article>';
+    }).join('')||(wfColorOnlyMode==='color'?'<p class="muted">কোনো Color দেওয়া Product পাওয়া যায়নি।</p>':'<p class="muted">সব Product-এ Color দেওয়া আছে।</p>');
+   }
+   document.querySelectorAll('[data-color-list-tab]').forEach(tab=>tab.addEventListener('click',()=>{
+    wfColorOnlyMode=tab.dataset.colorListTab==='none'?'none':'color';
+    document.querySelectorAll('[data-color-list-tab]').forEach(item=>{const active=item===tab;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active))});
+    wfColorOnlyRender();
+   }));
   $('#wfOpenColorOnly')?.addEventListener('click',()=>{
    const panel=$('#wfColorOnlyPanel');if(!panel)return;
    panel.classList.toggle('hidden');
@@ -239,35 +247,12 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
   });
   $('#wfColorOnlySearch')?.addEventListener('input',wfColorOnlyRender);
   $('#wfColorOnlyList')?.addEventListener('click',async e=>{
-   const clearBtn=e.target.closest('[data-color-only-clear]');
-   if(clearBtn){
-    const id=String(clearBtn.dataset.colorOnlyClear),p=products.find(x=>String(x.id)===id);
-    if(!p)return;
-    clearBtn.disabled=true;const status=$('#wfColorOnlyStatus');if(status)status.textContent='No Color Save হচ্ছে...';
-    try{
-     const {error}=await db.from('products').update({colors:[]}).eq('id',id);
-     if(error)throw error;
-     p.colors=[];
-     if(status)status.textContent=(p.product_code||p.name)+' — No Color সেট হয়েছে।';
-     notify('Product No Color করা হয়েছে');
-     wfColorOnlyRender();renderAdminProducts();
-    }catch(err){if(status)status.textContent='No Color Save হয়নি: '+(err.message||err)}
-    finally{clearBtn.disabled=false}
-    return;
-   }
-   const modeBtn=e.target.closest('[data-color-only-mode="color"]');
-   if(modeBtn){
-    const row=modeBtn.closest('[data-color-only-row]'),input=row?.querySelector('[data-color-only-input]'),save=row?.querySelector('[data-color-only-save]');
-    if(input){input.disabled=false;input.focus()}if(save)save.disabled=false;
-    row?.querySelectorAll('[data-color-only-mode],[data-color-only-clear]').forEach(b=>{const active=b===modeBtn;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
-    return;
-   }
    const btn=e.target.closest('[data-color-only-save]');if(!btn)return;
    const id=String(btn.dataset.colorOnlySave),row=btn.closest('[data-color-only-row]'),input=row?.querySelector('[data-color-only-input]'),p=products.find(x=>String(x.id)===id);
    if(!p||!input)return;
    const colors=[...new Map(input.value.split(/[，,;]+/).map(x=>x.trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
    const status=$('#wfColorOnlyStatus');
-   if(!colors.length){if(status)status.textContent='Color খালি রাখতে চাইলে NO COLOR নির্বাচন করুন।';return}
+   if(!colors.length){if(status)status.textContent='কমপক্ষে একটি Color লিখুন।';return}
    btn.disabled=true;if(status)status.textContent='শুধু Color Save হচ্ছে...';
    try{
     const {error}=await db.from('products').update({colors}).eq('id',id);
@@ -279,6 +264,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    }catch(err){if(status)status.textContent='Color Save হয়নি: '+(err.message||err)}
    finally{btn.disabled=false}
   });
+ 
 function renderAdminProducts(){const list=$('#adminProductList');const mode=list?.dataset.viewMode||'grid';list?.classList.toggle('wf-products-list-view',mode==='list');wfRenderProductCategoryFilter();const shown=products.filter(p=>productCategoryFilter==='all'||(productCategoryFilter==='uncategorized'?!wfProductCategoryId(p):wfProductCategoryId(p)===productCategoryFilter));$('#adminProductList').innerHTML=shown.map(p=>{const image=(p.product_images||[])[0]||p.image_url||'https://placehold.co/300x360/171717/c8a45d?text=WF',photos=Array.isArray(p.product_images)?p.product_images.length:(p.image_url?1:0);return `<article class="wf-admin-product-card" data-open-product="${esc(p.id)}" tabindex="0" role="button" aria-label="View all details for ${esc(p.name||'Product')}"><div class="wf-admin-product-image-wrap"><img class="wf-admin-product-image" src="${esc(image)}" alt="${esc(p.name||'Product')}" loading="lazy"><span class="wf-admin-product-photo-count">▧ ${photos} photos</span><label class="wf-bulk-product-check" title="Select product for bulk colors" onclick="event.stopPropagation()"><input type="checkbox" data-bulk-product="${esc(p.id)}" ${wfBulkColorSelected.has(String(p.id))?'checked':''}></label></div><div class="wf-admin-product-copy"><strong>${esc(p.name||'Product')}</strong><small>Code: ${esc(p.product_code||'No code')}</small><div class="wf-admin-product-meta"><b>${money(p.special_price||p.regular_price)}</b><span>${(p.colors||[]).length} colors · ${(p.sizes||[]).length} sizes</span></div><span class="wf-admin-product-status">${p.is_active?'Active':'Hidden'}</span><div class="row-actions"><button type="button" data-edit="${esc(p.id)}">EDIT / VIEW ALL</button><button type="button" class="product-delete-text" data-delete="${esc(p.id)}" title="Delete product" aria-label="Delete product">DELETE</button></div></div></article>`}).join('')||'<p class="muted">এই Category-তে কোনো Product নেই।</p>';$('#adminProductList').querySelectorAll('[data-open-product]').forEach(card=>{const open=()=>editProduct(card.dataset.openProduct);card.addEventListener('click',e=>{if(e.target.closest('button,label,input'))return;open()});card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});$('#adminProductList').querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',()=>editProduct(btn.dataset.edit)));$('#adminProductList').querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteProduct(btn.dataset.delete)));$('#adminProductList').querySelectorAll('[data-bulk-product]').forEach(input=>input.addEventListener('change',()=>{const id=String(input.dataset.bulkProduct);if(input.checked)wfBulkColorSelected.add(id);else wfBulkColorSelected.delete(id);wfBulkColorCount()}));wfBulkColorCount()}
 
   // Bulk price update is intentionally limited to one exact Product Name + Category group at a time.
