@@ -90,7 +90,13 @@
  <div class="wf-color-only-head"><div><p class="eyebrow">SAFE PRODUCT EDITOR</p><h3 id="wfColorOnlyTitle">Color Only Edit</h3><p class="muted">ছবি দেখে Product নির্বাচন করুন। এখানে শুধু Color পরিবর্তন হবে।</p></div><span id="wfColorOnlyCount" class="wf-color-only-count">0 Products</span></div>
  <div class="wf-color-only-tabs" role="tablist" aria-label="Filter products by color status"><button type="button" class="wf-color-only-tab active" data-color-list-tab="color" role="tab" aria-selected="true">COLOR</button><button type="button" class="wf-color-only-tab" data-color-list-tab="none" role="tab" aria-selected="false">NO COLOR</button></div><label class="wf-color-only-search" for="wfColorOnlySearch">SEARCH PRODUCT</label>
  <input id="wfColorOnlySearch" type="search" placeholder="Product Name বা Code লিখুন...">
- <div id="wfColorOnlyList" class="wf-color-only-list"><p class="muted">Product লোড হচ্ছে...</p></div>
+ <div id="wfColorOnlyBulk" class="wf-color-only-bulk hidden">
+ <div class="wf-color-only-bulk-top"><strong>BULK ADD COLOR</strong><span id="wfColorOnlySelectedCount">0 selected</span></div>
+ <div class="wf-color-only-bulk-actions"><button type="button" id="wfColorOnlySelectAll" class="wf-color-only-select-btn">SELECT ALL</button><button type="button" id="wfColorOnlyClearSelection" class="wf-color-only-select-btn">CLEAR</button></div>
+ <div class="wf-color-only-bulk-entry"><input id="wfColorOnlyBulkInput" type="text" placeholder="Example: Black, Navy, Maroon" aria-label="Colors to add to selected products"><button type="button" id="wfColorOnlyBulkSave">ADD TO SELECTED</button></div>
+ <small>Select multiple products from the NO COLOR list, enter color names, then apply.</small>
+</div>
+<div id="wfColorOnlyList" class="wf-color-only-list"><p class="muted">Product লোড হচ্ছে...</p></div>
  <p id="wfColorOnlyStatus" class="status" aria-live="polite"></p>
 </section>
 <style>
@@ -110,6 +116,19 @@
 .wf-color-only-copy strong{display:block;line-height:1.35;overflow-wrap:anywhere;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:750;letter-spacing:-.015em;color:#f5f0e4}
 .wf-color-only-copy small{display:block;margin-top:4px;opacity:.7;font-size:11px;letter-spacing:.045em;color:#d9cfb8}
 .wf-color-only-current{font-size:12px;margin:8px 0;color:#d8bd78;overflow-wrap:anywhere;line-height:1.45}
+.wf-color-only-bulk{margin:0 0 14px;padding:13px;border:1px solid rgba(216,189,120,.3);border-radius:13px;background:linear-gradient(145deg,rgba(212,175,55,.09),rgba(0,0,0,.18))}
+.wf-color-only-bulk.hidden{display:none}
+.wf-color-only-bulk-top,.wf-color-only-bulk-actions,.wf-color-only-bulk-entry{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wf-color-only-bulk-top strong{font-size:10px;letter-spacing:.15em;color:#e6ce8c}
+#wfColorOnlySelectedCount{font-size:11px;color:#d9c58f}
+.wf-color-only-bulk-actions{margin:9px 0}
+.wf-color-only-select-btn{border:1px solid rgba(216,189,120,.3);border-radius:8px;padding:7px 10px;background:#17130e;color:#e7d39a;font-size:10px;font-weight:800;letter-spacing:.08em}
+.wf-color-only-bulk-entry input{min-width:0;flex:1;height:42px;padding:9px 11px;border:1px solid rgba(216,189,120,.3);border-radius:9px;background:#100e0b;color:#f7f0df;font-size:13px}
+.wf-color-only-bulk-entry button{min-height:42px;padding:9px 12px;border:1px solid #e4c66f;border-radius:9px;background:linear-gradient(135deg,#f0d987,#d4af37 52%,#b88a24);color:#1b160b;font-size:10px;font-weight:900;letter-spacing:.05em;white-space:nowrap}
+.wf-color-only-bulk small{display:block;margin-top:8px;color:rgba(245,239,222,.6);font-size:10px;line-height:1.4}
+.wf-color-only-check{display:flex;align-items:center;gap:6px;margin:0 0 7px;color:#e7d39a;font-size:10px;font-weight:800;letter-spacing:.08em}
+.wf-color-only-check input{width:17px;height:17px;accent-color:#d4af37}
+@media(max-width:370px){.wf-color-only-bulk-entry{flex-direction:column;align-items:stretch}.wf-color-only-bulk-entry button{width:100%}}
 .wf-color-only-tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0 14px}
 .wf-color-only-tab{min-height:43px;border:1px solid rgba(216,189,120,.3);border-radius:11px;background:rgba(255,255,255,.025);color:#d8c99f;font-size:11px;font-weight:900;letter-spacing:.14em;transition:all .18s}
 .wf-color-only-tab.active{border-color:#e2c66f;background:linear-gradient(135deg,#f0d987 0%,#d4af37 52%,#b88a24 100%);color:#1b160b;box-shadow:0 4px 13px rgba(212,175,55,.18),inset 0 1px 0 rgba(255,255,255,.45)}
@@ -179,5 +198,5 @@
 </div></section>
 </main>
 <div id="adminToast" class="admin-toast"></div>
-<script src="config.js"></script><script src="wf-invoice.js?v=20261206-receiptbutton1"></script><script src="admin.js?v=20261222-color-list-tabs1"></script><script src="supplier.js?v=20261208-importcolors1"></script><script src="faq-admin.js?v=20261206-faqmanagement1"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./admin-sw.js").catch(console.error));}</script>
+<script src="config.js"></script><script src="wf-invoice.js?v=20261206-receiptbutton1"></script><script src="admin.js?v=20261223-bulk-color1"></script><script src="supplier.js?v=20261208-importcolors1"></script><script src="faq-admin.js?v=20261206-faqmanagement1"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./admin-sw.js").catch(console.error));}</script>
 </body></html>
