@@ -219,6 +219,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  function wfProductCategoryId(p){if(p.category_id!==undefined&&p.category_id!==null&&p.category_id!=='')return String(p.category_id);const name=String(p.category||'').trim().toLowerCase();return String(cats.find(c=>String(c.name||'').trim().toLowerCase()===name)?.id||'')}
  function wfRenderProductCategoryFilter(){const select=$('#wfProductCategoryFilter');if(!select)return;const counts=new Map();let uncategorized=0;for(const p of products){const id=wfProductCategoryId(p);if(id)counts.set(id,(counts.get(id)||0)+1);else uncategorized++}const options=[['all','All Products',products.length],...cats.filter(c=>c.is_active!==false).map(c=>[String(c.id),c.name||'Category',counts.get(String(c.id))||0])];if(uncategorized)options.push(['uncategorized','No Category',uncategorized]);select.innerHTML=options.map(([id,name,count])=>'<option value="'+esc(id)+'">'+esc(name)+' ('+count+')</option>').join('');if(!options.some(x=>x[0]===productCategoryFilter))productCategoryFilter='all';select.value=productCategoryFilter}
    let wfColorOnlyMode='color';
+   const wfColorOnlySelected=new Set();
    function wfColorOnlyRender(){
     const host=$('#wfColorOnlyList');if(!host)return;
     const q=String($('#wfColorOnlySearch')?.value||'').trim().toLowerCase();
@@ -227,14 +228,17 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
      return (wfColorOnlyMode==='color'?hasColor:!hasColor)&&(!q||String(p.name||'').toLowerCase().includes(q)||String(p.product_code||'').toLowerCase().includes(q));
     });
     const count=$('#wfColorOnlyCount');if(count)count.textContent=rows.length+' Products';
+    const bulk=$('#wfColorOnlyBulk');if(bulk)bulk.classList.toggle('hidden',wfColorOnlyMode!=='none');
+    const selectedCount=$('#wfColorOnlySelectedCount');if(selectedCount)selectedCount.textContent=wfColorOnlySelected.size+' selected';
     host.innerHTML=rows.map(p=>{
      const img=(Array.isArray(p.product_images)?p.product_images[0]:'')||p.image_url||'https://placehold.co/90x110/171717/c8a45d?text=WF';
      const colors=Array.isArray(p.colors)?p.colors.join(', '):'';
-     return '<article class="wf-color-only-row" data-color-only-row="'+esc(p.id)+'"><img src="'+esc(img)+'" alt="'+esc(p.name||'Product')+'" loading="lazy"><div class="wf-color-only-copy"><strong>'+esc(p.name||'Unnamed Product')+'</strong><small>Code: '+esc(p.product_code||'No code')+'</small><div class="wf-color-only-current">'+(colors?'Current: '+esc(colors):'No Color Added')+'</div><div class="wf-color-only-edit"><input type="text" data-color-only-input value="'+esc(colors)+'" placeholder="Black, Navy, Maroon" aria-label="Colors for '+esc(p.name||'product')+'"><button type="button" data-color-only-save="'+esc(p.id)+'">'+(colors?'UPDATE COLOR':'ADD COLOR')+'</button></div></div></article>';
+     return '<article class="wf-color-only-row" data-color-only-row="'+esc(p.id)+'">'+(wfColorOnlyMode==='none'?'<label class="wf-color-only-check"><input type="checkbox" data-color-only-select="'+esc(p.id)+'" '+(wfColorOnlySelected.has(String(p.id))?'checked':'')+'> SELECT</label>':'')+'<img src="'+esc(img)+'" alt="'+esc(p.name||'Product')+'" loading="lazy"><div class="wf-color-only-copy"><strong>'+esc(p.name||'Unnamed Product')+'</strong><small>Code: '+esc(p.product_code||'No code')+'</small><div class="wf-color-only-current">'+(colors?'Current: '+esc(colors):'No Color Added')+'</div><div class="wf-color-only-edit"><input type="text" data-color-only-input value="'+esc(colors)+'" placeholder="Black, Navy, Maroon" aria-label="Colors for '+esc(p.name||'product')+'"><button type="button" data-color-only-save="'+esc(p.id)+'">'+(colors?'UPDATE COLOR':'ADD COLOR')+'</button></div></div></article>';
     }).join('')||(wfColorOnlyMode==='color'?'<p class="muted">কোনো Color দেওয়া Product পাওয়া যায়নি।</p>':'<p class="muted">সব Product-এ Color দেওয়া আছে।</p>');
    }
    document.querySelectorAll('[data-color-list-tab]').forEach(tab=>tab.addEventListener('click',()=>{
     wfColorOnlyMode=tab.dataset.colorListTab==='none'?'none':'color';
+    if(wfColorOnlyMode!=='none')wfColorOnlySelected.clear();
     document.querySelectorAll('[data-color-list-tab]').forEach(item=>{const active=item===tab;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active))});
     wfColorOnlyRender();
    }));
@@ -246,6 +250,38 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    if(open){wfColorOnlyRender();$('#wfColorOnlySearch')?.focus();panel.scrollIntoView({behavior:'smooth',block:'start'});}
   });
   $('#wfColorOnlySearch')?.addEventListener('input',wfColorOnlyRender);
+  $('#wfColorOnlyList')?.addEventListener('change',e=>{
+   const box=e.target.closest('[data-color-only-select]');if(!box)return;
+   const id=String(box.dataset.colorOnlySelect);
+   if(box.checked)wfColorOnlySelected.add(id);else wfColorOnlySelected.delete(id);
+   const count=$('#wfColorOnlySelectedCount');if(count)count.textContent=wfColorOnlySelected.size+' selected';
+  });
+  $('#wfColorOnlySelectAll')?.addEventListener('click',()=>{
+   document.querySelectorAll('#wfColorOnlyList [data-color-only-select]').forEach(box=>{box.checked=true;wfColorOnlySelected.add(String(box.dataset.colorOnlySelect))});
+   const count=$('#wfColorOnlySelectedCount');if(count)count.textContent=wfColorOnlySelected.size+' selected';
+  });
+  $('#wfColorOnlyClearSelection')?.addEventListener('click',()=>{
+   wfColorOnlySelected.clear();document.querySelectorAll('#wfColorOnlyList [data-color-only-select]').forEach(box=>box.checked=false);
+   const count=$('#wfColorOnlySelectedCount');if(count)count.textContent='0 selected';
+  });
+  $('#wfColorOnlyBulkSave')?.addEventListener('click',async()=>{
+   const ids=[...wfColorOnlySelected],input=$('#wfColorOnlyBulkInput'),btn=$('#wfColorOnlyBulkSave'),status=$('#wfColorOnlyStatus');
+   const colors=[...new Map(String(input?.value||'').split(/[，,;]+/).map(x=>x.trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
+   if(!ids.length){if(status)status.textContent='আগে NO COLOR list থেকে Product select করুন।';return}
+   if(!colors.length){if(status)status.textContent='এক বা একাধিক Color লিখুন।';input?.focus();return}
+   if(wfColorOnlyMode!=='none'){if(status)status.textContent='Bulk Add শুধু NO COLOR list-এ ব্যবহার করুন।';return}
+   btn.disabled=true;if(status)status.textContent=ids.length+'টি Product-এ Color যোগ হচ্ছে...';
+   try{
+    const {error}=await db.from('products').update({colors}).in('id',ids);
+    if(error)throw error;
+    products.forEach(p=>{if(ids.includes(String(p.id)))p.colors=colors});
+    wfColorOnlySelected.clear();if(input)input.value='';
+    if(status)status.textContent=ids.length+'টি Product-এ Color সফলভাবে যোগ হয়েছে।';
+    notify(ids.length+'টি Product-এ Color যোগ হয়েছে');
+    wfColorOnlyRender();renderAdminProducts();
+   }catch(err){if(status)status.textContent='Bulk Color Save হয়নি: '+(err.message||err)}
+   finally{btn.disabled=false}
+  });
   $('#wfColorOnlyList')?.addEventListener('click',async e=>{
    const btn=e.target.closest('[data-color-only-save]');if(!btn)return;
    const id=String(btn.dataset.colorOnlySave),row=btn.closest('[data-color-only-row]'),input=row?.querySelector('[data-color-only-input]'),p=products.find(x=>String(x.id)===id);
