@@ -263,9 +263,10 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    new MutationObserver(sync).observe(select,{childList:true,subtree:true,characterData:true});sync();
   });
  }
+ // All Admin category selects are present in admin.html at startup.
+ // Avoid observing the entire PWA document: frequent dashboard DOM updates
+ // can otherwise trigger unnecessary repeated scans and cause mobile jank.
  wfCategorySelectEnhance();
- const wfCategoryEnhanceObserver=new MutationObserver(()=>wfCategorySelectEnhance());
- wfCategoryEnhanceObserver.observe(document.body,{childList:true,subtree:true});
  function wfCategoryChangeRender(){
   const host=$('#wfCategoryChangeList');if(!host)return;
   const filter=$('#wfCategoryChangeFilter'),target=$('#wfCategoryChangeTarget');
