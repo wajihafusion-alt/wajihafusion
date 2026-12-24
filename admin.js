@@ -227,9 +227,41 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  $('#wfCategoryPickerOpen')?.addEventListener('click',wfCategoryPickerOpen);
  $('#wfCategoryPickerClose')?.addEventListener('click',wfCategoryPickerClose);
  $('#wfCategoryPickerCancel')?.addEventListener('click',wfCategoryPickerClose);
- $('#wfCategoryPickerApply')?.addEventListener('click',()=>{const select=$('#wfCategoryChangeTarget'),category=cats.find(c=>String(c.id)===wfCategoryPickerPending);if(!category){wfCategoryChangeStatus('নতুন Category নির্বাচন করুন।',true);return}select.value=String(category.id);wfCategoryPickerSync();wfCategoryPickerClose()});
+ $('#wfCategoryPickerApply')?.addEventListener('click',()=>{if(wfCategoryPickerActiveSelect){const select=wfCategoryPickerActiveSelect;if(![...select.options].some(o=>String(o.value)===String(wfCategoryPickerPending))){if(select.id==='pCategory'||select.id==='parentCategory'){wfCategoryChangeStatus('একটি Category নির্বাচন করুন।',true);return}}select.value=String(wfCategoryPickerPending);select.dispatchEvent(new Event('change',{bubbles:true}));wfCategoryPickerActiveSelect=null;wfCategoryPickerClose();return}const select=$('#wfCategoryChangeTarget'),category=cats.find(c=>String(c.id)===wfCategoryPickerPending);if(!category){wfCategoryChangeStatus('নতুন Category নির্বাচন করুন।',true);return}select.value=String(category.id);wfCategoryPickerSync();wfCategoryPickerClose()});
  $('#wfCategoryPickerModal')?.addEventListener('click',e=>{if(e.target?.id==='wfCategoryPickerModal')wfCategoryPickerClose()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wfCategoryPickerModal')?.classList.contains('hidden'))wfCategoryPickerClose()});
+
+ // Reuse the WF Signature category picker throughout Admin; supplier import stays native.
+ const wfCategorySelectIds=['pCategory','wfProductCategoryFilter','wfCategoryChangeFilter','wfBulkPriceCategory','wfVideoCategory','bundleCategoryFilter','parentCategory'];
+ let wfCategoryPickerActiveSelect=null;
+ function wfCategoryGenericRender(){
+  const host=$('#wfCategoryPickerList');if(!host||!wfCategoryPickerActiveSelect)return;
+  const select=wfCategoryPickerActiveSelect,available=[...select.options].filter(o=>!o.disabled);
+  host.innerHTML=available.map(o=>{const id=String(o.value),category=cats.find(c=>String(c.id)===id),selected=id===String(wfCategoryPickerPending),image=category?.image_url;return '<button type="button" class="wf-category-picker-item '+(selected?'selected':'')+'" data-wf-generic-choice="'+esc(id)+'"><span class="wf-category-picker-image">'+(image?'<img src="'+esc(image)+'" alt="" loading="lazy">':'<span aria-hidden="true">✧</span>')+'</span><span class="wf-category-picker-name">'+esc(o.textContent||'Category')+'</span><span class="wf-category-picker-radio">'+(selected?'✓':'')+'</span></button>'}).join('')||'<p class="muted">কোনো Category পাওয়া যায়নি।</p>';
+  host.querySelectorAll('[data-wf-generic-choice]').forEach(btn=>btn.addEventListener('click',()=>{wfCategoryPickerPending=String(btn.dataset.wfGenericChoice);wfCategoryGenericRender();const option=available.find(o=>String(o.value)===wfCategoryPickerPending),status=$('#wfCategoryPickerSelected');if(status)status.textContent=option?'Selected: '+option.textContent:'No category selected'}));
+ }
+ function wfCategoryGenericOpen(select,button){
+  wfCategoryPickerActiveSelect=select;wfCategoryPickerPending=String(select.value||'');wfCategoryGenericRender();
+  const selected=[...select.options].find(o=>String(o.value)===wfCategoryPickerPending),status=$('#wfCategoryPickerSelected'),title=$('#wfCategoryPickerTitle'),subtitle=$('#wfCategoryPickerModal .wf-category-picker-heading p');
+  if(status)status.textContent=selected?'Selected: '+selected.textContent:'Choose one category';
+  if(title)title.textContent=select.id==='pCategory'?'Product Category':select.id==='parentCategory'?'Parent Category':'Select Category';
+  if(subtitle)subtitle.textContent='Choose from your uploaded category collection';
+  const modal=$('#wfCategoryPickerModal');modal?.classList.remove('hidden');modal?.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ }
+ function wfCategorySelectEnhance(){
+  wfCategorySelectIds.forEach(id=>{const select=$('#'+id);if(!select||select.dataset.wfCategoryEnhanced==='1')return;
+   select.dataset.wfCategoryEnhanced='1';select.classList.add('wf-category-native-hidden');
+   const button=document.createElement('button');button.type='button';button.className='wf-category-picker-trigger wf-category-generic-trigger';button.dataset.forSelect=id;
+   button.innerHTML='<span class="wf-category-picker-preview">✧</span><span class="wf-category-generic-label">Choose a category</span><span class="wf-category-picker-chevron">⌄</span>';
+   select.insertAdjacentElement('afterend',button);
+   const sync=()=>{const option=select.options[select.selectedIndex],category=cats.find(c=>String(c.id)===String(select.value)),preview=button.querySelector('.wf-category-picker-preview'),label=button.querySelector('.wf-category-generic-label');if(preview)preview.innerHTML=category?.image_url?'<img src="'+esc(category.image_url)+'" alt="" loading="lazy">':'✧';if(label)label.textContent=option?.textContent||'Choose a category'};
+   button.addEventListener('click',()=>wfCategoryGenericOpen(select,button));select.addEventListener('change',sync);
+   new MutationObserver(sync).observe(select,{childList:true,subtree:true,characterData:true});sync();
+  });
+ }
+ wfCategorySelectEnhance();
+ const wfCategoryEnhanceObserver=new MutationObserver(()=>wfCategorySelectEnhance());
+ wfCategoryEnhanceObserver.observe(document.body,{childList:true,subtree:true});
  function wfCategoryChangeRender(){
   const host=$('#wfCategoryChangeList');if(!host)return;
   const filter=$('#wfCategoryChangeFilter'),target=$('#wfCategoryChangeTarget');
