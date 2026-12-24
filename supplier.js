@@ -59,6 +59,14 @@
    input.addEventListener("input",render);document.addEventListener("keydown",onKey);document.body.style.overflow="hidden";document.body.appendChild(backdrop);render();input.focus();
   });
  }
+ function priceEditor({subtitle,regular="",automaticCost=null,showCost=true}){
+ return new Promise(resolve=>{
+ if(!document.getElementById("wfPriceEditorStyle")){const st=document.createElement("style");st.id="wfPriceEditorStyle";st.textContent=`.wf-price-bg{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:12px;background:#000c;backdrop-filter:blur(9px)}.wf-price-box{width:min(100%,520px);max-height:92dvh;overflow:auto;border:1px solid #c9a34e;border-radius:22px;background:radial-gradient(ellipse at 10% 0%,#d4af3722,transparent 45%),linear-gradient(155deg,#19150f,#090909 75%);color:#f7efdf;box-shadow:0 24px 80px #000b}.wf-price-head{padding:19px;border-bottom:1px solid #c9a34e33}.wf-price-head strong{display:block;color:#f0d28a;font:700 22px Georgia,serif}.wf-price-head small{display:block;color:#b9b0a0;margin-top:6px;font-size:12px}.wf-price-fields{display:grid;gap:12px;padding:18px}.wf-price-field{display:grid;gap:7px}.wf-price-field label{font-size:11px;font-weight:800;letter-spacing:.08em;color:#d8bd78}.wf-price-field input{box-sizing:border-box;width:100%;height:49px;border:1px solid #c9a34e66;border-radius:12px;background:#211c23;color:white;padding:0 14px;font-size:17px;font-weight:700;outline:none}.wf-price-field input:focus{border-color:#e5c36c;box-shadow:0 0 0 3px #d4af371f}.wf-price-auto{display:flex;justify-content:space-between;padding:12px 14px;border:1px solid #c9a34e33;border-radius:12px;background:#d4af3710;color:#c8bead;font-size:12px}.wf-price-auto b{color:#f2d58c;font-size:15px}.wf-price-hint{font-size:11px;color:#aaa092;line-height:1.5}.wf-price-actions{display:flex;gap:10px;padding:0 18px 18px}.wf-price-actions button{height:48px;border-radius:12px;font-weight:800}.wf-price-cancel{flex:1;border:1px solid #b56bd455;background:#21172a;color:#d9a7ed}.wf-price-save{flex:1.5;border:1px solid #f0d28a;background:linear-gradient(120deg,#f5dc91,#bd8b32);color:#1b1408}`;document.head.appendChild(st)}
+ const bg=document.createElement("div");bg.className="wf-price-bg";bg.innerHTML='<section class="wf-price-box" role="dialog" aria-modal="true"><header class="wf-price-head"><strong>◆ Product Pricing</strong><small>'+esc(subtitle||"Set product prices before import")+'</small></header><div class="wf-price-fields"><div class="wf-price-field"><label>REGULAR PRICE (৳)</label><input id="wf-pr" type="number" min="0" step="1" inputmode="numeric" placeholder="Enter regular price"></div><div class="wf-price-field"><label>OFFER PRICE (৳)</label><input id="wf-of" type="number" min="0" step="1" inputmode="numeric" placeholder="Optional — leave blank if none"></div>'+(showCost?'<div class="wf-price-field"><label>MANUAL PURCHASE COST (৳)</label><input id="wf-mc" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional — use supplier cost"></div>':'')+(automaticCost!==null?'<div class="wf-price-auto"><span>Automatic Supplier Cost</span><b>'+esc(money(automaticCost))+'</b></div>':'')+'<div class="wf-price-hint">Offer ফাঁকা রাখলে Offer থাকবে না। Manual Cost ফাঁকা রাখলে Automatic Supplier Cost ব্যবহার হবে।</div></div><footer class="wf-price-actions"><button type="button" class="wf-price-cancel">CANCEL</button><button type="button" class="wf-price-save">CONFIRM PRICES</button></footer></section>';
+ const reg=bg.querySelector("#wf-pr"),off=bg.querySelector("#wf-of"),mc=bg.querySelector("#wf-mc");reg.value=regular??"";const old=document.body.style.overflow,close=v=>{document.removeEventListener("keydown",key);bg.remove();document.body.style.overflow=old;resolve(v)},key=e=>{if(e.key==="Escape")close(null)};
+ bg.addEventListener("click",e=>{if(e.target===bg)close(null)});bg.querySelector(".wf-price-cancel").onclick=()=>close(null);bg.querySelector(".wf-price-save").onclick=()=>{const r=Number(reg.value),o=off.value.trim()===""?null:Number(off.value),m=!mc||mc.value.trim()===""?null:Number(mc.value);if(!Number.isInteger(r)||r<0){msg("সঠিক Regular Price দিন।");reg.focus();return}if(o!==null&&(!Number.isInteger(o)||o<0||o>r)){msg("Offer Price ০ থেকে Regular Price-এর মধ্যে হতে হবে।");off.focus();return}if(m!==null&&(!Number.isFinite(m)||m<0)){msg("সঠিক Manual Purchase Cost দিন।");mc.focus();return}close({regular:r,offer:o,manualCost:m})};document.addEventListener("keydown",key);document.body.style.overflow="hidden";document.body.appendChild(bg);reg.focus();
+ });
+}
  function outOfStock(value){
   if(value===false||value===0)return true;
   const v=String(value??"").trim().toLowerCase();
@@ -111,16 +119,12 @@
     const automaticCost=Number(product.price??detail.price??0)||0;
     let regular,offer,manualCost=null,cat;
     if(sharedPrices){
-     regular=sharedPrices.regular;offer=sharedPrices.offer;
+     regular=sharedPrices.regular;offer=sharedPrices.offer;manualCost=sharedPrices.manualCost??null;
      cat=localCats.find(c=>String(c.id)===String(sharedPrices.categoryId));
      if(!cat)throw new Error("Bulk Add-এর জন্য নির্বাচিত Category পাওয়া যায়নি।");
     }else{
-     const regularText=prompt("Regular Price দিন (৳) — "+(product.title||detail.title)+" | Supplier Cost: "+product.price+" | Suggested: "+(product.suggested_price||detail.suggested_price||"N/A"),String(product.suggested_price||detail.suggested_price||product.price||0));
-     if(regularText===null)return;regular=Number(regularText);if(!Number.isInteger(regular)||regular<0)throw new Error("সঠিক Regular Price দিন।");
-     const offerText=prompt("Offer Price দিন (৳)। Offer না থাকলে খালি রাখুন।", "");
-     if(offerText===null)return;offer=offerText.trim()===""?null:Number(offerText);if(offer!==null&&(!Number.isInteger(offer)||offer<0||offer>regular))throw new Error("Offer Price অবশ্যই ০ থেকে Regular Price-এর মধ্যে হতে হবে।");
-     const manualCostText=prompt("Manual Purchase Cost দিন (৳)। না দিতে চাইলে খালি রাখুন।\nAutomatic Supplier Cost: "+money(automaticCost), "");
-     if(manualCostText===null)return;manualCost=manualCostText.trim()===""?null:Number(manualCostText);if(manualCost!==null&&(!Number.isFinite(manualCost)||manualCost<0))throw new Error("সঠিক Manual Purchase Cost দিন।");
+     const pricing=await priceEditor({subtitle:product.title||detail.title,regular:product.suggested_price||detail.suggested_price||product.price||0,automaticCost});
+     if(!pricing)return;regular=pricing.regular;offer=pricing.offer;manualCost=pricing.manualCost;
      cat=await chooseCategory(localCats,"এই Product-এর Category নির্বাচন করুন");if(!cat)return;
     }
     const variants=Array.isArray(product.variants)?product.variants:[];
@@ -144,17 +148,13 @@
  async function bulkImport(){
   const selected=[...$("#supplierResults").querySelectorAll("[data-supplier-select]:checked")];
   if(!selected.length){msg("আগে অন্তত একটি Supplier Product Select করুন।");return;}
-  const regularText=prompt("নির্বাচিত সব Product-এর Common Regular Price দিন (৳):","");
-  if(regularText===null)return;const regular=Number(regularText);
-  if(!Number.isInteger(regular)||regular<0){msg("সঠিক Regular Price দিন।");return;}
-  const offerText=prompt("নির্বাচিত সব Product-এর Common Offer Price দিন (৳)। Offer না থাকলে খালি রাখুন।","");
-  if(offerText===null)return;const offer=offerText.trim()===""?null:Number(offerText);
-  if(offer!==null&&(!Number.isInteger(offer)||offer<0||offer>regular)){msg("Offer Price অবশ্যই ০ থেকে Regular Price-এর মধ্যে হতে হবে।");return;}
+  const pricing=await priceEditor({subtitle:selected.length+"টি Product-এর জন্য Common Price সেট করুন"});
+  if(!pricing)return;const {regular,offer,manualCost}=pricing;
   const catsResult=await db.from("categories").select("*").order("sort_order");if(catsResult.error){msg(catsResult.error.message);return;}
   const localCats=catsResult.data||[];if(!localCats.length){msg("আগে Wajiha Fusion-এ অন্তত একটি Category তৈরি করুন।");return;}
   const cat=await chooseCategory(localCats,"নির্বাচিত সব Product-এর জন্য Category নির্বাচন করুন");
   if(!cat)return;
-  const shared={regular,offer,categoryId:cat.id,colors:selectedImportColors()};let done=0,imported=0,skippedExisting=0,skippedOutOfStock=0;
+  const shared={regular,offer,manualCost,categoryId:cat.id,colors:selectedImportColors()};let done=0,imported=0,skippedExisting=0,skippedOutOfStock=0;
   for(const checkbox of selected){
    checkbox.disabled=true;
    msg("Bulk Add চলছে: "+(done+1)+"/"+selected.length+" selected item...");
