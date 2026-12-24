@@ -232,7 +232,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wfCategoryPickerModal')?.classList.contains('hidden'))wfCategoryPickerClose()});
 
  // Reuse the WF Signature category picker throughout Admin; supplier import stays native.
- const wfCategorySelectIds=['pCategory','wfProductCategoryFilter','wfCategoryChangeFilter','bundleCategoryFilter']; // Keep Bulk Price, Video and Main Category as native selects for reliable Android PWA dropdowns.
+ const wfCategorySelectIds=['pCategory','parentCategory','wfProductCategoryFilter','wfCategoryChangeFilter','wfBulkPriceCategory','wfVideoCategory','bundleCategoryFilter']; // WF Signature picker for Admin category controls; Supplier Category remains native.
  let wfCategoryPickerActiveSelect=null;
  function wfCategoryGenericRender(){
   const host=$('#wfCategoryPickerList');if(!host||!wfCategoryPickerActiveSelect)return;
@@ -248,8 +248,8 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
   wfCategoryPickerActiveSelect=select;wfCategoryPickerPending=String(select.value||'');wfCategoryGenericRender();
   const selected=[...select.options].find(o=>String(o.value)===wfCategoryPickerPending),status=$('#wfCategoryPickerSelected'),title=$('#wfCategoryPickerTitle'),subtitle=$('#wfCategoryPickerModal .wf-category-picker-heading p');
   if(status)status.textContent=selected?'Selected: '+selected.textContent:'Choose one category';
-  if(title)title.textContent=select.id==='pCategory'?'Product Category':select.id==='parentCategory'?'Parent Category':'Select Category';
-  if(subtitle)subtitle.textContent='Choose from your uploaded category collection';
+  if(title)title.textContent=select.id==='pCategory'?'Product Category':select.id==='parentCategory'?'Main Category':select.id==='wfBulkPriceCategory'?'Bulk Price Category':select.id==='wfVideoCategory'?'Video Category':select.id==='wfProductCategoryFilter'?'Product Filter':select.id==='wfCategoryChangeFilter'?'Category Filter':select.id==='bundleCategoryFilter'?'Combo Category':'Select Category';
+  if(subtitle)subtitle.textContent='Choose a category from your Wajiha Fusion collection';
   const modal=$('#wfCategoryPickerModal');modal?.classList.remove('hidden');modal?.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
  }
  function wfCategorySelectEnhance(){
