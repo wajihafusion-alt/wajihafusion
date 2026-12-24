@@ -232,7 +232,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wfCategoryPickerModal')?.classList.contains('hidden'))wfCategoryPickerClose()});
 
  // Reuse the WF Signature category picker throughout Admin; supplier import stays native.
- const wfCategorySelectIds=['pCategory','wfProductCategoryFilter','wfCategoryChangeFilter','wfBulkPriceCategory','wfVideoCategory','bundleCategoryFilter','parentCategory'];
+ const wfCategorySelectIds=['pCategory','wfProductCategoryFilter','wfCategoryChangeFilter','bundleCategoryFilter']; // Keep Bulk Price, Video and Main Category as native selects for reliable Android PWA dropdowns.
  let wfCategoryPickerActiveSelect=null;
  function wfCategoryGenericRender(){
   const host=$('#wfCategoryPickerList');if(!host||!wfCategoryPickerActiveSelect)return;
