@@ -23,6 +23,42 @@
   if(!r.ok||body.success===false)throw new Error("HTTP "+r.status+" — "+detail.slice(0,700));
   return body.data??body;
  }
+ function chooseCategory(localCats,title){
+  return new Promise(resolve=>{
+   if(!document.getElementById("wfSupplierCategoryPickerStyle")){
+    const style=document.createElement("style");style.id="wfSupplierCategoryPickerStyle";style.textContent=`
+    .wf-cat-picker-backdrop{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:14px;background:rgba(0,0,0,.78);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+    .wf-cat-picker{width:min(100%,760px);max-height:min(92dvh,900px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #c99d3c;border-radius:24px;background:radial-gradient(ellipse at 12% 0%,rgba(212,175,55,.12),transparent 42%),linear-gradient(155deg,#17130f,#090909 72%);box-shadow:0 24px 90px rgba(0,0,0,.65),0 0 24px rgba(212,175,55,.12);color:#f6efdf}
+    .wf-cat-picker-head{display:flex;align-items:center;gap:12px;padding:18px 18px 14px;border-bottom:1px solid rgba(212,175,55,.16)}
+    .wf-cat-picker-tag{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#f3d27e,#b8872d);color:#1b1408;font-size:22px}
+    .wf-cat-picker-title{flex:1;min-width:0}.wf-cat-picker-title strong{display:block;font:700 21px Georgia,serif;color:#f4d98f}.wf-cat-picker-title small{display:block;margin-top:4px;color:#bdb3a2;font-size:12px}
+    .wf-cat-picker-close{width:38px;height:38px;border:1px solid rgba(212,175,55,.4);border-radius:50%;background:#17130f;color:#e7c56f;font-size:23px}
+    .wf-cat-picker-search{position:relative;padding:14px 16px 10px}.wf-cat-picker-search input{box-sizing:border-box;width:100%;height:48px;padding:0 15px 0 43px;border:1px solid rgba(212,175,55,.28);border-radius:13px;background:#201b23;color:#fff;font-size:15px;outline:none}.wf-cat-picker-search input:focus{border-color:#d8b85f;box-shadow:0 0 0 3px rgba(212,175,55,.12)}.wf-cat-picker-search span{position:absolute;left:31px;top:26px;color:#d8bd78;font-size:19px}
+    .wf-cat-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 16px 16px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#927137 #17130d}
+    .wf-cat-picker-card{position:relative;display:flex;align-items:center;gap:10px;min-width:0;min-height:88px;padding:8px;border:1px solid rgba(212,175,55,.2);border-radius:15px;background:linear-gradient(125deg,#25212a,#151218);color:#f5eddf;text-align:left;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s}
+    .wf-cat-picker-card:active{transform:scale(.985)}.wf-cat-picker-card.is-selected{border:2px solid #e5bd59;padding:7px;background:linear-gradient(120deg,rgba(102,65,143,.48),rgba(212,175,55,.13));box-shadow:0 0 17px rgba(212,175,55,.19)}
+    .wf-cat-picker-thumb{display:grid;place-items:center;flex:0 0 76px;width:76px;height:70px;overflow:hidden;border-radius:10px;background:linear-gradient(135deg,#493b29,#211a2a);color:#e4c16b;font-size:25px}.wf-cat-picker-thumb img{width:100%;height:100%;object-fit:cover}
+    .wf-cat-picker-name{flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.wf-cat-picker-check{display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border:2px solid #77717e;border-radius:50%;color:transparent;font-size:14px}.wf-cat-picker-card.is-selected .wf-cat-picker-check{border-color:#bd45ee;background:#bd45ee;color:white}
+    .wf-cat-picker-empty{grid-column:1/-1;padding:28px 8px;text-align:center;color:#aaa}.wf-cat-picker-foot{display:flex;gap:10px;padding:12px 16px max(14px,env(safe-area-inset-bottom));border-top:1px solid rgba(212,175,55,.18);background:rgba(0,0,0,.24)}
+    .wf-cat-picker-reset,.wf-cat-picker-confirm{min-height:48px;border-radius:13px;font-size:13px;font-weight:800}.wf-cat-picker-reset{flex:0 0 34%;border:1px solid rgba(188,74,225,.4);background:#1b1221;color:#dba2f3}.wf-cat-picker-confirm{flex:1;border:1px solid #f2d17b;background:linear-gradient(120deg,#f5d77e,#bf8d31);color:#171109;box-shadow:0 6px 18px rgba(191,141,49,.18)}
+    @media(max-width:420px){.wf-cat-picker-backdrop{padding:8px}.wf-cat-picker{border-radius:19px;max-height:94dvh}.wf-cat-picker-head{padding:14px}.wf-cat-picker-title strong{font-size:18px}.wf-cat-picker-grid{gap:8px;padding:4px 10px 12px}.wf-cat-picker-card{min-height:76px;gap:7px;padding:6px;border-radius:12px}.wf-cat-picker-card.is-selected{padding:5px}.wf-cat-picker-thumb{flex-basis:58px;width:58px;height:62px}.wf-cat-picker-name{font-size:12px}.wf-cat-picker-check{width:20px;height:20px;flex-basis:20px}.wf-cat-picker-foot{padding-left:10px;padding-right:10px}}
+    @media(prefers-reduced-motion:reduce){.wf-cat-picker-card{transition:none}}
+    `;document.head.appendChild(style);
+   }
+   const backdrop=document.createElement("div");backdrop.className="wf-cat-picker-backdrop";const current={id:String(localCats[0]?.id??"")};
+   const imageOf=c=>c.image_url||c.image||c.thumbnail||c.icon_url||c.photo||"";
+   const grid=document.createElement("div");const searchInput=document.createElement("input");
+   const finish=value=>{document.removeEventListener("keydown",onKey);backdrop.remove();document.body.style.overflow=oldOverflow;resolve(value)};
+   const onKey=e=>{if(e.key==="Escape")finish(null)};const oldOverflow=document.body.style.overflow;
+   backdrop.innerHTML='<section class="wf-cat-picker" role="dialog" aria-modal="true" aria-label="Select category"><header class="wf-cat-picker-head"><span class="wf-cat-picker-tag">◆</span><div class="wf-cat-picker-title"><strong>Select Category</strong><small>'+esc(title||"Choose a category for import")+'</small></div><button type="button" class="wf-cat-picker-close" aria-label="Close">×</button></header><label class="wf-cat-picker-search"><span>⌕</span><input type="search" placeholder="Search categories..." autocomplete="off"></label><div class="wf-cat-picker-grid"></div><footer class="wf-cat-picker-foot"><button type="button" class="wf-cat-picker-reset">↻ Reset</button><button type="button" class="wf-cat-picker-confirm">✓ Confirm Category</button></footer></section>';
+   const panel=backdrop.querySelector(".wf-cat-picker-grid"),input=backdrop.querySelector("input");
+   const render=()=>{const q=input.value.trim().toLowerCase(),found=localCats.filter(c=>String(c.name||"").toLowerCase().includes(q));panel.innerHTML=found.map(c=>{const selected=String(c.id)===current.id,img=imageOf(c);return '<button type="button" class="wf-cat-picker-card'+(selected?' is-selected':'')+'" data-category-id="'+esc(c.id)+'" aria-pressed="'+selected+'"><span class="wf-cat-picker-thumb">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" onerror="this.remove()">':'♛')+'</span><span class="wf-cat-picker-name">'+esc(c.name)+'</span><span class="wf-cat-picker-check">✓</span></button>'}).join("")||'<div class="wf-cat-picker-empty">কোনো Category পাওয়া যায়নি।</div>';panel.querySelectorAll("[data-category-id]").forEach(btn=>btn.addEventListener("click",()=>{current.id=btn.dataset.categoryId;render()}));};
+   backdrop.addEventListener("click",e=>{if(e.target===backdrop)finish(null)});backdrop.querySelector(".wf-cat-picker-close").addEventListener("click",()=>finish(null));
+   backdrop.querySelector(".wf-cat-picker-reset").addEventListener("click",()=>{current.id="";render();backdrop.querySelector(".wf-cat-picker-confirm").disabled=true});
+   backdrop.querySelector(".wf-cat-picker-confirm").addEventListener("click",()=>{const cat=localCats.find(c=>String(c.id)===current.id);if(cat)finish(cat)});
+   input.addEventListener("input",render);document.addEventListener("keydown",onKey);document.body.style.overflow="hidden";document.body.appendChild(backdrop);render();input.focus();
+  });
+ }
  function outOfStock(value){
   if(value===false||value===0)return true;
   const v=String(value??"").trim().toLowerCase();
@@ -85,8 +121,7 @@
      if(offerText===null)return;offer=offerText.trim()===""?null:Number(offerText);if(offer!==null&&(!Number.isInteger(offer)||offer<0||offer>regular))throw new Error("Offer Price অবশ্যই ০ থেকে Regular Price-এর মধ্যে হতে হবে।");
      const manualCostText=prompt("Manual Purchase Cost দিন (৳)। না দিতে চাইলে খালি রাখুন।\nAutomatic Supplier Cost: "+money(automaticCost), "");
      if(manualCostText===null)return;manualCost=manualCostText.trim()===""?null:Number(manualCostText);if(manualCost!==null&&(!Number.isFinite(manualCost)||manualCost<0))throw new Error("সঠিক Manual Purchase Cost দিন।");
-     const categoryText=prompt("Wajiha Fusion Category Number দিন:\n"+localCats.map((c,i)=>(i+1)+". "+c.name).join("\n"),"1");if(categoryText===null)return;
-     cat=localCats[Number(categoryText)-1];if(!cat)throw new Error("সঠিক Category Number দিন।");
+     cat=await chooseCategory(localCats,"এই Product-এর Category নির্বাচন করুন");if(!cat)return;
     }
     const variants=Array.isArray(product.variants)?product.variants:[];
     const sizes=[...new Set(variants.filter(v=>/size/i.test(v.unit||"")).map(v=>String(v.attribute||"")).filter(Boolean))];
@@ -117,8 +152,8 @@
   if(offer!==null&&(!Number.isInteger(offer)||offer<0||offer>regular)){msg("Offer Price অবশ্যই ০ থেকে Regular Price-এর মধ্যে হতে হবে।");return;}
   const catsResult=await db.from("categories").select("*").order("sort_order");if(catsResult.error){msg(catsResult.error.message);return;}
   const localCats=catsResult.data||[];if(!localCats.length){msg("আগে Wajiha Fusion-এ অন্তত একটি Category তৈরি করুন।");return;}
-  const categoryText=prompt("নির্বাচিত সব Product-এর জন্য Wajiha Fusion Category Number দিন:\n"+localCats.map((c,i)=>(i+1)+". "+c.name).join("\n"),"1");
-  if(categoryText===null)return;const cat=localCats[Number(categoryText)-1];if(!cat){msg("সঠিক Category নির্বাচন করুন।");return;}
+  const cat=await chooseCategory(localCats,"নির্বাচিত সব Product-এর জন্য Category নির্বাচন করুন");
+  if(!cat)return;
   const shared={regular,offer,categoryId:cat.id,colors:selectedImportColors()};let done=0,imported=0,skippedExisting=0,skippedOutOfStock=0;
   for(const checkbox of selected){
    checkbox.disabled=true;
