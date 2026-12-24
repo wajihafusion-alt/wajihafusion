@@ -232,7 +232,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wfCategoryPickerModal')?.classList.contains('hidden'))wfCategoryPickerClose()});
 
  // Reuse the WF Signature category picker throughout Admin; supplier import stays native.
- const wfCategorySelectIds=['pCategory','parentCategory','wfProductCategoryFilter','wfCategoryChangeFilter','wfBulkPriceCategory','wfVideoCategory','bundleCategoryFilter']; // WF Signature picker for Admin category controls; Supplier Category remains native.
+ const wfCategorySelectIds=['pCategory','wfProductCategoryFilter','wfCategoryChangeFilter','bundleCategoryFilter']; // WF Signature picker for Admin category controls; Supplier Category remains native.
  let wfCategoryPickerActiveSelect=null;
  function wfCategoryGenericRender(){
   const host=$('#wfCategoryPickerList');if(!host||!wfCategoryPickerActiveSelect)return;
