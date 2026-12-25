@@ -154,7 +154,7 @@
  <div class="wf-category-change-apply"><label>NEW CATEGORY</label><button id="wfCategoryPickerOpen" type="button" class="wf-category-picker-trigger"><span id="wfCategoryPickerPreview" class="wf-category-picker-preview">✧</span><span id="wfCategoryPickerLabel">Choose a category</span><span class="wf-category-picker-chevron">⌄</span></button><select id="wfCategoryChangeTarget" class="hidden" aria-hidden="true"><option value="">Select new category</option></select><button id="wfCategoryChangeApply" type="button" class="gold-btn">CHANGE CATEGORY FOR SELECTED</button><p id="wfCategoryChangeStatus" class="status" aria-live="polite"></p></div>
 
 </section>
-<div id="wfCategoryPickerModal" class="wf-category-picker-modal hidden" aria-hidden="true"><section class="wf-category-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="wfCategoryPickerTitle"><header class="wf-category-picker-header"><div class="wf-category-picker-brand">WF</div><div class="wf-category-picker-heading"><h3 id="wfCategoryPickerTitle">Select Category</h3><p>Choose a category for selected products</p></div><button type="button" id="wfCategoryPickerClose" aria-label="Close">×</button></header><div id="wfCategoryPickerList" class="wf-category-picker-list"></div><footer class="wf-category-picker-footer"><span id="wfCategoryPickerSelected">No category selected</span><div><button type="button" id="wfCategoryPickerCancel">Cancel</button><button type="button" id="wfCategoryPickerApply">Apply</button></div></footer></section></div>
+<div id="wfCategoryPickerModal" class="wf-category-picker-modal hidden" aria-hidden="true"><section class="wf-category-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="wfCategoryPickerTitle"><header class="wf-category-picker-header"><div class="wf-category-picker-brand">WF</div><div class="wf-category-picker-heading"><h3 id="wfCategoryPickerTitle">Select Category</h3><p>Choose a category for selected products</p></div><button type="button" id="wfCategoryPickerClose" aria-label="Close">×</button></header><div class="wf-category-picker-search"><span>⌕</span><input id="wfCategoryPickerSearch" type="search" placeholder="ক্যাটাগরি খুঁজুন..." autocomplete="off"><button type="button" id="wfCategoryPickerSearchClear" aria-label="Clear search">×</button></div><div id="wfCategoryPickerList" class="wf-category-picker-list"></div><footer class="wf-category-picker-footer"><span id="wfCategoryPickerSelected">No category selected</span><div><button type="button" id="wfCategoryPickerCancel">Cancel</button><button type="button" id="wfCategoryPickerApply">Apply</button></div></footer></section></div>
 <style>
 .wf-category-native-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}.wf-category-generic-trigger{margin-top:7px;min-height:48px}.wf-category-generic-trigger .wf-category-picker-preview{width:34px;height:34px}.wf-category-generic-trigger .wf-category-picker-preview img{width:100%;height:100%;object-fit:cover}.wf-category-picker-trigger{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:9px 13px;border:1px solid #b58b42;border-radius:13px;background:linear-gradient(110deg,#171020,#09090b);color:#f7e8c0;text-align:left;font-weight:700}.wf-category-picker-preview{width:42px;height:42px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#25182f;color:#e6bd55;font-size:23px;flex:0 0 auto}.wf-category-picker-preview img{width:100%;height:100%;object-fit:cover}.wf-category-picker-chevron{margin-left:auto;color:#e5bd61;font-size:22px}
 .wf-category-picker-modal{position:fixed;inset:0;z-index:100500;display:grid;place-items:center;padding:12px;background:rgba(0,0,0,.82);backdrop-filter:blur(10px)}.wf-category-picker-modal.hidden{display:none}.wf-category-picker-dialog{width:min(100%,520px);max-height:min(88dvh,850px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #b98c43;border-radius:24px;background:radial-gradient(ellipse at 8% 0%,rgba(126,48,164,.24),transparent 45%),linear-gradient(155deg,#100b17,#070708 78%);box-shadow:0 24px 90px #000c,0 0 28px #9b55c433;color:#f8f2e7}.wf-category-picker-header{display:flex;align-items:center;gap:13px;padding:18px 18px 15px;border-bottom:1px solid #b98c4355}.wf-category-picker-brand{width:48px;height:48px;display:grid;place-items:center;border:1px solid #d7ad55;border-radius:14px;color:#f1cf78;font:700 21px Georgia,serif;box-shadow:inset 0 0 16px #d7ad5522}.wf-category-picker-heading{min-width:0;flex:1}.wf-category-picker-heading h3{margin:0;color:#f4d78e;font:700 22px Georgia,serif}.wf-category-picker-heading p{margin:4px 0 0;color:#b9a9c8;font-size:11px}.wf-category-picker-header>button{width:38px;height:38px;border:1px solid #80549a;border-radius:50%;background:#160d20;color:#e8bd59;font-size:27px;line-height:1}
@@ -174,6 +174,46 @@
 .wf-category-change-apply button{min-height:46px}
 .wf-category-change-apply .status{margin:0}
 @media(max-width:420px){.wf-category-change-panel{padding:12px}.wf-category-change-row{grid-template-columns:20px 52px minmax(0,1fr);gap:8px;padding:8px}.wf-category-change-row img{width:52px;height:62px}}
+
+/* WF Royal Category Picker — black and gold two-column image cards. */
+.wf-category-picker-dialog{width:min(100%,720px);max-height:min(92dvh,900px);background:linear-gradient(150deg,#100d08,#050505 78%);border-color:#b98c43;box-shadow:0 24px 90px #000d,0 0 24px #d4af3722}
+.wf-category-picker-header{border-bottom-color:#b98c4355}
+.wf-category-picker-brand{border-radius:50%;background:radial-gradient(circle,#38270c,#090807);color:#f5d27a;border-color:#d4af37}
+.wf-category-picker-heading h3{font-family:'Playfair Display','Hind Siliguri',Georgia,serif;color:#f3d48c}
+.wf-category-picker-heading p{font-family:'Hind Siliguri',sans-serif;color:#c8b994;font-size:13px}
+.wf-category-picker-search{display:flex;align-items:center;gap:10px;margin:12px 14px 0;padding:0 13px;min-height:48px;border:1px solid #bd914b;border-radius:28px;background:#0b0a08;color:#e7bd58}
+.wf-category-picker-search>span{font-size:24px}
+.wf-category-picker-search input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:#f8f1e5!important;box-shadow:none!important;font-family:'Hind Siliguri','DM Sans',sans-serif;font-size:15px}
+.wf-category-picker-search input::placeholder{color:#a89b84}
+.wf-category-picker-search button{border:0;background:transparent;color:#d8c9ac;font-size:23px}
+.wf-category-picker-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:9px;padding:13px;max-height:none}
+.wf-category-picker-item{min-width:0;min-height:88px;gap:10px;padding:8px 10px;border-color:#725322;border-radius:18px;background:linear-gradient(110deg,#17130d,#090908);font-family:'DM Sans','Hind Siliguri',sans-serif}
+.wf-category-picker-item.selected{border:2px solid #f2c653;background:linear-gradient(105deg,#50350b,#1a1409 70%);box-shadow:0 0 18px #e7b83f66,inset 0 0 16px #d4af3725}
+.wf-category-picker-image{width:66px;height:70px;border:0;border-radius:12px;background:linear-gradient(145deg,#30210b,#0b0907)}
+.wf-category-picker-image img{object-fit:cover}
+.wf-category-picker-name{font-family:'DM Sans','Hind Siliguri',sans-serif;font-size:15px;line-height:1.4}
+.wf-category-picker-radio{width:25px;height:25px;border-color:#d4af37;color:#1b1308}
+.wf-category-picker-item.selected .wf-category-picker-radio{background:#e8bd4e;border-color:#ffdc79}
+.wf-category-picker-footer{border-top-color:#9e763e66;background:#080807}
+.wf-category-picker-footer>span{font-family:'Hind Siliguri',sans-serif}
+.wf-category-picker-footer #wfCategoryPickerApply{background:linear-gradient(120deg,#ffe28a,#c58a22);border-color:#f4d37a;color:#1b1308}
+@media(max-width:520px){
+ .wf-category-picker-modal{padding:8px}
+ .wf-category-picker-dialog{width:100%;max-height:94dvh;border-radius:20px}
+ .wf-category-picker-header{padding:13px}
+ .wf-category-picker-brand{width:42px;height:42px}
+ .wf-category-picker-heading h3{font-size:19px}
+ .wf-category-picker-search{margin:10px 10px 0;min-height:44px}
+ .wf-category-picker-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px}
+ .wf-category-picker-item{min-height:82px;gap:7px;padding:7px;border-radius:13px}
+ .wf-category-picker-image{width:48px;height:58px;flex:0 0 48px}
+ .wf-category-picker-name{font-size:12px;line-height:1.35}
+ .wf-category-picker-radio{width:20px;height:20px}
+ .wf-category-picker-footer{align-items:center;flex-direction:row;padding:10px 12px max(12px,env(safe-area-inset-bottom))}
+ .wf-category-picker-footer>div{width:auto}
+ .wf-category-picker-footer button{min-width:76px;min-height:40px;padding:0 11px}
+}
+@media(max-width:360px){.wf-category-picker-list{grid-template-columns:minmax(0,1fr)}.wf-category-picker-item{min-height:72px}.wf-category-picker-image{width:52px;height:58px;flex-basis:52px}}
 </style>
 <div id="adminProductList" class="admin-product-list">Loading...</div></section>
 <section id="wfBulkPriceTab" class="admin-card hidden"><div class="card-heading"><div><p class="eyebrow">PRODUCT MANAGEMENT</p><h2>Bulk Price Update</h2></div></div><div class="wf-bulk-color-manager">
