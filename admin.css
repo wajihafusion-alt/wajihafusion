@@ -834,3 +834,36 @@
 #badgeControlStatus{font-size:11px;line-height:1.5}
 @media(max-width:700px){#badgeControlTab{padding:16px 12px;border-radius:17px}#badgeControlTab .card-heading{gap:10px;margin-bottom:14px}#badgeControlTab .card-heading h2{font-size:22px}.wf-badge-control{padding:12px;gap:10px;border-radius:14px}.wf-badge-product-list{max-height:420px;gap:7px}.wf-badge-product-row{padding:12px 10px!important;gap:10px!important;border-radius:11px}.wf-badge-product-copy>strong{font-size:12px}.wf-badge-product-meta{gap:5px 6px}.wf-badge-select-all{font-size:11px!important}#badgeNameSave{width:100%;min-height:48px}.wf-badge-control .form-actions{align-items:stretch}.wf-badge-control .form-actions .status{width:100%}}
 @media(prefers-reduced-motion:reduce){.wf-badge-product-row,#badgeProductSearch,#badgeNameInput{transition:none}}
+
+
+/* Wajiha Fusion admin: refined Bangla typography only — preserve existing black & gold theme and layout. */
+.admin-body,
+.admin-body button,
+.admin-body input,
+.admin-body select,
+.admin-body textarea,
+.admin-body label,
+.admin-body p,
+.admin-body small,
+.admin-body li,
+.admin-body .tab,
+.admin-body .wf-mobile-nav,
+.admin-body .wf-mobile-more-menu {
+  font-family: 'DM Sans', 'Hind Siliguri', sans-serif;
+  text-rendering: optimizeLegibility;
+}
+.admin-body :is(h1,h2,h3,h4,h5,h6,.admin-side-brand strong,.admin-side-brand small) {
+  font-family: 'Playfair Display', 'Noto Serif Bengali', Georgia, serif;
+  text-rendering: optimizeLegibility;
+}
+.admin-body :is(p, label, small, li, .muted, .status, .admin-form, .admin-product-row, .admin-order-card, .wf-mobile-more-menu) {
+  line-height: 1.7;
+}
+.admin-body :is(input, select, textarea, button) {
+  letter-spacing: normal;
+}
+@media (max-width: 700px) {
+  .admin-body :is(p, label, small, li, .muted, .status, .admin-form, .admin-product-row, .admin-order-card) {
+    line-height: 1.65;
+  }
+}
