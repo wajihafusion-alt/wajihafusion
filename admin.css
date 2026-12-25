@@ -836,7 +836,8 @@
 @media(prefers-reduced-motion:reduce){.wf-badge-product-row,#badgeProductSearch,#badgeNameInput{transition:none}}
 
 
-/* Wajiha Fusion admin: refined Bangla typography only — preserve existing black & gold theme and layout. */
+/* Wajiha Fusion admin: premium Bangla typography and mobile form alignment.
+   Keep the existing black + gold palette and all functionality unchanged. */
 .admin-body,
 .admin-body button,
 .admin-body input,
@@ -853,7 +854,7 @@
   text-rendering: optimizeLegibility;
 }
 .admin-body :is(h1,h2,h3,h4,h5,h6,.admin-side-brand strong,.admin-side-brand small) {
-  font-family: 'Playfair Display', 'Noto Serif Bengali', Georgia, serif;
+  font-family: 'Playfair Display', 'Hind Siliguri', Georgia, serif;
   text-rendering: optimizeLegibility;
 }
 .admin-body :is(p, label, small, li, .muted, .status, .admin-form, .admin-product-row, .admin-order-card, .wf-mobile-more-menu) {
@@ -862,8 +863,87 @@
 .admin-body :is(input, select, textarea, button) {
   letter-spacing: normal;
 }
-@media (max-width: 700px) {
+
+/* Bulk Price Update: labels above full-width fields on phones and desktop. */
+#wfBulkPriceTab .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+#wfBulkPriceTab .form-grid > label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  color: #e4c77e;
+  font-family: 'DM Sans', 'Hind Siliguri', sans-serif;
+  font-size: 12px;
+  line-height: 1.55;
+  letter-spacing: .035em;
+}
+#wfBulkPriceTab .form-grid > label input,
+#wfBulkPriceTab .form-grid > label select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 1px solid rgba(212,175,55,.42);
+  border-radius: 9px;
+  background: #0d0d0d;
+  color: #f4f0e8;
+  font-family: 'DM Sans', 'Hind Siliguri', sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  outline: none;
+}
+#wfBulkPriceTab .form-grid > label input::placeholder {
+  color: #918b80;
+  opacity: 1;
+  font-family: 'Hind Siliguri', sans-serif;
+}
+#wfBulkPriceTab .form-grid > label input:focus,
+#wfBulkPriceTab .form-grid > label select:focus {
+  border-color: #e4c987;
+  box-shadow: 0 0 0 2px rgba(200,164,93,.12);
+}
+#wfBulkPriceTab > .wf-bulk-color-manager > small {
+  display: block;
+  margin-top: 12px;
+  color: #bdb5a6;
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 13px;
+  line-height: 1.8;
+}
+#wfBulkPriceTab .wf-bulk-color-head .muted {
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 14px;
+  line-height: 1.8;
+}
+#wfBulkPriceTab .wf-bulk-apply-row .gold-btn {
+  min-height: 48px;
+  border-radius: 11px;
+}
+@media(max-width:700px) {
   .admin-body :is(p, label, small, li, .muted, .status, .admin-form, .admin-product-row, .admin-order-card) {
-    line-height: 1.65;
+    line-height: 1.7;
+  }
+  #wfBulkPriceTab .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin: 16px 0;
+  }
+  #wfBulkPriceTab .form-grid > label {
+    width: 100%;
+    font-size: 12px;
+  }
+  #wfBulkPriceTab .form-grid > label input,
+  #wfBulkPriceTab .form-grid > label select {
+    width: 100%;
+    min-height: 48px;
+    font-size: 15px;
   }
 }
