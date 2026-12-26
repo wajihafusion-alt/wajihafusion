@@ -247,12 +247,19 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
   host.querySelectorAll('[data-wf-generic-choice]').forEach(btn=>btn.addEventListener('click',()=>{wfCategoryPickerPending=String(btn.dataset.wfGenericChoice);wfCategoryGenericRender();const option=available.find(o=>o.value===wfCategoryPickerPending),status=$('#wfCategoryPickerSelected');if(status)status.textContent=option?'Selected: '+option.label:'No category selected'}));
  }
  function wfCategoryGenericOpen(select,button){
-  wfCategoryPickerActiveSelect=select;wfCategoryPickerPending=String(select.value||'');const search=$('#wfCategoryPickerSearch');if(search)search.value='';wfCategoryGenericRender();
+  const modal=$('#wfCategoryPickerModal');
+  if(!select||!modal)return;
+  // Keep the picker outside labels/cards with overflow or stacking contexts.
+  if(modal.parentElement!==document.body)document.body.appendChild(modal);
+  wfCategoryPickerActiveSelect=select;
+  wfCategoryPickerPending=String(select.value||'');
+  const search=$('#wfCategoryPickerSearch');if(search)search.value='';
+  wfCategoryGenericRender();
   const selected=[...select.options].find(o=>String(o.value)===wfCategoryPickerPending),status=$('#wfCategoryPickerSelected'),title=$('#wfCategoryPickerTitle'),subtitle=$('#wfCategoryPickerModal .wf-category-picker-heading p');
   if(status)status.textContent=selected?'Selected: '+selected.textContent:'Choose one category';
   if(title)title.textContent=select.id==='pCategory'?'Product Category':select.id==='parentCategory'?'Main Category':select.id==='wfBulkPriceCategory'?'Bulk Price Category':select.id==='wfVideoCategory'?'Video Category':select.id==='wfProductCategoryFilter'?'Product Filter':select.id==='wfCategoryChangeFilter'?'Category Filter':select.id==='bundleCategoryFilter'?'Combo Category':'Select Category';
   if(subtitle)subtitle.textContent='Choose a category from your Wajiha Fusion collection';
-  const modal=$('#wfCategoryPickerModal');modal?.classList.remove('hidden');modal?.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+  modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
  }
  function wfCategorySelectEnhance(){
   wfCategorySelectIds.forEach(id=>{const select=$('#'+id);if(!select||select.dataset.wfCategoryEnhanced==='1')return;
@@ -261,7 +268,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
    button.innerHTML='<span class="wf-category-picker-preview">✧</span><span class="wf-category-generic-label">Choose a category</span><span class="wf-category-picker-chevron">⌄</span>';
    select.insertAdjacentElement('afterend',button);
    const sync=()=>{const option=select.options[select.selectedIndex],category=cats.find(c=>String(c.id)===String(select.value)),preview=button.querySelector('.wf-category-picker-preview'),label=button.querySelector('.wf-category-generic-label');if(preview)preview.innerHTML=category?.image_url?'<img src="'+esc(category.image_url)+'" alt="" loading="lazy">':'✧';if(label)label.textContent=option?.textContent||'Choose a category'};
-   button.addEventListener('click',()=>wfCategoryGenericOpen(select,button));select.addEventListener('change',sync);
+   button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();wfCategoryGenericOpen(select,button)});select.addEventListener('change',sync);
    new MutationObserver(sync).observe(select,{childList:true,subtree:true,characterData:true});sync();
   });
  }
