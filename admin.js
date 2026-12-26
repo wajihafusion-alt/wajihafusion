@@ -239,7 +239,7 @@ document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',
  function wfCategoryGenericRender(){
   const host=$('#wfCategoryPickerList');if(!host||!wfCategoryPickerActiveSelect)return;
   const select=wfCategoryPickerActiveSelect,q=String($('#wfCategoryPickerSearch')?.value||'').trim().toLowerCase();
-  const categoryRows=cats.filter(c=>c.is_active!==false&&(select.id!=='parentCategory'||!c.parent_id)&&(!q||String(c.name||'').toLowerCase().includes(q))).map(c=>({value:String(c.id),label:c.name||'Category',image:c.image_url||''}));
+  const categoryRows=cats.filter(c=>c.is_active!==false&&(select.id!=='parentCategory'||(c.parent_id===null||c.parent_id===undefined||c.parent_id===''||c.parent_id===0||c.parent_id==='0'))&&(!q||String(c.name||'').toLowerCase().includes(q))).map(c=>({value:String(c.id),label:c.name||'Category',image:c.image_url||''}));
   const categoryIds=new Set(cats.map(c=>String(c.id)));
   const extraRows=[...select.options].filter(o=>!o.disabled&&!categoryIds.has(String(o.value))).map(o=>({value:String(o.value),label:o.textContent||'Category',image:''}));
   const available=[...extraRows.filter(o=>!q||String(o.label||'').toLowerCase().includes(q)),...categoryRows];
@@ -383,7 +383,7 @@ function renderAdminProducts(){const list=$('#adminProductList');const mode=list
     const categorySelect=$('#wfBulkPriceCategory');
     const previousCategory=categorySelect?.value||'all';
     if(categorySelect){
-      const categoryOptions='<option value="all">All Categories</option>'+cats.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name||'Category')+'</option>').join('')+'<option value="uncategorized">No Category</option>';
+      const categoryOptions='<option value="all">All Categories</option>'+cats.filter(x=>x.is_active!==false).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name||'Category')+'</option>').join('')+'<option value="uncategorized">No Category</option>';
       if(categorySelect.dataset.categorySignature!==String(cats.map(x=>x.id+':'+x.name).join('|'))){
         categorySelect.innerHTML=categoryOptions;
         categorySelect.dataset.categorySignature=String(cats.map(x=>x.id+':'+x.name).join('|'));
@@ -430,6 +430,8 @@ function renderAdminProducts(){const list=$('#adminProductList');const mode=list
     }catch(err){wfBulkPriceStatus('Update হয়নি: '+(err.message||err),true)}finally{btn.disabled=false}
   });
   wfBulkPriceRender();
+  // Keep the custom Category button synchronized after Bulk Price options refresh.
+  wfCategorySelectEnhance();
 
  $('#wfProductCategoryFilter')?.addEventListener('change',e=>{productCategoryFilter=e.target.value;renderAdminProducts()});
  $('#wfProductsListView')?.addEventListener('click',()=>{const list=$('#adminProductList');list.dataset.viewMode='list';list.classList.add('wf-products-list-view');$('#wfProductsListView').classList.add('gold-btn');$('#wfProductsListView').classList.remove('outline-btn');$('#wfProductsListView').setAttribute('aria-pressed','true');$('#wfProductsGridView').classList.add('outline-btn');$('#wfProductsGridView').classList.remove('gold-btn');$('#wfProductsGridView').setAttribute('aria-pressed','false')});
